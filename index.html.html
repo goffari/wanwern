@@ -1,0 +1,3694 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>เวรไหน · WernNai — ตารางกะงาน & วันลาทุกสายงาน</title>
+
+  <!-- PWA & Mobile App Meta Tags -->
+  <meta name="theme-color" content="#06B6D4" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="เวรไหน WernNai" />
+  <link id="dynamic-manifest-link" rel="manifest" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Prompt & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase Compat SDKs (Optional Live Cloud Sync when configured) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #F0F9FF;
+      --bg-grid: rgba(14, 116, 144, 0.11);
+      --bg-grid-sub: rgba(6, 182, 212, 0.06);
+      --card-white: #FFFFFF;
+      --ink-navy: #0F172A;
+      --shadow-color: #0E7490;
+      --accent-primary: #06B6D4;
+      --accent-soft: #ECFEFF;
+      --accent-text: #0E7490;
+      --badge-text: #FFFFFF;
+      --grad-start: #0F172A;
+      --grad-mid: #164E63;
+      --grad-end: #0E7490;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: var(--bg-main);
+      /* Clean Calibration Grid */
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to right, var(--bg-grid-sub) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid-sub) 1px, transparent 1px);
+      background-size: 40px 40px, 40px 40px, 10px 10px, 10px 10px;
+      color: var(--ink-navy);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease;
+    }
+
+    .font-num {
+      font-family: 'Space Grotesk', 'Prompt', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Dynamic Theme Neo-Brutalism Cards & Buttons */
+    .med-card {
+      background-color: var(--card-white);
+      border: 2.5px solid var(--ink-navy);
+      box-shadow: 4px 4px 0px var(--shadow-color);
+      border-radius: 16px;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .med-card-sm {
+      background-color: var(--card-white);
+      border: 2px solid var(--ink-navy);
+      box-shadow: 3px 3px 0px var(--shadow-color);
+      border-radius: 12px;
+    }
+
+    .med-btn {
+      border: 2.5px solid var(--ink-navy);
+      box-shadow: 3px 3px 0px var(--shadow-color);
+      border-radius: 12px;
+      font-weight: 700;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.2s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .med-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--shadow-color);
+    }
+
+    .theme-accent-bg {
+      background-color: var(--accent-primary) !important;
+      color: var(--badge-text) !important;
+    }
+
+    .theme-soft-bg {
+      background-color: var(--accent-soft) !important;
+    }
+
+    .theme-accent-text {
+      color: var(--accent-text) !important;
+    }
+
+    .theme-border-shadow {
+      border: 2px solid var(--ink-navy);
+      box-shadow: 2px 2px 0px var(--shadow-color);
+    }
+
+    .med-input {
+      background-color: #F8FAFC;
+      border: 2.5px solid var(--ink-navy);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      color: var(--ink-navy);
+      outline: none;
+      width: 100%;
+    }
+
+    .med-input:focus {
+      background-color: #FFFFFF;
+      border-color: var(--shadow-color);
+      box-shadow: 3px 3px 0px var(--accent-primary);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: var(--bg-clinic);
+      /* Clinical Graph Paper / Calibration Grid */
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-sub) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-sub) 1px, transparent 1px);
+      background-size: 40px 40px, 40px 40px, 10px 10px, 10px 10px;
+      color: var(--ink-navy);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-num {
+      font-family: 'Space Grotesk', 'Prompt', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Clinical Neo-Brutalism Cards & Buttons */
+    .med-card {
+      background-color: var(--card-white);
+      border: 2.5px solid var(--ink-navy);
+      box-shadow: 4px 4px 0px var(--shadow-teal);
+      border-radius: 16px;
+    }
+
+    .med-card-sm {
+      background-color: var(--card-white);
+      border: 2px solid var(--ink-navy);
+      box-shadow: 3px 3px 0px var(--shadow-teal);
+      border-radius: 12px;
+    }
+
+    .med-btn {
+      border: 2.5px solid var(--ink-navy);
+      box-shadow: 3px 3px 0px var(--shadow-teal);
+      border-radius: 12px;
+      font-weight: 700;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .med-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--shadow-teal);
+    }
+
+    .med-input {
+      background-color: #F8FAFC;
+      border: 2.5px solid var(--ink-navy);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      color: var(--ink-navy);
+      outline: none;
+      width: 100%;
+    }
+
+    .med-input:focus {
+      background-color: #FFFFFF;
+      border-color: var(--shadow-teal);
+      box-shadow: 3px 3px 0px var(--bio-cyan);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(2.5px);
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .bottom-sheet {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .past-day-pattern {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        var(--bg-grid),
+        var(--bg-grid) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+  </style>
+</head>
+<body class="pb-28">
+
+  <!-- Main Mobile-First Container -->
+  <div id="app-container" class="max-w-md mx-auto px-3.5 pt-3">
+    
+    <!-- Top Sticky Header -->
+    <header class="med-card px-3 py-2.5 mb-4 flex items-center justify-between sticky top-2 z-30">
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- WernNai Logo -->
+        <div class="w-9 h-9 rounded-xl theme-accent-bg theme-border-shadow flex-shrink-0 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 leading-none">
+            <span class="font-extrabold text-base tracking-tight text-[#0F172A]">เวรไหน</span>
+            <span class="text-[11px] font-extrabold theme-accent-bg px-1.5 py-0.5 rounded-md border border-[#0F172A]">WernNai</span>
+          </div>
+          <div class="flex items-center gap-1 mt-0.5">
+            <span id="cloud-sync-pill" onclick="openFirebaseSetupModal()" title="สถานะการซิงค์ออนไลน์" class="cursor-pointer font-num text-[9.5px] font-extrabold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-[#0F172A]/20 whitespace-nowrap">
+              🟡 โหมดในเครื่อง
+            </span>
+            <span id="header-industry-sub" class="font-num text-[9.5px] font-bold theme-accent-text tracking-wider uppercase truncate">FLEX SHIFT</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <!-- Theme Palette Quick Button -->
+        <button onclick="openThemeModal()" aria-label="เปลี่ยนธีมสี" title="เปลี่ยนธีมสี" class="w-8 h-8 rounded-xl theme-soft-bg theme-border-shadow flex items-center justify-center text-sm active:translate-y-0.5">
+          🎨
+        </button>
+
+        <!-- Developer Tip Jar Quick Button -->
+        <button onclick="openSupportModal()" aria-label="สนับสนุนผู้พัฒนา" class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl bg-[#FEF3C7] text-[#92400E] theme-border-shadow flex items-center gap-1 active:translate-y-0.5">
+          <span>☕</span>
+          <span>สนับสนุน</span>
+        </button>
+
+        <button onclick="renderProfileModal()" id="header-avatar" aria-label="โปรไฟล์" class="w-8 h-8 rounded-full bg-[#67E8F9] theme-border-shadow font-extrabold text-xs flex items-center justify-center active:translate-y-0.5">
+          ก
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic Main View -->
+    <main id="main-view"></main>
+
+  </div>
+
+  <!-- Fixed Bottom Navigation Bar -->
+  <nav class="fixed bottom-2.5 left-0 right-0 z-40 px-3.5 pointer-events-none">
+    <div class="max-w-md mx-auto med-card px-2 py-1.5 flex items-center justify-between pointer-events-auto relative">
+      
+      <button onclick="switchTab('home')" id="nav-home" class="nav-tab flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors theme-accent-bg">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[11px] font-bold mt-0.5" data-i18n="nav_home">หน้าแรก</span>
+      </button>
+
+      <button onclick="switchTab('calendar')" id="nav-calendar" class="nav-tab flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="text-[11px] font-bold mt-0.5" data-i18n="nav_cal">ปฏิทิน</span>
+      </button>
+
+      <!-- Center Floating '+' Quick Action Button -->
+      <div class="px-2 -mt-6">
+        <button onclick="openModal('quick-action-modal')" aria-label="เพิ่มด่วน" class="w-14 h-14 rounded-full theme-accent-bg border-[3px] border-[#0F172A] shadow-[3px_3px_0px_var(--shadow-color)] flex items-center justify-center active:translate-x-0.5 active:translate-y-0.5 transition-transform">
+          <svg class="w-7 h-7 stroke-[2.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+
+      <button onclick="switchTab('group')" id="nav-group" class="nav-tab flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[11px] font-bold mt-0.5" data-i18n="nav_group">ทีม</span>
+      </button>
+
+      <button onclick="openModal('more-modal')" id="nav-more" class="nav-tab flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/><circle cx="5" cy="12" r="1.5" fill="currentColor"/></svg>
+        <span class="text-[11px] font-bold mt-0.5" data-i18n="nav_more">เพิ่มเติม</span>
+      </button>
+
+    </div>
+  </nav>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-16 left-0 right-0 z-50 flex justify-center pointer-events-none px-4"></div>
+
+  <!-- Modal Root Container -->
+  <div id="modal-root"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 5 CLEAN AESTHETIC THEMES & MULTI-INDUSTRY WORKSPACE PRESETS
+    // =========================================================================
+    const STORAGE_KEY = 'wernnai_2026_multi_v2';
+
+    const APP_THEMES = {
+      cyan: {
+        id: 'cyan',
+        name: 'ฟ้าคลินิก',
+        enName: 'Clinical Cyan',
+        emoji: '🩵',
+        bgMain: '#F0F9FF',
+        bgGrid: 'rgba(14, 116, 144, 0.11)',
+        bgGridSub: 'rgba(6, 182, 212, 0.06)',
+        accentPrimary: '#06B6D4',
+        accentSoft: '#ECFEFF',
+        accentText: '#0E7490',
+        shadowColor: '#0E7490',
+        badgeText: '#FFFFFF',
+        gradStart: '#0F172A',
+        gradMid: '#164E63',
+        gradEnd: '#0E7490'
+      },
+      mint: {
+        id: 'mint',
+        name: 'เขียวมิ้นต์',
+        enName: 'Mint Leaf',
+        emoji: '🌿',
+        bgMain: '#ECFDF5',
+        bgGrid: 'rgba(4, 120, 87, 0.10)',
+        bgGridSub: 'rgba(16, 185, 129, 0.06)',
+        accentPrimary: '#10B981',
+        accentSoft: '#D1FAE5',
+        accentText: '#047857',
+        shadowColor: '#047857',
+        badgeText: '#FFFFFF',
+        gradStart: '#064E3B',
+        gradMid: '#065F46',
+        gradEnd: '#047857'
+      },
+      apricot: {
+        id: 'apricot',
+        name: 'ส้มพีช',
+        enName: 'Warm Apricot',
+        emoji: '🍑',
+        bgMain: '#FFF7ED',
+        bgGrid: 'rgba(194, 65, 12, 0.10)',
+        bgGridSub: 'rgba(249, 115, 22, 0.06)',
+        accentPrimary: '#F97316',
+        accentSoft: '#FFEDD5',
+        accentText: '#C2410C',
+        shadowColor: '#C2410C',
+        badgeText: '#FFFFFF',
+        gradStart: '#431407',
+        gradMid: '#7C2D12',
+        gradEnd: '#C2410C'
+      },
+      latte: {
+        id: 'latte',
+        name: 'น้ำตาลเอิร์ธโทน',
+        enName: 'Warm Latte',
+        emoji: '🤎',
+        bgMain: '#FAF6F1',
+        bgGrid: 'rgba(120, 53, 15, 0.10)',
+        bgGridSub: 'rgba(180, 83, 9, 0.05)',
+        accentPrimary: '#B45309',
+        accentSoft: '#FEF3C7',
+        accentText: '#78350F',
+        shadowColor: '#451A03',
+        badgeText: '#FFFFFF',
+        gradStart: '#291509',
+        gradMid: '#451A03',
+        gradEnd: '#78350F'
+      },
+      sakura: {
+        id: 'sakura',
+        name: 'ชมพูซากุระ',
+        enName: 'Soft Sakura',
+        emoji: '🌸',
+        bgMain: '#FDF2F8',
+        bgGrid: 'rgba(157, 23, 77, 0.10)',
+        bgGridSub: 'rgba(236, 72, 153, 0.05)',
+        accentPrimary: '#EC4899',
+        accentSoft: '#FCE7F3',
+        accentText: '#9D174D',
+        shadowColor: '#9D174D',
+        badgeText: '#FFFFFF',
+        gradStart: '#500724',
+        gradMid: '#831843',
+        gradEnd: '#9D174D'
+      }
+    };
+
+    const INDUSTRY_PRESETS = {
+      hospital: {
+        id: 'hospital',
+        icon: '🏥',
+        name: 'โรงพยาบาล / คลินิก',
+        subLabel: 'HOSPITAL & CLINIC',
+        shiftWord: 'เวร',
+        unitLabel: 'แผนก / สายงาน',
+        orgExample: 'WRN202',
+        departments: [
+          'ห้องปฏิบัติการ (Lab)',
+          'เภสัชกรรม (Pharmacy)',
+          'พยาบาล / ผู้ช่วย (Nursing)',
+          'อายุรกรรม / ตรวจโรค (OPD)',
+          'ศัลยกรรม / ห้องผ่าตัด (Surgery)',
+          'รังสีวินิจฉัย (X-Ray)',
+          'ฉุกเฉิน / นอกเวลา (ER)',
+          'เวชระเบียน / ประชาสัมพันธ์'
+        ],
+        templates: [
+          { id: 'flex_short', code: 'ยืดหยุ่น', name: 'เวรยืดหยุ่น (10:00–14:00)', start: '10:00', end: '14:00', nextDay: false, color: '#14B8A6', textColor: '#FFFFFF', isWork: true },
+          { id: 'morning',    code: 'เช้า',     name: 'เวรเช้า (08:00–17:00)',      start: '08:00', end: '17:00', nextDay: false, color: '#0EA5E9', textColor: '#FFFFFF', isWork: true },
+          { id: 'afternoon',  code: 'บ่าย',     name: 'เวรบ่าย (13:00–22:00)',      start: '13:00', end: '22:00', nextDay: false, color: '#F59E0B', textColor: '#0F172A', isWork: true },
+          { id: 'night',      code: 'ดึก',      name: 'เวรดึก (18:00–06:00)',       start: '18:00', end: '06:00', nextDay: true,  color: '#4338CA', textColor: '#FFFFFF', isWork: true },
+          { id: 'shift12',    code: '12ชม.',    name: 'เวร 12 ชม. (09:00–21:00)',   start: '09:00', end: '21:00', nextDay: false, color: '#0284C7', textColor: '#FFFFFF', isWork: true },
+          { id: 'off',        code: 'หยุด',     name: 'วันหยุด (Standby Off)',      start: '',      end: '',      nextDay: false, color: '#64748B', textColor: '#FFFFFF', isWork: false }
+        ],
+        demoStaff: [
+          { uid: 'st_1', name: 'มิ้นท์',   department: 'พยาบาล / ผู้ช่วย (Nursing)', avatarColor: '#6EE7B7', pattern: ['morning', 'morning', 'off', 'flex_short', 'afternoon', 'off', 'off'] },
+          { uid: 'st_2', name: 'หมอบีม', department: 'อายุรกรรม / ตรวจโรค (OPD)', avatarColor: '#93C5FD', pattern: ['flex_short', 'morning', 'off', 'off', 'flex_short', 'morning', 'off'] },
+          { uid: 'st_3', name: 'ต้น',    department: 'เภสัชกรรม (Pharmacy)',       avatarColor: '#C4B5FD', pattern: ['afternoon', 'flex_short', 'off', 'morning', 'morning', 'off', 'off'] },
+          { uid: 'st_4', name: 'จูน',    department: 'ศัลยกรรม / ห้องผ่าตัด (Surgery)', avatarColor: '#FDA4AF', pattern: ['shift12', 'off', 'off', 'shift12', 'morning', 'off', 'off'] }
+        ]
+      },
+      factory: {
+        id: 'factory',
+        icon: '🏭',
+        name: 'โรงงาน / สายการผลิต',
+        subLabel: 'FACTORY & PRODUCTION',
+        shiftWord: 'กะ',
+        unitLabel: 'ไลน์ผลิต / แผนก',
+        orgExample: 'FAC889',
+        departments: [
+          'ไลน์ผลิต A (Line A)',
+          'ไลน์ผลิต B (Line B)',
+          'ควบคุมคุณภาพ (QC / QA)',
+          'คลังสินค้า / จัดส่ง (Warehouse)',
+          'ซ่อมบำรุง (Maintenance)',
+          'วิศวกรรม (Engineering)',
+          'ความปลอดภัย (จป.)',
+          'บรรจุภัณฑ์ (Packing)'
+        ],
+        templates: [
+          { id: 'morning',    code: 'กะเช้า',   name: 'กะเช้า (08:00–17:00)',        start: '08:00', end: '17:00', nextDay: false, color: '#0EA5E9', textColor: '#FFFFFF', isWork: true },
+          { id: 'afternoon',  code: 'กะบ่าย',   name: 'กะบ่าย (16:00–00:00)',        start: '16:00', end: '00:00', nextDay: true,  color: '#F59E0B', textColor: '#0F172A', isWork: true },
+          { id: 'night',      code: 'กะดึก',    name: 'กะดึก (00:00–08:00)',         start: '00:00', end: '08:00', nextDay: false, color: '#4338CA', textColor: '#FFFFFF', isWork: true },
+          { id: 'shift12d',   code: '12ชม.เช้า', name: 'กะ 12 ชม. เช้า (07:00–19:00)', start: '07:00', end: '19:00', nextDay: false, color: '#0284C7', textColor: '#FFFFFF', isWork: true },
+          { id: 'shift12n',   code: '12ชม.ดึก',  name: 'กะ 12 ชม. ดึก (19:00–07:00)',  start: '19:00', end: '07:00', nextDay: true,  color: '#312E81', textColor: '#FFFFFF', isWork: true },
+          { id: 'flex_short', code: 'ยืดหยุ่น', name: 'กะยืดหยุ่น (10:00–14:00)',   start: '10:00', end: '14:00', nextDay: false, color: '#14B8A6', textColor: '#FFFFFF', isWork: true },
+          { id: 'off',        code: 'หยุด',     name: 'วันหยุดประจำสัปดาห์ (Off)',   start: '',      end: '',      nextDay: false, color: '#64748B', textColor: '#FFFFFF', isWork: false }
+        ],
+        demoStaff: [
+          { uid: 'fc_1', name: 'ช่างเอก', department: 'ซ่อมบำรุง (Maintenance)',     avatarColor: '#93C5FD', pattern: ['morning', 'morning', 'afternoon', 'afternoon', 'night', 'off', 'off'] },
+          { uid: 'fc_2', name: 'นุ่น',   department: 'ควบคุมคุณภาพ (QC / QA)',    avatarColor: '#6EE7B7', pattern: ['morning', 'morning', 'morning', 'morning', 'off', 'off', 'night'] },
+          { uid: 'fc_3', name: 'บอย',    department: 'คลังสินค้า / จัดส่ง (Warehouse)', avatarColor: '#FDE047', pattern: ['shift12d', 'shift12d', 'off', 'off', 'shift12n', 'shift12n', 'off'] }
+        ]
+      },
+      retail: {
+        id: 'retail',
+        icon: '🏪',
+        name: 'ร้านค้า / คาเฟ่ / บริการ',
+        subLabel: 'RETAIL & SERVICE',
+        shiftWord: 'กะ',
+        unitLabel: 'ตำแหน่ง / โซน',
+        orgExample: 'SHP505',
+        departments: [
+          'หน้าร้าน / แคชเชียร์ (Front)',
+          'บาริสต้า / ครัว (Bar & Kitchen)',
+          'คลังสต็อกสินค้า (Stock)',
+          'บริการลูกค้า (Service)',
+          'ผู้จัดการร้าน / หัวหน้ากะ'
+        ],
+        templates: [
+          { id: 'morning',    code: 'เปิดร้าน', name: 'กะเปิดร้าน (07:00–16:00)',   start: '07:00', end: '16:00', nextDay: false, color: '#0EA5E9', textColor: '#FFFFFF', isWork: true },
+          { id: 'afternoon',  code: 'กะกลาง',   name: 'กะกลางวัน (11:00–20:00)',    start: '11:00', end: '20:00', nextDay: false, color: '#F59E0B', textColor: '#0F172A', isWork: true },
+          { id: 'night',      code: 'ปิดร้าน',  name: 'กะปิดร้าน (14:00–23:00)',    start: '14:00', end: '23:00', nextDay: false, color: '#4338CA', textColor: '#FFFFFF', isWork: true },
+          { id: 'flex_short', code: 'พาร์ทไทม์', name: 'กะพาร์ทไทม์ (10:00–14:00)',  start: '10:00', end: '14:00', nextDay: false, color: '#14B8A6', textColor: '#FFFFFF', isWork: true },
+          { id: 'off',        code: 'หยุด',     name: 'วันหยุด (Day Off)',           start: '',      end: '',      nextDay: false, color: '#64748B', textColor: '#FFFFFF', isWork: false }
+        ],
+        demoStaff: [
+          { uid: 'rt_1', name: 'แพรว', department: 'บาริสต้า / ครัว (Bar & Kitchen)', avatarColor: '#FDA4AF', pattern: ['morning', 'morning', 'off', 'afternoon', 'night', 'off', 'off'] },
+          { uid: 'rt_2', name: 'เจมส์', department: 'หน้าร้าน / แคชเชียร์ (Front)',  avatarColor: '#67E8F9', pattern: ['flex_short', 'afternoon', 'night', 'off', 'morning', 'off', 'off'] }
+        ]
+      },
+      office: {
+        id: 'office',
+        icon: '🏢',
+        name: 'ออฟฟิศ / องค์กรทั่วไป',
+        subLabel: 'OFFICE & CORPORATE',
+        shiftWord: 'กะ',
+        unitLabel: 'แผนก / ทีม',
+        orgExample: 'OFC206',
+        departments: [
+          'ปฏิบัติการ (Operations)',
+          'ไอที / พัฒนาระบบ (IT / Dev)',
+          'บัญชี / การเงิน (Finance)',
+          'ทรัพยากรบุคคล (HR)',
+          'การตลาด / ขาย (Marketing & Sales)'
+        ],
+        templates: [
+          { id: 'morning',    code: 'ปกติ',     name: 'เข้างานปกติ (09:00–18:00)',  start: '09:00', end: '18:00', nextDay: false, color: '#0EA5E9', textColor: '#FFFFFF', isWork: true },
+          { id: 'afternoon',  code: 'เข้าเช้า', name: 'เข้างานเช้า (08:00–17:00)',  start: '08:00', end: '17:00', nextDay: false, color: '#0284C7', textColor: '#FFFFFF', isWork: true },
+          { id: 'flex_short', code: 'ยืดหยุ่น', name: 'Flexible Hours (10:00–14:00)', start: '10:00', end: '14:00', nextDay: false, color: '#14B8A6', textColor: '#FFFFFF', isWork: true },
+          { id: 'night',      code: 'WFH',      name: 'Work From Home (09:00–18:00)', start: '09:00', end: '18:00', nextDay: false, color: '#6366F1', textColor: '#FFFFFF', isWork: true },
+          { id: 'off',        code: 'หยุด',     name: 'วันหยุดเสาร์-อาทิตย์ (Off)',   start: '',      end: '',      nextDay: false, color: '#64748B', textColor: '#FFFFFF', isWork: false }
+        ],
+        demoStaff: [
+          { uid: 'of_1', name: 'ปอนด์', department: 'ไอที / พัฒนาระบบ (IT / Dev)', avatarColor: '#C4B5FD', pattern: ['morning', 'night', 'morning', 'flex_short', 'morning', 'off', 'off'] },
+          { uid: 'of_2', name: 'ฟ้า',   department: 'บัญชี / การเงิน (Finance)',   avatarColor: '#6EE7B7', pattern: ['morning', 'morning', 'morning', 'morning', 'morning', 'off', 'off'] }
+        ]
+      }
+    };
+
+    const LEAVE_TYPES = {
+      sick:     { id: 'sick',     code: 'ลาป่วย',   name: 'ลาป่วย (Sick Leave)',       color: '#F43F5E', textColor: '#FFFFFF' },
+      personal: { id: 'personal', code: 'ลากิจ',    name: 'ลากิจ (Personal Leave)',    color: '#FB923C', textColor: '#0F172A' },
+      annual:   { id: 'annual',   code: 'พักร้อน',  name: 'ลาพักร้อน (Annual Leave)',  color: '#10B981', textColor: '#FFFFFF' }
+    };
+
+    const WORKER_RANKS = [
+      'Shift Rookie',
+      'Active Staff',
+      'Time Keeper',
+      'Senior Specialist',
+      'Team Coordinator',
+      'Master Scheduler'
+    ];
+
+    const AVATAR_COLORS = ['#67E8F9', '#6EE7B7', '#93C5FD', '#C4B5FD', '#FDE047', '#FDA4AF'];
+
+    const DEFAULT_FIREBASE_CONFIG = JSON.stringify({
+      apiKey: "AIzaSyA7Fbat4PO4j1AU_OD4aNQE1D4dnH3a7Rs",
+      authDomain: "wernnai-app.firebaseapp.com",
+      projectId: "wernnai-app",
+      storageBucket: "wernnai-app.firebasestorage.app",
+      messagingSenderId: "1062089582392",
+      appId: "1:1062089582392:web:ad2f1d98e22b2a8d5943cd",
+      measurementId: "G-7YNB337JQN"
+    });
+
+    let state = {
+      onboarded: false,
+      lang: 'th',
+      themeId: 'cyan', // 'cyan' | 'mint' | 'apricot' | 'latte' | 'sakura'
+      activeTab: 'home',
+      calendarMode: 'month',
+      viewYear: new Date().getFullYear(),
+      viewMonth: new Date().getMonth(),
+      industryType: 'hospital',
+      profile: {
+        name: 'กอล์ฟ',
+        department: 'ห้องปฏิบัติการ (Lab)',
+        avatarColor: '#67E8F9',
+        exp: 40,
+        lastCheckIn: ''
+      },
+      settings: {
+        weeklyMaxHours: 40,
+        maxConsecutiveDays: 6,
+        leaveQuotas: {
+          sick: 30,
+          personal: 6,
+          annual: 6
+        }
+      },
+      supportInfo: {
+        recipientName: 'กอล์ฟ (ผู้พัฒนา เวรไหน)',
+        channel: 'พร้อมเพย์ (PromptPay) / กสิกรไทย',
+        accountNumber: '08X-XXX-XXXX',
+        message: 'ขอบคุณที่ร่วมสนับสนุนค่ากาแฟและค่าดูแลเซิร์ฟเวอร์ครับ ☕💙',
+        customQrDataUrl: ''
+      },
+      templates: JSON.parse(JSON.stringify(INDUSTRY_PRESETS.hospital.templates)),
+      entries: {},
+      appointments: [],
+      // Multi-team support + Demo Team preview
+      activeTeamCode: 'WRN202',
+      joinedTeams: [
+        {
+          code: 'WRN202',
+          name: 'ทีมคาฟีน่า & พันธมิตร',
+          industryType: 'hospital',
+          themeId: 'cyan',
+          isDemo: true
+        }
+      ],
+      org: {
+        code: 'WRN202',
+        name: 'ทีมคาฟีน่า & พันธมิตร',
+        industryType: 'hospital',
+        themeId: 'cyan',
+        members: []
+      },
+      firebaseConfigStr: DEFAULT_FIREBASE_CONFIG
+    };
+
+    let firebaseApp = null;
+    let db = null;
+    let currentUserUid = null;
+    let orgUnsubscribe = null;
+    let teamDocUnsubscribe = null;
+    let cloudSyncStatus = 'offline'; // 'offline' | 'connecting' | 'online' | 'error'
+    let selectedOrgDateKey = null;
+    let selectedDeptFilter = 'ALL';
+    let teamViewMode = 'daily'; // 'daily' | 'matrix7'
+    let commonOffSelectedUids = []; // empty = all filtered members
+
+    function getThemeConfig(id = state.themeId) {
+      return APP_THEMES[id] || APP_THEMES.cyan;
+    }
+
+    function applyThemeVariables(themeId = state.themeId) {
+      const t = getThemeConfig(themeId);
+      const root = document.documentElement;
+      root.style.setProperty('--bg-main', t.bgMain);
+      root.style.setProperty('--bg-grid', t.bgGrid);
+      root.style.setProperty('--bg-grid-sub', t.bgGridSub);
+      root.style.setProperty('--accent-primary', t.accentPrimary);
+      root.style.setProperty('--accent-soft', t.accentSoft);
+      root.style.setProperty('--accent-text', t.accentText);
+      root.style.setProperty('--shadow-color', t.shadowColor);
+      root.style.setProperty('--badge-text', t.badgeText);
+      root.style.setProperty('--grad-start', t.gradStart);
+      root.style.setProperty('--grad-mid', t.gradMid);
+      root.style.setProperty('--grad-end', t.gradEnd);
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', t.accentPrimary);
+      updatePWAManifest(t.accentPrimary);
+    }
+
+    // Dynamic PWA Manifest & SVG App Icon Generator
+    function updatePWAManifest(accentHex = '#06B6D4') {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="${accentHex}"/><circle cx="256" cy="256" r="156" fill="none" stroke="#FFFFFF" stroke-width="38"/><path d="M256 164v102l68 44" fill="none" stroke="#FFFFFF" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+        const appleIconEl = document.getElementById('dynamic-apple-icon');
+        if (appleIconEl) appleIconEl.href = iconUrl;
+
+        const manifestObj = {
+          name: 'เวรไหน · WernNai — ตารางกะงาน & วันลา',
+          short_name: 'เวรไหน',
+          description: 'แอปจัดการตารางกะงานยืดหยุ่น วันลา และแชร์ตารางเวรในทีม',
+          start_url: window.location.pathname || '/',
+          display: 'standalone',
+          background_color: '#F0F9FF',
+          theme_color: accentHex,
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const linkEl = document.getElementById('dynamic-manifest-link');
+        if (linkEl) {
+          if (linkEl.dataset.blobUrl) URL.revokeObjectURL(linkEl.dataset.blobUrl);
+          linkEl.href = manifestUrl;
+          linkEl.dataset.blobUrl = manifestUrl;
+        }
+      } catch (e) {
+        console.warn('PWA manifest update skipped:', e);
+      }
+    }
+
+    function updateCloudStatusBadge() {
+      const pill = document.getElementById('cloud-sync-pill');
+      if (!pill) return;
+      if (cloudSyncStatus === 'online') {
+        pill.className = 'cursor-pointer font-num text-[9.5px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 border border-[#0F172A]/25 whitespace-nowrap';
+        pill.textContent = '🟢 Cloud Sync: ออนไลน์';
+      } else if (cloudSyncStatus === 'connecting') {
+        pill.className = 'cursor-pointer font-num text-[9.5px] font-extrabold px-1.5 py-0.2 rounded bg-sky-100 text-sky-800 border border-[#0F172A]/25 whitespace-nowrap';
+        pill.textContent = '🔄 กำลังเชื่อมต่อ...';
+      } else if (cloudSyncStatus === 'error') {
+        pill.className = 'cursor-pointer font-num text-[9.5px] font-extrabold px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 border border-[#0F172A]/25 whitespace-nowrap';
+        pill.textContent = '🔴 Sync ขัดข้อง';
+      } else {
+        pill.className = 'cursor-pointer font-num text-[9.5px] font-extrabold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-[#0F172A]/25 whitespace-nowrap';
+        pill.textContent = '🟡 โหมดในเครื่อง';
+      }
+    }
+
+    // Helper for dynamic industry vocabulary ("เวร" vs "กะ")
+    function getIndustryConfig(indId = state.industryType) {
+      return INDUSTRY_PRESETS[indId] || INDUSTRY_PRESETS.hospital;
+    }
+
+    function sw() {
+      return getIndustryConfig().shiftWord;
+    }
+
+    // =========================================================================
+    // 2. DATE, TIME & DURATION HELPERS
+    // =========================================================================
+    const THAI_MONTHS = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+    const THAI_MONTHS_SHORT = [
+      'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+      'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+    ];
+    const THAI_DAYS_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+    const THAI_DAYS_FULL = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+
+    function toDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatThaiDateFull(dateObj) {
+      if (state.lang === 'en') {
+        return dateObj.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      }
+      return `${THAI_DAYS_FULL[dateObj.getDay()]} ${dateObj.getDate()} ${THAI_MONTHS_SHORT[dateObj.getMonth()]} ${dateObj.getFullYear() + 543}`;
+    }
+
+    function formatThaiDateShort(dateObj) {
+      if (state.lang === 'en') {
+        return dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      }
+      return `${dateObj.getDate()} ${THAI_MONTHS_SHORT[dateObj.getMonth()]}`;
+    }
+
+    function calcDurationHours(startStr, endStr, forceNextDay = false) {
+      if (!startStr || !endStr) return 0;
+      const [sh, sm] = startStr.split(':').map(Number);
+      const [eh, em] = endStr.split(':').map(Number);
+      let startMins = sh * 60 + sm;
+      let endMins = eh * 60 + em;
+      if (forceNextDay || endMins <= startMins) {
+        endMins += 24 * 60;
+      }
+      return Math.round(((endMins - startMins) / 60) * 100) / 100;
+    }
+
+    function formatHoursLabel(hrs) {
+      if (!hrs || hrs <= 0) return '0';
+      return Number.isInteger(hrs) ? `${hrs}` : `${hrs.toFixed(1)}`;
+    }
+
+    function padZero(n) {
+      return String(Math.floor(n)).padStart(2, '0');
+    }
+
+    function formatHMS(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return `${padZero(h)}:${padZero(m)}:${padZero(sec)}`;
+    }
+
+    function shortDeptLabel(dept) {
+      if (!dept) return 'ทั่วไป';
+      return dept.split(' (')[0];
+    }
+
+    // =========================================================================
+    // 3. STORAGE & SEED DATA
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            profile: { ...state.profile, ...(parsed.profile || {}) },
+            settings: {
+              ...state.settings,
+              ...(parsed.settings || {}),
+              leaveQuotas: { ...state.settings.leaveQuotas, ...((parsed.settings && parsed.settings.leaveQuotas) || {}) }
+            },
+            supportInfo: { ...state.supportInfo, ...(parsed.supportInfo || {}) },
+            org: { ...state.org, ...(parsed.org || {}) },
+            joinedTeams: Array.isArray(parsed.joinedTeams) && parsed.joinedTeams.length > 0
+              ? parsed.joinedTeams
+              : state.joinedTeams,
+            firebaseConfigStr: parsed.firebaseConfigStr || DEFAULT_FIREBASE_CONFIG
+          };
+        } else {
+          seedDefaultSchedule();
+        }
+      } catch (e) {
+        console.error('Load state error:', e);
+        seedDefaultSchedule();
+      }
+      selectedOrgDateKey = toDateKey(new Date());
+      applyThemeVariables(state.themeId);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        syncUserToFirebase();
+      } catch (e) {
+        console.error('Save state error:', e);
+      }
+    }
+
+    function seedDefaultSchedule() {
+      const today = new Date();
+      const pattern = ['flex_short', 'flex_short', 'off', 'morning', 'flex_short', 'off', 'off'];
+      for (let offset = -12; offset <= 28; offset++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + offset);
+        const key = toDateKey(d);
+        const tplId = pattern[(offset + 14) % pattern.length];
+        const tpl = state.templates.find(t => t.id === tplId) || state.templates[0];
+        state.entries[key] = {
+          type: 'shift',
+          templateId: tpl.id,
+          customName: tpl.name,
+          start: tpl.start,
+          end: tpl.end,
+          nextDay: tpl.nextDay,
+          otHours: 0,
+          note: ''
+        };
+      }
+      const d1 = new Date(today); d1.setDate(today.getDate() - 5);
+      state.entries[toDateKey(d1)] = { type: 'leave', leaveType: 'sick', leaveAmount: 1, note: 'พบแพทย์' };
+      const d2 = new Date(today); d2.setDate(today.getDate() - 2);
+      state.entries[toDateKey(d2)] = { type: 'leave', leaveType: 'personal', leaveAmount: 0.5, note: 'ทำธุระช่วงเช้า' };
+    }
+
+    // =========================================================================
+    // 4. ANALYTICS SELECTORS
+    // =========================================================================
+    function getEntryDisplayInfo(entry) {
+      if (!entry) {
+        return {
+          isWork: false,
+          isLeave: false,
+          code: 'ว่าง',
+          name: 'ยังไม่ลงตาราง',
+          timeRange: '',
+          hours: 0,
+          otHours: 0,
+          color: '#E2E8F0',
+          textColor: '#475569',
+          note: ''
+        };
+      }
+      if (entry.type === 'leave') {
+        const lt = LEAVE_TYPES[entry.leaveType] || LEAVE_TYPES.sick;
+        const amtLabel = entry.leaveAmount === 0.5 ? ' (ครึ่งวัน 0.5)' : ' (1 วัน)';
+        return {
+          isWork: false,
+          isLeave: true,
+          code: lt.code,
+          name: `${lt.code}${amtLabel}`,
+          timeRange: entry.leaveAmount === 0.5 ? '0.5 วัน' : 'เต็มวัน',
+          hours: 0,
+          otHours: 0,
+          color: lt.color,
+          textColor: lt.textColor,
+          note: entry.note || ''
+        };
+      }
+      const tpl = state.templates.find(t => t.id === entry.templateId);
+      const isWork = tpl ? tpl.isWork : Boolean(entry.start && entry.end);
+      const start = entry.start !== undefined ? entry.start : (tpl ? tpl.start : '');
+      const end = entry.end !== undefined ? entry.end : (tpl ? tpl.end : '');
+      const nextDay = entry.nextDay !== undefined ? entry.nextDay : (tpl ? tpl.nextDay : false);
+      const hours = isWork ? calcDurationHours(start, end, nextDay) : 0;
+      const otHours = Number(entry.otHours || 0);
+      const timeRange = isWork && start && end ? `${start}–${end}${nextDay ? ' +1' : ''}` : '';
+
+      return {
+        isWork,
+        isLeave: false,
+        code: tpl ? tpl.code : 'กำหนดเอง',
+        name: entry.customName || (tpl ? tpl.name : `${sw()}กำหนดเอง`),
+        start,
+        end,
+        nextDay,
+        timeRange,
+        hours,
+        otHours,
+        color: tpl ? tpl.color : '#14B8A6',
+        textColor: tpl ? tpl.textColor : '#FFFFFF',
+        note: entry.note || ''
+      };
+    }
+
+    function calculateLeaveBalances() {
+      const used = { sick: 0, personal: 0, annual: 0 };
+      Object.values(state.entries).forEach(entry => {
+        if (entry && entry.type === 'leave' && used[entry.leaveType] !== undefined) {
+          used[entry.leaveType] += Number(entry.leaveAmount || 1);
+        }
+      });
+      return {
+        sick: {
+          total: Number(state.settings.leaveQuotas.sick || 0),
+          used: used.sick,
+          remaining: Math.max(0, Number(state.settings.leaveQuotas.sick || 0) - used.sick)
+        },
+        personal: {
+          total: Number(state.settings.leaveQuotas.personal || 0),
+          used: used.personal,
+          remaining: Math.max(0, Number(state.settings.leaveQuotas.personal || 0) - used.personal)
+        },
+        annual: {
+          total: Number(state.settings.leaveQuotas.annual || 0),
+          used: used.annual,
+          remaining: Math.max(0, Number(state.settings.leaveQuotas.annual || 0) - used.annual)
+        }
+      };
+    }
+
+    function calculateMonthlyStats(year, month) {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      let workDays = 0;
+      let offDays = 0;
+      let leaveDays = 0;
+      let totalHours = 0;
+      let totalOT = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = toDateKey(new Date(year, month, d));
+        const entry = state.entries[key];
+        const info = getEntryDisplayInfo(entry);
+        if (info.isLeave) {
+          leaveDays += Number(entry.leaveAmount || 1);
+        } else if (info.isWork) {
+          workDays++;
+          totalHours += info.hours;
+          totalOT += info.otHours;
+        } else {
+          offDays++;
+        }
+      }
+      return {
+        workDays,
+        offDays,
+        leaveDays,
+        totalHours: Math.round(totalHours * 10) / 10,
+        totalOT: Math.round(totalOT * 10) / 10
+      };
+    }
+
+    function getSmartHealthAlerts() {
+      const alerts = [];
+      const today = new Date();
+      const maxWeekly = Number(state.settings.weeklyMaxHours || 40);
+      const maxConsec = Number(state.settings.maxConsecutiveDays || 6);
+
+      for (let w = 0; w < 2; w++) {
+        const startOfWeek = new Date(today);
+        const day = startOfWeek.getDay();
+        const diffToMon = (day === 0 ? -6 : 1) - day;
+        startOfWeek.setDate(today.getDate() + diffToMon + w * 7);
+
+        let weekHours = 0;
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(startOfWeek);
+          d.setDate(startOfWeek.getDate() + i);
+          const info = getEntryDisplayInfo(state.entries[toDateKey(d)]);
+          weekHours += info.hours + info.otHours;
+        }
+        if (weekHours > maxWeekly) {
+          const over = Math.round((weekHours - maxWeekly) * 10) / 10;
+          alerts.push({
+            title: `ชั่วโมงเกินเกณฑ์ · สัปดาห์ ${formatThaiDateShort(startOfWeek)}`,
+            desc: `ทำงานรวม ${formatHoursLabel(weekHours)} ชม. (เกินลิมิต ${formatHoursLabel(over)} ชม.)`
+          });
+        }
+      }
+
+      let streak = 0;
+      let streakEndDate = null;
+      for (let i = -3; i <= 14; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const info = getEntryDisplayInfo(state.entries[toDateKey(d)]);
+        if (info.isWork) {
+          streak++;
+          streakEndDate = d;
+        } else {
+          if (streak > maxConsec && streakEndDate) {
+            alerts.push({
+              title: `เข้า${sw()}ติดต่อกันหลายวัน · ถึง ${formatThaiDateShort(streakEndDate)}`,
+              desc: `ทำงานต่อเนื่อง ${streak} วันติด (เกณฑ์สูงสุด ${maxConsec} วัน)`
+            });
+          }
+          streak = 0;
+        }
+      }
+      return alerts;
+    }
+
+    function findNextDayOff() {
+      const today = new Date();
+      for (let i = 1; i <= 30; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const info = getEntryDisplayInfo(state.entries[toDateKey(d)]);
+        if (!info.isWork) {
+          return formatThaiDateShort(d);
+        }
+      }
+      return 'ยังไม่กำหนด';
+    }
+
+    // =========================================================================
+    // 5. LIVE SHIFT COUNTDOWN TIMER
+    // =========================================================================
+    function updateLiveCountdown() {
+      const elClock = document.getElementById('live-countdown-clock');
+      const elSub = document.getElementById('live-countdown-sub');
+      const elBadge = document.getElementById('live-status-badge');
+      if (!elClock || !elSub || !elBadge) return;
+
+      const now = new Date();
+      const todayKey = toDateKey(now);
+      const info = getEntryDisplayInfo(state.entries[todayKey]);
+
+      if (info.isLeave) {
+        elBadge.textContent = info.name;
+        elBadge.style.backgroundColor = info.color;
+        elBadge.style.color = info.textColor;
+        elClock.textContent = 'ON LEAVE';
+        elSub.textContent = info.note ? `หมายเหตุ: ${info.note}` : 'บันทึกวันลาและหักโควตาแล้ว';
+        return;
+      }
+
+      if (!info.isWork || !info.start || !info.end) {
+        elBadge.textContent = 'วันหยุดพักผ่อน';
+        elBadge.style.backgroundColor = '#64748B';
+        elBadge.style.color = '#FFFFFF';
+        elClock.textContent = 'DAY OFF';
+        elSub.textContent = `ไม่มีตารางเข้า${sw()}วันนี้`;
+        return;
+      }
+
+      const [sh, sm] = info.start.split(':').map(Number);
+      const [eh, em] = info.end.split(':').map(Number);
+
+      const startDt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), sh, sm, 0);
+      const endDt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), eh, em, 0);
+      if (info.nextDay || endDt <= startDt) {
+        endDt.setDate(endDt.getDate() + 1);
+      }
+
+      if (now < startDt) {
+        const diffSec = (startDt - now) / 1000;
+        elBadge.textContent = `รอเข้า${sw()} (Pre-Shift)`;
+        elBadge.style.backgroundColor = '#0F172A';
+        elBadge.style.color = '#38BDF8';
+        elClock.textContent = formatHMS(diffSec);
+        elSub.textContent = `เริ่มเข้า${sw()}ในอีก ${formatHMS(diffSec)} (${info.start} น.)`;
+      } else if (now >= startDt && now <= endDt) {
+        const remainSec = (endDt - now) / 1000;
+        const elapsedSec = (now - startDt) / 1000;
+        elBadge.textContent = `กำลังเข้า${sw()} (Active)`;
+        elBadge.style.backgroundColor = '#10B981';
+        elBadge.style.color = '#FFFFFF';
+        elClock.textContent = formatHMS(remainSec);
+        elSub.textContent = `เหลือเวลาอีก · ผ่านไปแล้ว ${formatHMS(elapsedSec)}`;
+      } else {
+        elBadge.textContent = `เลิก${sw()}แล้ว (Completed)`;
+        elBadge.style.backgroundColor = getThemeConfig().accentPrimary;
+        elBadge.style.color = '#FFFFFF';
+        elClock.textContent = '00:00:00';
+        elSub.textContent = `เลิก${sw()}เมื่อ ${info.end} น. · บันทึกชั่วโมงเรียบร้อย`;
+      }
+    }
+
+    // =========================================================================
+    // 6. EXPORT .ICS CALENDAR FILE
+    // =========================================================================
+    function exportToICS() {
+      const year = state.viewYear;
+      const month = state.viewMonth;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      let lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//WernNai//Universal Shift & Leave Planner TH//EN',
+        'CALSCALE:GREGORIAN'
+      ];
+
+      let count = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(year, month, d);
+        const key = toDateKey(dt);
+        const entry = state.entries[key];
+        if (!entry) continue;
+        const info = getEntryDisplayInfo(entry);
+
+        const yStr = String(year);
+        const mStr = String(month + 1).padStart(2, '0');
+        const dStr = String(d).padStart(2, '0');
+
+        if (info.isWork && info.start && info.end) {
+          const [sh, sm] = info.start.split(':');
+          const [eh, em] = info.end.split(':');
+          const endDt = new Date(year, month, d);
+          if (info.nextDay || Number(eh) * 60 + Number(em) <= Number(sh) * 60 + Number(sm)) {
+            endDt.setDate(endDt.getDate() + 1);
+          }
+          const eyStr = String(endDt.getFullYear());
+          const emStr = String(endDt.getMonth() + 1).padStart(2, '0');
+          const edStr = String(endDt.getDate()).padStart(2, '0');
+
+          lines.push(
+            'BEGIN:VEVENT',
+            `UID:wernnai-${key}-${count}@wernnai.app`,
+            `DTSTART:${yStr}${mStr}${dStr}T${sh}${sm}00`,
+            `DTEND:${eyStr}${emStr}${edStr}T${eh}${em}00`,
+            `SUMMARY:[เวรไหน] ${info.name} (${info.timeRange})`,
+            `DESCRIPTION:ชั่วโมงทำงาน ${formatHoursLabel(info.hours)} ชม.${info.otHours ? ' + OT ' + info.otHours + ' ชม.' : ''}`,
+            'END:VEVENT'
+          );
+          count++;
+        } else if (info.isLeave) {
+          lines.push(
+            'BEGIN:VEVENT',
+            `UID:wernnai-leave-${key}-${count}@wernnai.app`,
+            `DTSTART;VALUE=DATE:${yStr}${mStr}${dStr}`,
+            `SUMMARY:[เวรไหน] ${info.name}`,
+            `DESCRIPTION:${info.note || 'บันทึกวันลา'}`,
+            'END:VEVENT'
+          );
+          count++;
+        }
+      }
+
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wernnai-${year}-${String(month + 1).padStart(2, '0')}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`ส่งออกตาราง${sw()}เดือน${THAI_MONTHS[month]} (.ics) แล้ว!`);
+    }
+
+    // =========================================================================
+    // 7. RENDER VIEWS (Onboarding /start, Home, Calendar, Team Workspace)
+    // =========================================================================
+    function applyLanguageLabels() {
+      const isEn = state.lang === 'en';
+      const map = {
+        nav_home: isEn ? 'Home' : 'หน้าแรก',
+        nav_cal: isEn ? 'Calendar' : 'ปฏิทิน',
+        nav_group: isEn ? 'Team' : 'ทีม',
+        nav_more: isEn ? 'More' : 'เพิ่มเติม'
+      };
+      Object.entries(map).forEach(([k, v]) => {
+        const el = document.querySelector(`[data-i18n="${k}"]`);
+        if (el) el.textContent = v;
+      });
+      const subEl = document.getElementById('header-industry-sub');
+      if (subEl) {
+        const t = getThemeConfig();
+        subEl.textContent = `${getIndustryConfig().icon} ${t.name}`;
+      }
+      updateCloudStatusBadge();
+    }
+
+    function renderApp() {
+      applyThemeVariables(state.themeId);
+      applyLanguageLabels();
+      const avatarEl = document.getElementById('header-avatar');
+      if (avatarEl) {
+        avatarEl.textContent = (state.profile.name || 'ก').trim().charAt(0);
+        avatarEl.style.backgroundColor = state.profile.avatarColor || '#67E8F9';
+      }
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('theme-accent-bg');
+      });
+      const activeNav = document.getElementById(`nav-${state.activeTab}`);
+      if (activeNav) {
+        activeNav.classList.add('theme-accent-bg');
+      }
+
+      const mainEl = document.getElementById('main-view');
+      if (!state.onboarded) {
+        renderOnboardingView(mainEl);
+        return;
+      }
+
+      if (state.activeTab === 'home') {
+        renderHomeView(mainEl);
+      } else if (state.activeTab === 'calendar') {
+        renderCalendarView(mainEl);
+      } else if (state.activeTab === 'group') {
+        renderGroupView(mainEl);
+      }
+    }
+
+    // Reusable 5-Theme Swatch Selector HTML
+    function renderThemeSwatchesHtml(activeId, onSelectFnName = 'setAppTheme') {
+      return `
+        <div class="grid grid-cols-5 gap-1.5">
+          ${Object.values(APP_THEMES).map(th => {
+            const isSel = activeId === th.id;
+            return `
+              <button type="button" onclick="${onSelectFnName}('${th.id}')" class="p-2 rounded-xl border-2 border-[#0F172A] flex flex-col items-center justify-center transition-transform active:scale-95 ${isSel ? 'ring-2 ring-offset-1 ring-[#0F172A]' : 'opacity-90'}" style="background-color:${th.bgMain}; box-shadow: 2px 2px 0px ${th.shadowColor}">
+                <span class="w-5 h-5 rounded-full border border-[#0F172A] mb-1 flex items-center justify-center text-[10px]" style="background-color:${th.accentPrimary}; color:#FFF">
+                  ${isSel ? '✓' : ''}
+                </span>
+                <span class="text-[10px] font-extrabold text-[#0F172A] leading-tight text-center truncate w-full">${th.name}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW A: /start MULTI-INDUSTRY ONBOARDING WIZARD
+    // -------------------------------------------------------------------------
+    function renderOnboardingView(container) {
+      const ind = getIndustryConfig();
+      const flexTpl = state.templates.find(t => t.id === 'flex_short') || state.templates[0];
+
+      container.innerHTML = `
+        <div class="med-card p-5 mb-6">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="theme-accent-bg border-2 border-[#0F172A] px-3 py-0.5 rounded-full text-xs font-extrabold">
+              ตั้งค่าเริ่มต้น · เวรไหน (/start)
+            </span>
+          </div>
+          <h1 class="text-2xl font-extrabold leading-tight mb-1">ตั้งค่าตารางงาน & เลือกธีมสี</h1>
+          <p class="text-xs text-slate-600 mb-4">รองรับทั้งโรงพยาบาล โรงงาน ร้านค้า และออฟฟิศ ปรับคำศัพท์และรูปแบบกะให้อัตโนมัติ</p>
+
+          <div class="space-y-4">
+            <!-- Step 0: 5 Clean Themes Picker -->
+            <div>
+              <label class="block text-xs font-extrabold mb-1.5">🎨 เลือกธีมสีสะอาดตา (เปลี่ยนทีหลังได้)</label>
+              ${renderThemeSwatchesHtml(state.themeId, 'setAppTheme')}
+            </div>
+
+            <!-- Step 1: Industry Selector -->
+            <div>
+              <label class="block text-xs font-extrabold mb-1.5">1. ประเภทสายงาน / องค์กร</label>
+              <div class="grid grid-cols-2 gap-2">
+                ${Object.values(INDUSTRY_PRESETS).map(item => {
+                  const active = state.industryType === item.id;
+                  return `
+                    <button type="button" onclick="selectOnboardingIndustry('${item.id}')" class="p-2.5 rounded-xl border-2 border-[#0F172A] text-left transition-all ${active ? 'theme-accent-bg shadow-[3px_3px_0px_var(--shadow-color)]' : 'bg-[#F8FAFC] text-[#0F172A]'}">
+                      <div class="text-lg leading-none mb-1">${item.icon}</div>
+                      <div class="text-xs font-extrabold leading-tight">${item.name}</div>
+                      <div class="text-[10px] opacity-85 mt-0.5">ใช้คำว่า "${item.shiftWord}"</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Step 2: Name & Department / Line -->
+            <div>
+              <label class="block text-xs font-extrabold mb-1">2. ชื่อเล่น & ${ind.unitLabel}</label>
+              <input id="ob-name" type="text" class="med-input mb-2" value="${state.profile.name}" placeholder="เช่น กอล์ฟ" />
+              <select id="ob-dept-select" onchange="onObDeptSelectChange()" class="med-input text-xs mb-2">
+                ${ind.departments.map(d => `<option value="${d}" ${state.profile.department === d ? 'selected' : ''}>${d}</option>`).join('')}
+                <option value="__CUSTOM__">✏️ พิมพ์ชื่อแผนก / ไลน์ผลิตเอง...</option>
+              </select>
+              <input id="ob-dept-custom" type="text" placeholder="ระบุชื่อแผนก หรือ ไลน์ผลิตของคุณ..." class="med-input text-xs hidden mb-2" />
+              <div class="flex gap-2 mt-1">
+                ${AVATAR_COLORS.map(c => `
+                  <button type="button" onclick="selectObColor('${c}')" class="w-8 h-8 rounded-full border-2 border-[#0F172A] ${state.profile.avatarColor === c ? 'ring-2 ring-offset-2 ring-[#0F172A]' : ''}" style="background:${c}"></button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Step 3: Team Invite Code -->
+            <div class="p-3.5 rounded-xl theme-soft-bg border-2 border-[#0F172A]">
+              <label class="block text-xs font-extrabold theme-accent-text mb-1">3. รหัสเชิญเข้าทีม (ค่าเริ่มต้น: ทีมตัวอย่าง ${ind.orgExample})</label>
+              <input id="ob-orgcode" type="text" maxlength="12" class="med-input font-num uppercase text-sm" value="${state.org.code}" placeholder="เช่น ${ind.orgExample}" />
+              <p class="text-[11px] text-slate-600 mt-1">กรอกรหัสเดียวกันกับเพื่อนร่วมงานเพื่อดูตาราง${ind.shiftWord}และหาวันหยุดตรงกัน</p>
+            </div>
+
+            <!-- Step 4: Flexible Shift Hours -->
+            <div class="p-3.5 rounded-xl bg-[#F8FAFC] border-2 border-[#0F172A]">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold theme-accent-text">4. เวลาเข้า-ออกงานยืดหยุ่นหลัก</span>
+                <span id="ob-duration-preview" class="font-num text-xs font-extrabold bg-[#14B8A6] text-white px-2.5 py-0.5 rounded-md border border-[#0F172A]">
+                  ${formatHoursLabel(calcDurationHours(flexTpl.start, flexTpl.end))} ชม.
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">เวลาเข้างาน</label>
+                  <input id="ob-start" type="time" value="${flexTpl.start}" onchange="updateObDuration()" class="med-input font-num text-center" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">เวลาเลิกงาน</label>
+                  <input id="ob-end" type="time" value="${flexTpl.end}" onchange="updateObDuration()" class="med-input font-num text-center" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 5: Leave Quotas -->
+            <div class="p-3.5 rounded-xl bg-[#F8FAFC] border-2 border-[#0F172A]">
+              <span class="block text-xs font-extrabold mb-2">5. โควตาวันลาประจำปี (วัน)</span>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#F43F5E] mb-1">ลาป่วย</label>
+                  <input id="ob-sick" type="number" min="0" max="365" value="${state.settings.leaveQuotas.sick}" class="med-input font-num text-center px-1" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#EA580C] mb-1">ลากิจ</label>
+                  <input id="ob-personal" type="number" min="0" max="365" value="${state.settings.leaveQuotas.personal}" class="med-input font-num text-center px-1" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#059669] mb-1">ลาพักร้อน</label>
+                  <input id="ob-annual" type="number" min="0" max="365" value="${state.settings.leaveQuotas.annual}" class="med-input font-num text-center px-1" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 6: Weekly Schedule Pattern -->
+            <div>
+              <label class="block text-xs font-extrabold mb-1">6. รูปแบบการลงตารางเริ่มต้น</label>
+              <select id="ob-pattern" class="med-input text-xs">
+                <option value="keep">ใช้ตารางตัวอย่างยืดหยุ่น (ปรับแก้รายวันได้อิสระ)</option>
+                <option value="mon_fri">ลง${ind.shiftWord}ยืดหยุ่น จันทร์–ศุกร์ อัตโนมัติทั้งเดือน</option>
+                <option value="blank">เริ่มตารางว่างทั้งหมด (ลงเองทีละวัน)</option>
+              </select>
+            </div>
+
+            <button onclick="completeOnboarding()" class="med-btn w-full py-3.5 theme-accent-bg text-base">
+              เริ่มใช้งาน เวรไหน · WernNai →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectOnboardingIndustry(indId) {
+      const preset = INDUSTRY_PRESETS[indId];
+      if (!preset) return;
+      state.industryType = indId;
+      state.org.industryType = indId;
+      state.profile.department = preset.departments[0];
+      state.templates = JSON.parse(JSON.stringify(preset.templates));
+      renderApp();
+    }
+
+    function onObDeptSelectChange() {
+      const sel = document.getElementById('ob-dept-select');
+      const customInput = document.getElementById('ob-dept-custom');
+      if (sel && customInput) {
+        if (sel.value === '__CUSTOM__') {
+          customInput.classList.remove('hidden');
+          customInput.focus();
+        } else {
+          customInput.classList.add('hidden');
+        }
+      }
+    }
+
+    function selectObColor(color) {
+      state.profile.avatarColor = color;
+      renderApp();
+    }
+
+    function updateObDuration() {
+      const s = document.getElementById('ob-start').value;
+      const e = document.getElementById('ob-end').value;
+      const hrs = calcDurationHours(s, e);
+      const preview = document.getElementById('ob-duration-preview');
+      if (preview) preview.textContent = `${formatHoursLabel(hrs)} ชม.`;
+    }
+
+    function completeOnboarding() {
+      const ind = getIndustryConfig();
+      const name = document.getElementById('ob-name').value.trim() || 'กอล์ฟ';
+      const deptSel = document.getElementById('ob-dept-select').value;
+      const deptCustom = document.getElementById('ob-dept-custom').value.trim();
+      const department = (deptSel === '__CUSTOM__' && deptCustom) ? deptCustom : (deptSel === '__CUSTOM__' ? ind.departments[0] : deptSel);
+
+      const orgCode = (document.getElementById('ob-orgcode').value || '').trim().toUpperCase();
+      const start = document.getElementById('ob-start').value || '10:00';
+      const end = document.getElementById('ob-end').value || '14:00';
+      const sick = Number(document.getElementById('ob-sick').value || 30);
+      const personal = Number(document.getElementById('ob-personal').value || 6);
+      const annual = Number(document.getElementById('ob-annual').value || 6);
+      const patternChoice = document.getElementById('ob-pattern').value;
+
+      state.profile.name = name;
+      state.profile.department = department;
+      state.settings.leaveQuotas = { sick, personal, annual };
+
+      if (orgCode) {
+        ensureTeamJoined({
+          code: orgCode,
+          name: orgCode === 'WRN202' ? 'ทีมคาฟีน่า & พันธมิตร' : `ทีม ${orgCode}`,
+          industryType: state.industryType,
+          themeId: state.themeId,
+          isDemo: orgCode === 'WRN202'
+        });
+      }
+
+      const flexIdx = state.templates.findIndex(t => t.id === 'flex_short');
+      if (flexIdx !== -1) {
+        state.templates[flexIdx].start = start;
+        state.templates[flexIdx].end = end;
+        state.templates[flexIdx].name = `${ind.shiftWord}ยืดหยุ่น (${start}–${end})`;
+      }
+
+      if (patternChoice === 'blank') {
+        state.entries = {};
+      } else if (patternChoice === 'mon_fri') {
+        state.entries = {};
+        const now = new Date();
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(now.getFullYear(), now.getMonth(), d);
+          const k = toDateKey(dt);
+          const isWeekday = dt.getDay() >= 1 && dt.getDay() <= 5;
+          state.entries[k] = isWeekday
+            ? { type: 'shift', templateId: 'flex_short', customName: `${ind.shiftWord}ยืดหยุ่น (${start}–${end})`, start, end, nextDay: false, otHours: 0, note: '' }
+            : { type: 'shift', templateId: 'off', customName: 'วันหยุด (Off)', start: '', end: '', nextDay: false, otHours: 0, note: '' };
+        }
+      } else {
+        Object.keys(state.entries).forEach(k => {
+          if (state.entries[k].templateId === 'flex_short') {
+            state.entries[k].start = start;
+            state.entries[k].end = end;
+            state.entries[k].customName = `${ind.shiftWord}ยืดหยุ่น (${start}–${end})`;
+          }
+        });
+      }
+
+      state.onboarded = true;
+      saveState();
+      if (db && state.org.code) syncOrgWithFirebase(state.org.code);
+      renderApp();
+      showToast(`ยินดีต้อนรับ ${name} (${shortDeptLabel(department)})!`);
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW B: DASHBOARD (หน้าแรก)
+    // -------------------------------------------------------------------------
+    function renderHomeView(container) {
+      const ind = getIndustryConfig();
+      const today = new Date();
+      const todayKey = toDateKey(today);
+      const todayInfo = getEntryDisplayInfo(state.entries[todayKey]);
+      const monthStats = calculateMonthlyStats(today.getFullYear(), today.getMonth());
+      const leaveBal = calculateLeaveBalances();
+      const alerts = getSmartHealthAlerts();
+      const nextOff = findNextDayOff();
+
+      // Worker Rank Calculation
+      const level = Math.floor(state.profile.exp / 100) + 1;
+      const rankTitle = WORKER_RANKS[Math.min(level - 1, WORKER_RANKS.length - 1)];
+      const expInLevel = state.profile.exp % 100;
+      const checkedInToday = state.profile.lastCheckIn === todayKey;
+
+      // 7-day strip
+      let sevenDaysHtml = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const k = toDateKey(d);
+        const info = getEntryDisplayInfo(state.entries[k]);
+        const isToday = i === 0;
+        sevenDaysHtml += `
+          <button onclick="openDayEditor('${k}')" class="flex-1 min-w-[44px] py-2 px-1 rounded-2xl border-2 border-[#0F172A] flex flex-col items-center justify-between transition-transform active:scale-95 ${isToday ? 'theme-accent-bg shadow-[2px_2px_0px_#0F172A]' : 'bg-white text-[#0F172A]'}">
+            <span class="text-[11px] font-bold">${THAI_DAYS_SHORT[d.getDay()]}</span>
+            <span class="my-1.5 px-1.5 py-0.5 rounded-md border border-[#0F172A] text-[10px] font-extrabold truncate max-w-full" style="background:${info.color}; color:${info.textColor}">
+              ${info.code}
+            </span>
+            <span class="font-num text-xs font-extrabold">${d.getDate()}</span>
+            <span class="font-num text-[9px] opacity-85 leading-none mt-0.5">${info.isWork && info.start ? info.start : '-'}</span>
+          </button>
+        `;
+      }
+
+      const upcomingAppts = state.appointments
+        .filter(a => a.date >= todayKey)
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(0, 3);
+
+      container.innerHTML = `
+        <!-- Greeting, Industry/Department Badge & Export Calendar Row -->
+        <div class="flex items-center justify-between mb-3.5 px-0.5">
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h1 class="text-xl font-extrabold tracking-tight text-[#0F172A]">สวัสดี ${state.profile.name}</h1>
+              <span class="text-[10px] font-extrabold theme-soft-bg theme-accent-text px-2 py-0.5 rounded-full border border-[#0F172A]">
+                ${ind.icon} ${shortDeptLabel(state.profile.department)}
+              </span>
+            </div>
+            <p class="text-xs font-semibold theme-accent-text mt-0.5">${formatThaiDateFull(today)}</p>
+          </div>
+          <button onclick="exportToICS()" class="med-btn bg-white px-3 py-2 text-xs text-[#0F172A] whitespace-nowrap">
+            <svg class="w-4 h-4 theme-accent-text" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            ส่งเข้าปฏิทิน
+          </button>
+        </div>
+
+        <!-- WernNai Club & Daily Check-in Card (Theme Gradient) -->
+        <div class="rounded-2xl border-[2.5px] border-[#0F172A] shadow-[4px_4px_0px_var(--shadow-color)] text-white p-4 mb-4 relative overflow-hidden" style="background: linear-gradient(135deg, var(--grad-start), var(--grad-mid), var(--grad-end));">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-white/95 border-2 border-[#0F172A] flex items-center justify-center text-xl shadow-[2px_2px_0px_#0F172A]">
+                ${ind.icon}
+              </div>
+              <div>
+                <div class="font-extrabold text-base leading-tight flex items-center gap-1.5">
+                  <span>WernNai Club</span>
+                  <span class="text-[10px] font-num theme-accent-bg px-1.5 py-0.5 rounded border border-[#0F172A] font-extrabold">LV.${level}</span>
+                </div>
+                <div class="text-xs text-white/85 font-semibold">${rankTitle} · ${state.org.code ? `ทีม: ${state.org.name || state.org.code}` : ind.name}</div>
+              </div>
+            </div>
+            <div class="font-num font-extrabold text-lg text-white">${level}✦</div>
+          </div>
+
+          <div class="w-full h-3 bg-black/40 rounded-full border border-white/40 overflow-hidden mb-2">
+            <div class="h-full rounded-full transition-all duration-300" style="width: ${expInLevel}%; background-color: var(--accent-primary);"></div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="font-num text-white/90">${expInLevel}/100 EXP</span>
+            ${checkedInToday
+              ? `<span class="text-emerald-300">✓ เช็คอินเข้า${ind.shiftWord}แล้ววันนี้</span>`
+              : `<button onclick="dailyCheckIn()" class="bg-[#10B981] text-white px-2.5 py-0.5 rounded-full border border-[#0F172A] font-extrabold active:scale-95">+ เช็คอิน (+10 EXP)</button>`
+            }
+          </div>
+        </div>
+
+        <!-- Today's Shift Card -->
+        <div class="rounded-2xl border-[2.5px] border-[#0F172A] shadow-[4px_4px_0px_var(--shadow-color)] p-4 mb-4" style="background-color: ${todayInfo.color}; color: ${todayInfo.textColor}">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold opacity-95">วันนี้ · ${formatThaiDateFull(today)}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border border-current/40 bg-black/10">FLEX TIME</span>
+          </div>
+
+          <div class="text-2xl font-extrabold tracking-tight my-1">${todayInfo.name}</div>
+
+          ${todayInfo.isWork ? `
+            <div class="font-num text-base font-bold opacity-95 mb-3">
+              ${todayInfo.timeRange} · ${formatHoursLabel(todayInfo.hours)} ชม.
+              ${todayInfo.otHours > 0 ? `<span class="ml-1 text-xs bg-black/20 px-2 py-0.5 rounded-md">+OT ${todayInfo.otHours} ชม.</span>` : ''}
+            </div>
+          ` : `
+            <div class="text-sm font-semibold opacity-95 mb-3">${todayInfo.note || `ไม่มีตารางเข้า${ind.shiftWord}วันนี้`}</div>
+          `}
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span id="live-status-badge" class="text-xs font-extrabold px-3 py-1.5 rounded-full border-2 border-[#0F172A] bg-[#0F172A] text-white">
+              กำลังโหลด...
+            </span>
+            <button onclick="openDayEditor('${todayKey}')" class="med-btn bg-white text-[#0F172A] px-3.5 py-1.5 text-xs">
+              ✏️ แก้ไขเวลาวันนี้
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Countdown Timer & Next Day Off -->
+        <div class="med-card p-4 mb-4">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-slate-600">นาฬิกานับเวลาทำงานสด</span>
+            <span class="font-num text-[10px] font-extrabold theme-soft-bg theme-accent-text px-2.5 py-0.5 rounded-md border-2 border-[#0F172A]">LIVE TIMER</span>
+          </div>
+          <div id="live-countdown-clock" class="font-num text-3xl font-extrabold tracking-tight my-1 text-[#0F172A]">
+            --:--:--
+          </div>
+          <div id="live-countdown-sub" class="text-xs font-semibold text-slate-600 mb-3">
+            กำลังคำนวณเวลา...
+          </div>
+          <div class="pt-2.5 border-t-2 border-dashed border-slate-300 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold bg-[#64748B] text-white px-2.5 py-0.5 rounded-md border-2 border-[#0F172A]">หยุด</span>
+              <span class="text-xs font-bold">วันหยุดถัดไป <strong class="text-sm theme-accent-text">${nextOff}</strong></span>
+            </div>
+            <button onclick="openLeaveModal()" class="text-xs font-extrabold text-[#F43F5E] underline">
+              + บันทึกวันลา
+            </button>
+          </div>
+        </div>
+
+        <!-- Leave Quota Remaining Card -->
+        <div class="med-card p-4 mb-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-extrabold flex items-center gap-1.5 text-[#0F172A]">
+              📋 โควตาวันลาคงเหลือ
+            </h2>
+            <button onclick="openLeaveModal()" class="med-btn bg-[#10B981] text-white px-2.5 py-1 text-xs">
+              + ลางาน
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-[#FFF1F2] border-2 border-[#0F172A] rounded-xl p-2.5 text-center">
+              <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#F43F5E] text-white border border-[#0F172A] mb-1">
+                ลาป่วย
+              </span>
+              <div class="font-num text-xl font-extrabold text-[#0F172A]">
+                ${formatHoursLabel(leaveBal.sick.remaining)}<span class="text-xs text-slate-500">/${leaveBal.sick.total}</span>
+              </div>
+              <div class="text-[10px] font-semibold text-slate-600">ใช้ไป ${formatHoursLabel(leaveBal.sick.used)} วัน</div>
+            </div>
+
+            <div class="bg-[#FFF7ED] border-2 border-[#0F172A] rounded-xl p-2.5 text-center">
+              <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#FB923C] text-[#0F172A] border border-[#0F172A] mb-1">
+                ลากิจ
+              </span>
+              <div class="font-num text-xl font-extrabold text-[#0F172A]">
+                ${formatHoursLabel(leaveBal.personal.remaining)}<span class="text-xs text-slate-500">/${leaveBal.personal.total}</span>
+              </div>
+              <div class="text-[10px] font-semibold text-slate-600">ใช้ไป ${formatHoursLabel(leaveBal.personal.used)} วัน</div>
+            </div>
+
+            <div class="bg-[#ECFDF5] border-2 border-[#0F172A] rounded-xl p-2.5 text-center">
+              <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#10B981] text-white border border-[#0F172A] mb-1">
+                พักร้อน
+              </span>
+              <div class="font-num text-xl font-extrabold text-[#0F172A]">
+                ${formatHoursLabel(leaveBal.annual.remaining)}<span class="text-xs text-slate-500">/${leaveBal.annual.total}</span>
+              </div>
+              <div class="text-[10px] font-semibold text-slate-600">ใช้ไป ${formatHoursLabel(leaveBal.annual.used)} วัน</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Summary Stats -->
+        <div class="med-card p-4 mb-4">
+          <div class="text-xs font-bold theme-accent-text mb-2">สรุปชั่วโมงทำงาน · เดือน${THAI_MONTHS[today.getMonth()]} ${today.getFullYear() + 543}</div>
+          <div class="grid grid-cols-2 gap-y-3 gap-x-4">
+            <div>
+              <div class="font-num text-2xl font-extrabold">${monthStats.workDays}</div>
+              <div class="text-xs font-semibold text-slate-600">วันทำงาน</div>
+            </div>
+            <div>
+              <div class="font-num text-2xl font-extrabold">${monthStats.offDays} <span class="text-xs font-normal text-slate-500">(ลา ${formatHoursLabel(monthStats.leaveDays)})</span></div>
+              <div class="text-xs font-semibold text-slate-600">วันหยุดเดือนนี้</div>
+            </div>
+            <div>
+              <div class="font-num text-2xl font-extrabold theme-accent-text">${formatHoursLabel(monthStats.totalHours)}</div>
+              <div class="text-xs font-semibold text-slate-600">ชั่วโมงทำงานรวม</div>
+            </div>
+            <div>
+              <div class="font-num text-2xl font-extrabold text-[#8B5CF6]">${formatHoursLabel(monthStats.totalOT)}</div>
+              <div class="text-xs font-semibold text-slate-600">โอที (ชม.)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Upcoming Strip -->
+        <div class="med-card p-4 mb-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-extrabold">7 วันข้างหน้า</h2>
+            <button onclick="switchTab('calendar')" class="med-btn theme-soft-bg px-3 py-1 text-xs">
+              เปิดปฏิทิน
+            </button>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${sevenDaysHtml}
+          </div>
+        </div>
+
+        <!-- Upcoming Appointments -->
+        <div class="med-card p-4 mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-extrabold">นัดหมายส่วนตัวที่จะถึง</h2>
+            <button onclick="openAppointmentModal()" class="med-btn theme-soft-bg px-3 py-1 text-xs">
+              เพิ่ม
+            </button>
+          </div>
+          ${upcomingAppts.length === 0
+            ? `<p class="text-xs text-slate-600">ยังไม่มีนัดหมาย กดปุ่มเพิ่มได้เลย (ซ่อนจากเพื่อนร่วมทีมอัตโนมัติ)</p>`
+            : `<div class="space-y-2 mt-2">
+                ${upcomingAppts.map(a => `
+                  <div class="bg-[#F8FAFC] border-2 border-[#0F172A] rounded-xl px-3 py-2 flex items-center justify-between">
+                    <div>
+                      <div class="text-xs font-extrabold">${a.title}</div>
+                      <div class="text-[11px] theme-accent-text font-num font-bold">${formatThaiDateShort(parseDateKey(a.date))} · ${a.time} น.</div>
+                    </div>
+                    <button onclick="deleteAppointment('${a.id}')" class="text-xs font-bold text-[#F43F5E] px-2 py-1">ลบ</button>
+                  </div>
+                `).join('')}
+              </div>`
+          }
+        </div>
+
+        <!-- Smart Health & Hour Alerts -->
+        <div class="med-card p-4 mb-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-extrabold">คำเตือนชั่วโมงงาน (${alerts.length})</h2>
+            <span class="text-[11px] font-bold theme-accent-text">เกณฑ์ ${state.settings.weeklyMaxHours} ชม./สัปดาห์</span>
+          </div>
+          ${alerts.length === 0
+            ? `<div class="bg-[#ECFDF5] border-2 border-[#0F172A] rounded-xl p-3 text-xs font-bold text-[#047857]">
+                ✓ ตาราง${ind.shiftWord}สมดุลดี ไม่พบชั่วโมงทำงานเกินกำหนด
+              </div>`
+            : `<div class="space-y-2">
+                ${alerts.map(al => `
+                  <div class="bg-[#FEF3C7] border-2 border-[#0F172A] border-l-[6px] border-l-[#F59E0B] rounded-xl p-3">
+                    <div class="text-xs font-extrabold text-[#92400E]">⚠️ ${al.title}</div>
+                    <div class="text-xs text-[#B45309] mt-0.5">${al.desc}</div>
+                  </div>
+                `).join('')}
+              </div>`
+          }
+        </div>
+      `;
+
+      updateLiveCountdown();
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW C: CALENDAR VIEW (ปฏิทิน เดือน / สัปดาห์)
+    // -------------------------------------------------------------------------
+    function renderCalendarView(container) {
+      const year = state.viewYear;
+      const month = state.viewMonth;
+      const today = new Date();
+      const todayKey = toDateKey(today);
+
+      let gridBodyHtml = '';
+
+      if (state.calendarMode === 'week') {
+        const day = today.getDay();
+        const diffToMon = (day === 0 ? -6 : 1) - day;
+        const mon = new Date(today);
+        mon.setDate(today.getDate() + diffToMon);
+
+        for (let i = 0; i < 7; i++) {
+          const dt = new Date(mon);
+          dt.setDate(mon.getDate() + i);
+          const key = toDateKey(dt);
+          const info = getEntryDisplayInfo(state.entries[key]);
+          const isToday = key === todayKey;
+          gridBodyHtml += `
+            <button onclick="openDayEditor('${key}')" class="w-full p-3 rounded-xl border-2 border-[#0F172A] flex items-center justify-between mb-2 ${isToday ? 'theme-soft-bg ring-2 ring-[#0F172A]' : 'bg-white'}">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl border-2 border-[#0F172A] flex flex-col items-center justify-center ${isToday ? 'theme-accent-bg' : 'theme-soft-bg'}">
+                  <span class="text-[10px] font-bold leading-none">${THAI_DAYS_SHORT[dt.getDay()]}</span>
+                  <span class="font-num text-sm font-extrabold leading-tight">${dt.getDate()}</span>
+                </div>
+                <div class="text-left">
+                  <div class="text-xs font-extrabold">${info.name}</div>
+                  <div class="font-num text-[11px] font-semibold text-slate-600">
+                    ${info.isWork ? `${info.timeRange} (${formatHoursLabel(info.hours)} ชม.)` : (info.isLeave ? info.note || 'บันทึกวันลา' : 'วันหยุดพักผ่อน')}
+                  </div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg border-2 border-[#0F172A] text-xs font-extrabold" style="background:${info.color}; color:${info.textColor}">
+                ${info.code}
+              </span>
+            </button>
+          `;
+        }
+      } else {
+        const firstDay = new Date(year, month, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        let cellsHtml = '';
+        for (let empty = 0; empty < startOffset; empty++) {
+          cellsHtml += `<div class="h-16 rounded-xl border-2 border-dashed border-slate-300 bg-white/40"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(year, month, d);
+          const key = toDateKey(dt);
+          const entry = state.entries[key];
+          const info = getEntryDisplayInfo(entry);
+          const isToday = key === todayKey;
+          const isPast = key < todayKey;
+          const hasAppt = state.appointments.some(a => a.date === key);
+
+          cellsHtml += `
+            <button onclick="openDayEditor('${key}')" class="h-16 rounded-xl border-2 border-[#0F172A] p-1 flex flex-col items-center justify-between relative transition-transform active:scale-95 ${isToday ? 'ring-2 ring-[#10B981] ring-offset-1 theme-soft-bg' : 'bg-white'} ${isPast && !isToday ? 'past-day-pattern opacity-80' : ''}">
+              <div class="w-full flex items-center justify-between px-0.5">
+                <span class="font-num text-xs font-extrabold ${isToday ? 'theme-accent-text' : ''}">${d}</span>
+                ${hasAppt ? `<span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>` : ''}
+              </div>
+
+              <span class="w-full text-center py-0.5 px-0.5 rounded-md border border-[#0F172A] text-[9px] font-extrabold truncate leading-tight" style="background:${info.color}; color:${info.textColor}">
+                ${info.code}
+              </span>
+
+              <span class="font-num text-[8.5px] font-bold text-slate-600 leading-none truncate max-w-full">
+                ${info.isWork && info.start ? `${info.start}-${info.end}` : (info.isLeave ? info.timeRange : '')}
+              </span>
+            </button>
+          `;
+        }
+
+        gridBodyHtml = `
+          <div class="grid grid-cols-7 gap-1.5 text-center mb-1.5">
+            ${['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'].map(wd => `
+              <div class="text-[11px] font-extrabold theme-accent-text">${wd}</div>
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 mb-4">
+            ${cellsHtml}
+          </div>
+        `;
+      }
+
+      const legendItems = [
+        ...state.templates.map(t => ({ code: t.code, name: t.code, color: t.color, textColor: t.textColor })),
+        { code: 'OT', name: 'โอที', color: '#8B5CF6', textColor: '#FFFFFF' },
+        { code: 'ลาป่วย', name: 'ลาป่วย', color: LEAVE_TYPES.sick.color, textColor: '#FFFFFF' },
+        { code: 'ลากิจ', name: 'ลากิจ', color: LEAVE_TYPES.personal.color, textColor: '#0F172A' },
+        { code: 'พักร้อน', name: 'พักร้อน', color: LEAVE_TYPES.annual.color, textColor: '#FFFFFF' }
+      ];
+
+      container.innerHTML = `
+        <div class="med-card p-4 mb-4">
+          <div class="flex items-center justify-between mb-3">
+            <div class="inline-flex p-1 rounded-xl border-2 border-[#0F172A] theme-soft-bg">
+              <button onclick="setCalendarMode('month')" class="px-3 py-1 rounded-lg text-xs font-extrabold transition-colors ${state.calendarMode === 'month' ? 'theme-accent-bg border border-[#0F172A]' : 'text-slate-700'}">
+                เดือน
+              </button>
+              <button onclick="setCalendarMode('week')" class="px-3 py-1 rounded-lg text-xs font-extrabold transition-colors ${state.calendarMode === 'week' ? 'theme-accent-bg border border-[#0F172A]' : 'text-slate-700'}">
+                สัปดาห์
+              </button>
+            </div>
+            <button onclick="openBatchApplyModal()" class="med-btn bg-[#10B981] text-white px-2.5 py-1 text-xs">
+              + ลง${sw()}ด่วน
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between mb-3">
+            <h1 class="text-xl font-extrabold">${THAI_MONTHS[month]} ${year + 543}</h1>
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeMonth(-1)" class="med-btn bg-white px-2.5 py-1 text-xs">◀</button>
+              <button onclick="goToTodayMonth()" class="med-btn bg-white px-2.5 py-1 text-xs">วันนี้</button>
+              <button onclick="changeMonth(1)" class="med-btn bg-white px-2.5 py-1 text-xs">▶</button>
+            </div>
+          </div>
+
+          ${gridBodyHtml}
+
+          <div class="pt-3 border-t-2 border-dashed border-slate-300">
+            <div class="text-[11px] font-bold text-slate-500 mb-2">แตะที่วันที่เพื่อปรับเวลาเข้า-ออก หรือบันทึกวันลา</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${legendItems.map(item => `
+                <div class="flex items-center gap-1 text-[11px] font-bold bg-[#F8FAFC] px-2 py-0.5 rounded-lg border border-slate-300">
+                  <span class="w-2.5 h-2.5 rounded-full border border-[#0F172A]" style="background:${item.color}"></span>
+                  <span>${item.name}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setCalendarMode(mode) {
+      state.calendarMode = mode;
+      renderApp();
+    }
+
+    function changeMonth(delta) {
+      state.viewMonth += delta;
+      if (state.viewMonth < 0) {
+        state.viewMonth = 11;
+        state.viewYear--;
+      } else if (state.viewMonth > 11) {
+        state.viewMonth = 0;
+        state.viewYear++;
+      }
+      renderApp();
+    }
+
+    function goToTodayMonth() {
+      const now = new Date();
+      state.viewYear = now.getFullYear();
+      state.viewMonth = now.getMonth();
+      renderApp();
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW D: ENHANCED TEAM WORKSPACE & MULTI-TEAM ROSTER (ระบบทีม & แชร์ตารางเวร)
+    // -------------------------------------------------------------------------
+    function ensureTeamJoined(teamObj) {
+      const idx = state.joinedTeams.findIndex(t => t.code === teamObj.code);
+      if (idx !== -1) {
+        state.joinedTeams[idx] = { ...state.joinedTeams[idx], ...teamObj };
+      } else {
+        state.joinedTeams.push(teamObj);
+      }
+      state.activeTeamCode = teamObj.code;
+      state.org = {
+        ...state.org,
+        code: teamObj.code,
+        name: teamObj.name,
+        industryType: teamObj.industryType || state.industryType,
+        themeId: teamObj.themeId || state.themeId,
+        members: idx !== -1 ? state.org.members : []
+      };
+    }
+
+    function switchActiveTeam(code) {
+      const found = state.joinedTeams.find(t => t.code === code);
+      if (!found) return;
+      state.activeTeamCode = found.code;
+      state.org = {
+        code: found.code,
+        name: found.name,
+        industryType: found.industryType || state.industryType,
+        themeId: found.themeId || state.themeId,
+        members: []
+      };
+      selectedDeptFilter = 'ALL';
+      commonOffSelectedUids = [];
+      saveState();
+      if (db) syncOrgWithFirebase(found.code);
+      renderApp();
+      showToast(`สลับไปยัง "${found.name}"`);
+    }
+
+    function getOrganizationRosterForDate(dateKey) {
+      const teamInd = getIndustryConfig(state.org.industryType || state.industryType);
+      const myInfo = getEntryDisplayInfo(state.entries[dateKey]);
+      const roster = [
+        {
+          uid: 'me',
+          name: `${state.profile.name} (ฉัน)`,
+          department: state.profile.department || teamInd.departments[0],
+          avatarColor: state.profile.avatarColor,
+          info: myInfo
+        }
+      ];
+
+      if (state.org.members && state.org.members.length > 0) {
+        state.org.members.forEach(m => {
+          if (m.uid === currentUserUid) return;
+          const mEntry = (m.entries && m.entries[dateKey]) || null;
+          roster.push({
+            uid: m.uid,
+            name: m.name || 'สมาชิก',
+            department: m.department || 'ทั่วไป',
+            avatarColor: m.avatarColor || '#6EE7B7',
+            info: getEntryDisplayInfo(mEntry)
+          });
+        });
+      } else if (state.org.code === 'WRN202' || state.org.code) {
+        const dayIndex = Math.abs(Math.floor(parseDateKey(dateKey).getTime() / 86400000));
+        teamInd.demoStaff.forEach((tm, idx) => {
+          const tplId = tm.pattern[(dayIndex + idx) % tm.pattern.length];
+          const tpl = teamInd.templates.find(t => t.id === tplId) || state.templates.find(t => t.id === tplId) || teamInd.templates[0];
+          roster.push({
+            uid: tm.uid,
+            name: tm.name,
+            department: tm.department,
+            avatarColor: tm.avatarColor,
+            info: getEntryDisplayInfo({
+              type: 'shift',
+              templateId: tpl.id,
+              start: tpl.start,
+              end: tpl.end,
+              nextDay: tpl.nextDay
+            })
+          });
+        });
+      }
+      return roster;
+    }
+
+    function findCommonDaysOffInMonth(year, month, baseRoster) {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const commonDates = [];
+      const targetUids = commonOffSelectedUids.length > 0
+        ? commonOffSelectedUids
+        : baseRoster.map(m => m.uid);
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(year, month, d);
+        const key = toDateKey(dt);
+        const dayRoster = getOrganizationRosterForDate(key).filter(m => targetUids.includes(m.uid));
+        if (dayRoster.length > 0 && dayRoster.every(member => !member.info.isWork)) {
+          commonDates.push(dt);
+        }
+      }
+      return commonDates;
+    }
+
+    function toggleCommonOffMember(uid) {
+      if (commonOffSelectedUids.includes(uid)) {
+        commonOffSelectedUids = commonOffSelectedUids.filter(id => id !== uid);
+      } else {
+        commonOffSelectedUids.push(uid);
+      }
+      renderApp();
+    }
+
+    function renderGroupView(container) {
+      const teamInd = getIndustryConfig(state.org.industryType || state.industryType);
+      const hasOrg = Boolean(state.org.code);
+      const teamTheme = getThemeConfig(state.org.themeId || state.themeId);
+      const isTeamThemeSynced = state.themeId === teamTheme.id;
+      const selDate = parseDateKey(selectedOrgDateKey);
+      const fullRoster = getOrganizationRosterForDate(selectedOrgDateKey);
+
+      const availableDepts = Array.from(new Set(fullRoster.map(m => m.department)));
+      const filteredRoster = selectedDeptFilter === 'ALL'
+        ? fullRoster
+        : fullRoster.filter(m => m.department === selectedDeptFilter);
+
+      const commonOffDays = findCommonDaysOffInMonth(selDate.getFullYear(), selDate.getMonth(), filteredRoster);
+
+      // 7-day strip starting from today
+      const baseDate = new Date();
+      let weekDates = [];
+      let datePillsHtml = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(baseDate);
+        d.setDate(baseDate.getDate() + i);
+        const k = toDateKey(d);
+        weekDates.push({ date: d, key: k });
+        const active = k === selectedOrgDateKey;
+        datePillsHtml += `
+          <button onclick="selectOrgDate('${k}')" class="flex-1 min-w-[44px] py-1.5 rounded-xl border-2 border-[#0F172A] text-center ${active ? 'theme-accent-bg shadow-[2px_2px_0px_var(--shadow-color)]' : 'bg-white'}">
+            <div class="text-[10px] font-bold">${THAI_DAYS_SHORT[d.getDay()]}</div>
+            <div class="font-num text-sm font-extrabold">${d.getDate()}</div>
+          </button>
+        `;
+      }
+
+      // 7-Day Matrix HTML
+      let matrix7Html = `
+        <div class="overflow-x-auto no-scrollbar border-2 border-[#0F172A] rounded-xl bg-white">
+          <table class="w-full text-left border-collapse min-w-[430px]">
+            <thead>
+              <tr class="theme-soft-bg border-b-2 border-[#0F172A]">
+                <th class="p-2 text-[11px] font-extrabold sticky left-0 theme-soft-bg z-10 border-r border-[#0F172A]/20">สมาชิก</th>
+                ${weekDates.map(wd => `
+                  <th class="p-1.5 text-center text-[10px] font-extrabold">
+                    <div>${THAI_DAYS_SHORT[wd.date.getDay()]}</div>
+                    <div class="font-num text-xs">${wd.date.getDate()}</div>
+                  </th>
+                `).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredRoster.map(member => `
+                <tr class="border-b border-slate-200 last:border-none">
+                  <td class="p-2 sticky left-0 bg-white z-10 border-r border-[#0F172A]/20">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-6 h-6 rounded-full border border-[#0F172A] flex-shrink-0 flex items-center justify-center text-[10px] font-extrabold" style="background:${member.avatarColor}">
+                        ${member.name.charAt(0)}
+                      </span>
+                      <div class="min-w-0">
+                        <div class="text-[11px] font-extrabold truncate max-w-[75px]">${member.name}</div>
+                        <div class="text-[9px] text-slate-500 truncate max-w-[75px]">${shortDeptLabel(member.department)}</div>
+                      </div>
+                    </div>
+                  </td>
+                  ${weekDates.map(wd => {
+                    const dayMember = getOrganizationRosterForDate(wd.key).find(x => x.uid === member.uid);
+                    const inf = dayMember ? dayMember.info : getEntryDisplayInfo(null);
+                    return `
+                      <td class="p-1 text-center">
+                        <span class="inline-block w-full py-1 px-0.5 rounded-md border border-[#0F172A] text-[9.5px] font-extrabold truncate" style="background:${inf.color}; color:${inf.textColor}" title="${inf.timeRange || inf.name}">
+                          ${inf.isLeave ? 'ลา' : inf.code}
+                        </span>
+                      </td>
+                    `;
+                  }).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      container.innerHTML = `
+        <!-- Multi-Team Switcher Strip (if user joined multiple teams) -->
+        ${state.joinedTeams.length > 0 ? `
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
+            ${state.joinedTeams.map(tm => {
+              const active = tm.code === state.org.code;
+              const tmTheme = getThemeConfig(tm.themeId || 'cyan');
+              return `
+                <button onclick="switchActiveTeam('${tm.code}')" class="px-3 py-1.5 rounded-xl border-2 border-[#0F172A] text-xs font-extrabold whitespace-nowrap flex items-center gap-1.5 transition-transform active:scale-95 ${active ? 'bg-[#0F172A] text-white shadow-[2px_2px_0px_var(--shadow-color)]' : 'bg-white text-[#0F172A]'}">
+                  <span class="w-2.5 h-2.5 rounded-full border border-white" style="background:${tmTheme.accentPrimary}"></span>
+                  <span>${tm.name}</span>
+                </button>
+              `;
+            }).join('')}
+            <button onclick="openCreateOrgModal()" class="px-2.5 py-1.5 rounded-xl border-2 border-dashed border-[#0F172A] bg-white/80 text-xs font-extrabold whitespace-nowrap">
+              + สร้างทีม
+            </button>
+          </div>
+        ` : ''}
+
+        <!-- Team Header Card -->
+        <div class="med-card p-4 mb-4">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h1 class="text-lg font-extrabold">${teamInd.icon} ${hasOrg ? (state.org.name || `ทีม ${state.org.code}`) : 'ยังไม่ได้เข้าร่วมทีม'}</h1>
+                ${state.org.code === 'WRN202' ? `<span class="text-[10px] font-extrabold bg-[#FEF3C7] text-[#92400E] px-2 py-0.5 rounded-full border border-[#0F172A]">ทีมตัวอย่าง</span>` : ''}
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5">
+                ${teamInd.name} · สมาชิก <strong>${fullRoster.length} คน</strong> · สีประจำทีม: <strong>${teamTheme.emoji} ${teamTheme.name}</strong>
+              </p>
+            </div>
+            <button onclick="openTeamSettingsModal()" class="med-btn bg-white px-2.5 py-1.5 text-xs flex-shrink-0">
+              ⚙️ ตั้งค่าทีม
+            </button>
+          </div>
+
+          ${hasOrg ? `
+            <div class="theme-soft-bg border-2 border-[#0F172A] rounded-xl p-3 mb-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] font-bold theme-accent-text uppercase">รหัสเชิญเข้าทีม (Team Invite Code)</div>
+                  <div class="font-num text-xl font-extrabold tracking-widest text-[#0F172A]">${state.org.code}</div>
+                </div>
+                <button onclick="copyOrgInviteCode('${state.org.code}')" class="med-btn theme-accent-bg px-3 py-2 text-xs">
+                  📋 คัดลอกรหัสเชิญ / ลิงก์ชวนเพื่อน
+                </button>
+              </div>
+              ${!isTeamThemeSynced ? `
+                <div class="mt-2 pt-2 border-t border-[#0F172A]/15 flex items-center justify-between">
+                  <span class="text-[11px] font-semibold text-slate-700">ทีมนี้ใช้ธีม <strong>${teamTheme.emoji} ${teamTheme.name}</strong></span>
+                  <button onclick="setAppTheme('${teamTheme.id}')" class="text-[11px] font-extrabold theme-accent-text underline">
+                    ใช้ธีมสีเดียวกับทีม
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <!-- Join Another Team / Create Team Quick Bar -->
+          <div class="flex gap-2">
+            <input id="join-org-input" type="text" maxlength="12" placeholder="กรอกรหัสเชิญทีมอื่น (เช่น ${teamInd.orgExample})" class="med-input font-num uppercase text-center text-xs tracking-wider py-2" />
+            <button onclick="joinOrganizationByCode()" class="med-btn bg-white px-3.5 text-xs whitespace-nowrap">
+              เข้าทีม
+            </button>
+            <button onclick="openCreateOrgModal()" class="med-btn theme-accent-bg px-3 text-xs whitespace-nowrap">
+              + สร้างทีม
+            </button>
+          </div>
+        </div>
+
+        <!-- Team Roster Matrix & Daily Schedule -->
+        <div class="med-card p-4 mb-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-extrabold">ตาราง${teamInd.shiftWord}เพื่อนร่วมทีม</h2>
+            <div class="inline-flex p-0.5 rounded-xl border-2 border-[#0F172A] theme-soft-bg">
+              <button onclick="setTeamViewMode('daily')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${teamViewMode === 'daily' ? 'theme-accent-bg border border-[#0F172A]' : 'text-slate-700'}">
+                รายวัน
+              </button>
+              <button onclick="setTeamViewMode('matrix7')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${teamViewMode === 'matrix7' ? 'theme-accent-bg border border-[#0F172A]' : 'text-slate-700'}">
+                ตาราง 7 วัน
+              </button>
+            </div>
+          </div>
+
+          <!-- Department Filter Pills -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
+            <button onclick="setDeptFilter('ALL')" class="px-2.5 py-1 rounded-full border-2 border-[#0F172A] text-[11px] font-extrabold whitespace-nowrap ${selectedDeptFilter === 'ALL' ? 'bg-[#0F172A] text-white' : 'bg-white'}">
+              ทั้งหมด (${fullRoster.length})
+            </button>
+            ${availableDepts.map(dept => `
+              <button onclick="setDeptFilter('${dept}')" class="px-2.5 py-1 rounded-full border-2 border-[#0F172A] text-[11px] font-extrabold whitespace-nowrap ${selectedDeptFilter === dept ? 'theme-accent-bg' : 'bg-[#F8FAFC]'}">
+                ${shortDeptLabel(dept)}
+              </button>
+            `).join('')}
+          </div>
+
+          ${teamViewMode === 'matrix7' ? matrix7Html : `
+            <!-- 7-Day Date Selector -->
+            <div class="flex gap-1.5 mb-3 overflow-x-auto no-scrollbar pb-1">
+              ${datePillsHtml}
+            </div>
+
+            <!-- Daily Staff List -->
+            <div class="space-y-2">
+              ${filteredRoster.map(m => `
+                <div class="bg-[#F8FAFC] border-2 border-[#0F172A] rounded-xl p-2.5 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-full border-2 border-[#0F172A] flex-shrink-0 flex items-center justify-center font-extrabold text-sm" style="background:${m.avatarColor}">
+                      ${m.name.charAt(0)}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-extrabold truncate">${m.name}</span>
+                        <span class="text-[9.5px] font-bold theme-soft-bg theme-accent-text px-1.5 py-0.2 rounded border border-[#0F172A]/25 truncate">
+                          ${shortDeptLabel(m.department)}
+                        </span>
+                      </div>
+                      <div class="font-num text-[11px] font-semibold text-slate-600 mt-0.5">
+                        ${m.info.isWork ? `${m.info.timeRange} (${formatHoursLabel(m.info.hours)} ชม.)` : (m.info.isLeave ? 'ลางาน (ซ่อนเหตุผล)' : 'วันหยุดพักผ่อน')}
+                      </div>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg border-2 border-[#0F172A] text-xs font-extrabold flex-shrink-0" style="background:${m.info.color}; color:${m.info.textColor}">
+                    ${m.info.isLeave ? 'ลางาน' : m.info.code}
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+
+          <p class="text-[11px] text-slate-500 mt-3">
+            * เพื่อความเป็นส่วนตัว สมาชิกในทีมจะเห็นเฉพาะชื่อ แผนก เวลาทำงาน และสถานะวันลา (ซ่อนโน้ตและนัดหมายส่วนตัวอัตโนมัติ)
+          </p>
+        </div>
+
+        <!-- Find Common Days Off (Select Specific Teammates or Whole Team) -->
+        <div class="med-card p-4 mb-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="text-sm font-extrabold">🎉 หาวันหยุดตรงกัน</h2>
+            <span class="text-xs font-bold text-[#10B981]">เดือน${THAI_MONTHS[selDate.getMonth()]}</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mb-2">แตะเลือกชื่อเพื่อนเฉพาะคนที่ต้องการนัด หรือปล่อยว่างเพื่อดูวันที่หยุดตรงกันทุกคน:</p>
+
+          <!-- Member Selector Chips for Common Days Off -->
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            ${filteredRoster.map(m => {
+              const selected = commonOffSelectedUids.includes(m.uid);
+              return `
+                <button onclick="toggleCommonOffMember('${m.uid}')" class="px-2.5 py-1 rounded-full border-2 border-[#0F172A] text-[11px] font-extrabold flex items-center gap-1 transition-colors ${selected ? 'theme-accent-bg' : 'bg-[#F8FAFC] text-slate-700'}">
+                  <span>${selected ? '✓' : '+'}</span>
+                  <span>${m.name.replace(' (ฉัน)', '')}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${commonOffDays.length === 0
+            ? `<p class="text-xs text-slate-600 bg-[#F8FAFC] border border-dashed border-slate-300 rounded-xl p-2.5">ยังไม่มีวันที่หยุดตรงกันในเดือนนี้ ลองเลือกเฉพาะเพื่อน 2–3 คนด้านบนดูครับ</p>`
+            : `<div class="flex flex-wrap gap-2">
+                ${commonOffDays.map(dt => `
+                  <button onclick="selectOrgDate('${toDateKey(dt)}')" class="bg-[#ECFDF5] border-2 border-[#0F172A] px-3 py-1 rounded-full text-xs font-extrabold text-[#047857] active:scale-95">
+                    ${THAI_DAYS_SHORT[dt.getDay()]} ${formatThaiDateShort(dt)}
+                  </button>
+                `).join('')}
+              </div>`
+          }
+        </div>
+      `;
+    }
+
+    function setTeamViewMode(mode) {
+      teamViewMode = mode;
+      renderApp();
+    }
+
+    function selectOrgDate(dateKey) {
+      selectedOrgDateKey = dateKey;
+      renderApp();
+    }
+
+    function setDeptFilter(dept) {
+      selectedDeptFilter = dept;
+      commonOffSelectedUids = [];
+      renderApp();
+    }
+
+    // =========================================================================
+    // 8. MODALS (Theme Picker, Quick Action, Day Editor, Team Settings, Leave, Support)
+    // =========================================================================
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      if (root) root.innerHTML = '';
+    }
+
+    function openModal(type) {
+      if (type === 'quick-action-modal') renderQuickActionModal();
+      else if (type === 'more-modal') renderMoreModal();
+      else if (type === 'profile-modal') renderProfileModal();
+    }
+
+    // MODAL 0: 5 CLEAN AESTHETIC THEMES MODAL
+    function openThemeModal() {
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h3 class="text-lg font-extrabold">🎨 เลือกธีมสีสะอาดตา (5 ธีม)</h3>
+                <p class="text-xs text-slate-600">ปรับสีพื้นหลัง เงาการ์ด และปุ่มกดทั้งแอปทันที</p>
+              </div>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+
+            <div class="space-y-2.5 mt-3">
+              ${Object.values(APP_THEMES).map(th => {
+                const active = state.themeId === th.id;
+                return `
+                  <button onclick="selectThemeFromModal('${th.id}')" class="w-full p-3 rounded-2xl border-[2.5px] border-[#0F172A] flex items-center justify-between transition-transform active:scale-98" style="background-color:${th.bgMain}; box-shadow: 3px 3px 0px ${th.shadowColor}">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-xl border-2 border-[#0F172A] flex items-center justify-center text-lg" style="background-color:${th.accentPrimary}; color:#FFF">
+                        ${th.emoji}
+                      </div>
+                      <div class="text-left">
+                        <div class="text-sm font-extrabold text-[#0F172A]">${th.name}</div>
+                        <div class="font-num text-[11px] font-bold text-slate-600">${th.enName}</div>
+                      </div>
+                    </div>
+                    ${active
+                      ? `<span class="px-3 py-1 rounded-full border-2 border-[#0F172A] text-xs font-extrabold text-white" style="background-color:${th.accentPrimary}">กำลังใช้งาน ✓</span>`
+                      : `<span class="px-3 py-1 rounded-full border-2 border-[#0F172A] bg-white text-xs font-extrabold text-[#0F172A]">เลือกสีนี้</span>`
+                    }
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectThemeFromModal(themeId) {
+      setAppTheme(themeId);
+      openThemeModal();
+    }
+
+    // MODAL 1: CENTER '+' QUICK ACTION SHEET
+    function renderQuickActionModal() {
+      const todayKey = toDateKey(new Date());
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-4"></div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-extrabold">เพิ่มด่วน (Quick Action)</h3>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9 text-base">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="openAppointmentModal()" class="med-btn theme-soft-bg py-3.5 px-3 text-sm">
+                📅 เพิ่มนัดหมาย
+              </button>
+              <button onclick="openDayEditor('${todayKey}')" class="med-btn theme-accent-bg py-3.5 px-3 text-sm">
+                ⏰ แก้ไขเวลาวันนี้
+              </button>
+              <button onclick="openLeaveModal()" class="med-btn bg-[#FFF1F2] py-3.5 px-3 text-sm text-[#F43F5E]">
+                📋 บันทึกวันลา
+              </button>
+              <button onclick="openBatchApplyModal()" class="med-btn bg-[#ECFDF5] py-3.5 px-3 text-sm text-[#047857]">
+                🔄 ตั้งรอบ${sw()}ด่วน
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    // MODAL 7: CREATE TEAM WITH THEME COLOR & INDUSTRY PRESET
+    let draftNewTeamTheme = 'cyan';
+
+    function openCreateOrgModal() {
+      const ind = getIndustryConfig();
+      const suggested = generateInviteCode();
+      draftNewTeamTheme = state.themeId || 'cyan';
+      renderCreateOrgModalBody(suggested, '', state.industryType);
+    }
+
+    function renderCreateOrgModalBody(codeVal, nameVal, indVal) {
+      const ind = getIndustryConfig(indVal);
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold">${ind.icon} สร้างทีมใหม่ (Create Team)</h3>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+            <p class="text-xs text-slate-600 mb-3">
+              ตั้งชื่อทีม เลือกสายงาน และกำหนด <strong>สีประจำทีม</strong> เพื่อให้เพื่อนกรอกรหัสเชิญ 6 หลักเข้ามาร่วมดูตาราง${ind.shiftWord}กัน
+            </p>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-extrabold mb-1">ชื่อทีม / องค์กร / โรงพยาบาล / โรงงาน</label>
+                <input id="org-new-name" type="text" value="${nameVal}" placeholder="เช่น ทีมแล็บ & เภสัช คาฟีน่า..." class="med-input text-xs" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold mb-1">ประเภทสายงานของทีม</label>
+                <select id="org-new-industry" class="med-input text-xs">
+                  ${Object.values(INDUSTRY_PRESETS).map(item => `
+                    <option value="${item.id}" ${indVal === item.id ? 'selected' : ''}>${item.icon} ${item.name}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold mb-1.5">🎨 สีประจำทีม (Team Signature Theme)</label>
+                ${renderThemeSwatchesHtml(draftNewTeamTheme, 'selectDraftTeamTheme')}
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold mb-1">รหัสเชิญเข้าทีม (6 ตัวอักษร/ตัวเลข)</label>
+                <input id="org-new-code" type="text" maxlength="12" value="${codeVal}" class="med-input font-num uppercase tracking-widest text-center text-base" />
+              </div>
+
+              <label class="flex items-center gap-2 text-xs font-bold bg-[#F8FAFC] p-2.5 rounded-xl border-2 border-[#0F172A] cursor-pointer">
+                <input id="org-apply-theme-now" type="checkbox" checked class="w-4 h-4 accent-[#0F172A]" />
+                <span>ใช้ธีมสีนี้กับหน้าจอของฉันทันที</span>
+              </label>
+
+              <button onclick="confirmCreateOrganization()" class="med-btn w-full py-3.5 theme-accent-bg text-sm">
+                สร้างทีมและรับรหัสเชิญทันที
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectDraftTeamTheme(themeId) {
+      draftNewTeamTheme = themeId;
+      const codeVal = document.getElementById('org-new-code')?.value || generateInviteCode();
+      const nameVal = document.getElementById('org-new-name')?.value || '';
+      const indVal = document.getElementById('org-new-industry')?.value || state.industryType;
+      renderCreateOrgModalBody(codeVal, nameVal, indVal);
+    }
+
+    function confirmCreateOrganization() {
+      const name = document.getElementById('org-new-name').value.trim() || 'ทีมของฉัน';
+      const indType = document.getElementById('org-new-industry').value || state.industryType;
+      const code = (document.getElementById('org-new-code').value || '').trim().toUpperCase().replace(/\s+/g, '-');
+      const applyNow = document.getElementById('org-apply-theme-now')?.checked;
+
+      if (code.length < 4) {
+        showToast('กรุณากำหนดรหัสเชิญอย่างน้อย 4 ตัวอักษร');
+        return;
+      }
+
+      ensureTeamJoined({
+        code,
+        name,
+        industryType: indType,
+        themeId: draftNewTeamTheme,
+        isDemo: false
+      });
+
+      if (applyNow) {
+        state.themeId = draftNewTeamTheme;
+        applyThemeVariables(draftNewTeamTheme);
+      }
+
+      saveState();
+      if (db) {
+        saveTeamMetadataToFirebase({
+          code,
+          name,
+          industryType: indType,
+          themeId: draftNewTeamTheme
+        });
+        syncOrgWithFirebase(code);
+      }
+      closeModal();
+      renderApp();
+      showToast(`สร้างทีม "${name}" (รหัส ${code}) เรียบร้อยแล้ว!`);
+    }
+
+    // MODAL 7.5: TEAM SETTINGS MODAL (ตั้งค่าทีม & เปลี่ยนสีประจำทีม)
+    function openTeamSettingsModal() {
+      const curThemeId = state.org.themeId || state.themeId;
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold">⚙️ ตั้งค่าทีม (${state.org.code})</h3>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-extrabold mb-1">ชื่อทีม</label>
+                <input id="ts-name" type="text" value="${state.org.name || ''}" class="med-input text-xs" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold mb-1.5">🎨 เปลี่ยนสีประจำทีม</label>
+                ${renderThemeSwatchesHtml(curThemeId, 'updateCurrentTeamTheme')}
+              </div>
+
+              <div class="pt-2 flex flex-col gap-2">
+                <button onclick="saveTeamSettings()" class="med-btn w-full py-3 theme-accent-bg text-sm">
+                  บันทึกการตั้งค่าทีม
+                </button>
+                <button onclick="openFirebaseSetupModal()" class="med-btn w-full py-2.5 theme-soft-bg text-xs theme-accent-text">
+                  ☁️ ตั้งค่า Firebase Sync ออนไลน์ (Vercel)
+                </button>
+                <button onclick="leaveOrganization()" class="med-btn w-full py-2.5 bg-[#FFF1F2] text-[#F43F5E] text-xs">
+                  ออกจากทีมนี้
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateCurrentTeamTheme(themeId) {
+      state.org.themeId = themeId;
+      const idx = state.joinedTeams.findIndex(t => t.code === state.org.code);
+      if (idx !== -1) state.joinedTeams[idx].themeId = themeId;
+      setAppTheme(themeId, true);
+      openTeamSettingsModal();
+    }
+
+    function saveTeamSettings() {
+      const newName = document.getElementById('ts-name').value.trim() || state.org.name;
+      state.org.name = newName;
+      const idx = state.joinedTeams.findIndex(t => t.code === state.org.code);
+      if (idx !== -1) state.joinedTeams[idx].name = newName;
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('บันทึกข้อมูลทีมแล้ว');
+    }
+
+    // MODAL 8: MORE & SETTINGS DRAWER
+    function renderMoreModal() {
+      const ind = getIndustryConfig();
+      const curTheme = getThemeConfig();
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold">เพิ่มเติม & ตั้งค่า เวรไหน</h3>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+
+            <!-- Inline 5-Theme Quick Switcher -->
+            <div class="mb-4 p-3 rounded-2xl theme-soft-bg border-2 border-[#0F172A]">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold">🎨 ธีมสีแอป (${curTheme.emoji} ${curTheme.name})</span>
+                <span class="text-[10px] font-bold text-slate-600">5 ธีมสะอาดตา</span>
+              </div>
+              ${renderThemeSwatchesHtml(state.themeId, 'selectThemeInMoreModal')}
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <button onclick="renderProfileModal()" class="med-btn theme-soft-bg py-3.5 px-3 text-sm">
+                ${ind.icon} สายงาน & โปรไฟล์
+              </button>
+              <button onclick="openTemplateManagerModal()" class="med-btn theme-soft-bg py-3.5 px-3 text-sm">
+                ⏱️ ปรับแม่แบบ${ind.shiftWord}
+              </button>
+              <button onclick="openLeaveModal()" class="med-btn bg-[#FFF1F2] py-3.5 px-3 text-sm text-[#F43F5E]">
+                📋 บันทึกวันลา
+              </button>
+              <button onclick="exportToICS()" class="med-btn bg-[#ECFDF5] py-3.5 px-3 text-sm text-[#047857]">
+                📤 ส่งออก .ICS
+              </button>
+              <button onclick="openSupportModal(false)" class="med-btn bg-[#FEF3C7] text-[#92400E] py-3.5 px-3 text-sm col-span-2">
+                ☕ สนับสนุนผู้พัฒนา (Tip Jar / QR Code)
+              </button>
+              <button onclick="openFirebaseSetupModal()" class="med-btn theme-soft-bg py-3 px-3 text-xs col-span-2 theme-accent-text">
+                ☁️ ตั้งค่า Firebase Cloud Sync (${cloudSyncStatus === 'online' ? '🟢 เชื่อมต่อแล้ว' : '🟡 โหมดในเครื่อง'})
+              </button>
+              <button onclick="openVercelDeployGuideModal()" class="med-btn bg-[#0F172A] text-white py-3 px-3 text-xs col-span-2">
+                🚀 คู่มือเปิดระบบออนไลน์ & อัปโหลดขึ้น Vercel / PWA
+              </button>
+              <button onclick="reopenOnboardingStart()" class="med-btn bg-white py-2.5 px-3 text-xs col-span-2">
+                🔄 เปิดหน้าตั้งค่าเริ่มต้น (/start) อีกครั้ง
+              </button>
+            </div>
+
+            <div class="pt-3 border-t-2 border-dashed border-slate-300 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-600">ภาษา (Language)</span>
+              <div class="inline-flex p-1 rounded-xl border-2 border-[#0F172A] theme-soft-bg">
+                <button onclick="setLanguage('th')" class="px-3 py-1 rounded-lg text-xs font-extrabold ${state.lang === 'th' ? 'theme-accent-bg border border-[#0F172A]' : ''}">ไทย</button>
+                <button onclick="setLanguage('en')" class="px-3 py-1 rounded-lg text-xs font-extrabold ${state.lang === 'en' ? 'theme-accent-bg border border-[#0F172A]' : ''}">English</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectThemeInMoreModal(themeId) {
+      setAppTheme(themeId);
+      renderMoreModal();
+    }
+
+    function setAppTheme(themeId, silent = false) {
+      if (!APP_THEMES[themeId]) return;
+      state.themeId = themeId;
+      applyThemeVariables(themeId);
+      saveState();
+      renderApp();
+      if (!silent) {
+        showToast(`เปลี่ยนเป็นธีม "${APP_THEMES[themeId].name}" แล้ว`);
+      }
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(lang === 'en' ? 'Switched to English' : 'เปลี่ยนเป็นภาษาไทยแล้ว');
+    }
+
+    function reopenOnboardingStart() {
+      state.onboarded = false;
+      closeModal();
+      renderApp();
+    }
+
+    function generateInviteCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let res = '';
+      for (let i = 0; i < 6; i++) {
+        res += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return res;
+    }
+
+    function joinOrganizationByCode() {
+      const input = document.getElementById('join-org-input');
+      const code = (input ? input.value : '').trim().toUpperCase().replace(/\s+/g, '-');
+      if (code.length < 3) {
+        showToast('กรุณากรอกรหัสเชิญทีมให้ถูกต้อง');
+        return;
+      }
+      ensureTeamJoined({
+        code,
+        name: code === 'WRN202' ? 'ทีมคาฟีน่า & พันธมิตร' : `ทีม ${code}`,
+        industryType: state.industryType,
+        themeId: state.themeId,
+        isDemo: code === 'WRN202'
+      });
+      saveState();
+      if (db) {
+        joinTeamInFirebase(code);
+        syncOrgWithFirebase(code);
+      }
+      renderApp();
+      showToast(`เข้าร่วมทีม ${code} เรียบร้อยแล้ว`);
+    }
+
+    // MODAL 2: DAY EDITOR MODAL
+    function openDayEditor(dateKey) {
+      const dt = parseDateKey(dateKey);
+      const entry = state.entries[dateKey] || {
+        type: 'shift',
+        templateId: 'flex_short',
+        start: '10:00',
+        end: '14:00',
+        nextDay: false,
+        otHours: 0,
+        note: ''
+      };
+      const info = getEntryDisplayInfo(entry);
+      const curStart = entry.start || '10:00';
+      const curEnd = entry.end || '14:00';
+      const curHrs = info.isWork ? calcDurationHours(curStart, curEnd, entry.nextDay) : 0;
+
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-lg font-extrabold">แก้ไขตาราง${sw()}รายวัน</h3>
+                <p class="text-xs font-bold theme-accent-text">${formatThaiDateFull(dt)}</p>
+              </div>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+
+            <div class="mb-3">
+              <label class="block text-xs font-extrabold mb-1.5">เลือกแม่แบบ${sw()}ด่วน:</label>
+              <div class="flex flex-wrap gap-1.5">
+                ${state.templates.map(t => `
+                  <button type="button" onclick="applyTemplateToEditor('${t.id}')" class="px-2.5 py-1.5 rounded-xl border-2 border-[#0F172A] text-xs font-extrabold active:scale-95" style="background:${t.color}; color:${t.textColor}">
+                    ${t.code} ${t.start ? `(${t.start}-${t.end})` : ''}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <input type="hidden" id="ed-tpl-id" value="${entry.templateId || 'flex_short'}" />
+            <input type="hidden" id="ed-is-work" value="${info.isWork ? '1' : '0'}" />
+
+            <div class="p-3.5 rounded-2xl theme-soft-bg border-2 border-[#0F172A] mb-3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold">ปรับเวลาเข้า–ออกเฉพาะวันนี้</span>
+                <span id="ed-hours-badge" class="font-num text-xs font-extrabold bg-[#10B981] text-white px-2.5 py-0.5 rounded-md border border-[#0F172A]">
+                  ${formatHoursLabel(curHrs)} ชม.
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 mb-2">
+                <div>
+                  <label class="block text-[11px] font-bold mb-1">เวลาเข้า${sw()}</label>
+                  <input id="ed-start" type="time" value="${curStart}" onchange="recalcEditorHours()" class="med-input font-num text-center" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold mb-1">เวลาเลิก${sw()}</label>
+                  <input id="ed-end" type="time" value="${curEnd}" onchange="recalcEditorHours()" class="med-input font-num text-center" />
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                <input id="ed-nextday" type="checkbox" ${entry.nextDay ? 'checked' : ''} onchange="recalcEditorHours()" class="w-4 h-4 accent-[#0F172A]" />
+                <span>เลิกงานข้ามวัน (+1 วัน เช่น เวรดึก)</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mb-3">
+              <div>
+                <label class="block text-xs font-extrabold mb-1">โอที (ชม.)</label>
+                <input id="ed-ot" type="number" step="0.5" min="0" max="24" value="${entry.otHours || 0}" class="med-input font-num text-center" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs font-extrabold mb-1">โน้ตส่วนตัว (เพื่อนไม่เห็น)</label>
+                <input id="ed-note" type="text" value="${entry.note || ''}" placeholder="เช่น แลกเวรกับเพื่อน..." class="med-input text-xs" />
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="openLeaveModal('${dateKey}')" class="med-btn bg-[#FFF1F2] text-[#F43F5E] px-3 py-3 text-xs">
+                📋 เปลี่ยนเป็นวันลา
+              </button>
+              <button onclick="saveDayEditor('${dateKey}')" class="med-btn flex-1 theme-accent-bg py-3 text-sm">
+                บันทึกตาราง${sw()}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // MODAL 3: LEAVE RECORDING MODAL
+    function openLeaveModal(defaultDateKey = toDateKey(new Date())) {
+      const bal = calculateLeaveBalances();
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold">📋 บันทึกวันลา & หักโควตา</h3>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-extrabold mb-1">วันที่ต้องการลา</label>
+                <input id="lv-date" type="date" value="${defaultDateKey}" class="med-input font-num" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold mb-1.5">ประเภทการลา</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="lv-type" value="sick" checked class="peer hidden" />
+                    <div class="p-2.5 rounded-xl border-2 border-[#0F172A] text-center bg-[#FFF1F2] peer-checked:bg-[#F43F5E] peer-checked:text-white">
+                      <div class="text-xs font-extrabold">ลาป่วย</div>
+                      <div class="font-num text-[10px] opacity-90">เหลือ ${formatHoursLabel(bal.sick.remaining)}</div>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="lv-type" value="personal" class="peer hidden" />
+                    <div class="p-2.5 rounded-xl border-2 border-[#0F172A] text-center bg-[#FFF7ED] peer-checked:bg-[#FB923C] peer-checked:text-[#0F172A]">
+                      <div class="text-xs font-extrabold">ลากิจ</div>
+                      <div class="font-num text-[10px] opacity-90">เหลือ ${formatHoursLabel(bal.personal.remaining)}</div>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="lv-type" value="annual" class="peer hidden" />
+                    <div class="p-2.5 rounded-xl border-2 border-[#0F172A] text-center bg-[#ECFDF5] peer-checked:bg-[#10B981] peer-checked:text-white">
+                      <div class="text-xs font-extrabold">พักร้อน</div>
+                      <div class="font-num text-[10px] opacity-90">เหลือ ${formatHoursLabel(bal.annual.remaining)}</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold mb-1.5">ระยะเวลาการลา</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="lv-amount" value="1" checked class="peer hidden" />
+                    <div class="p-2.5 rounded-xl border-2 border-[#0F172A] text-center text-xs font-extrabold bg-[#F8FAFC] peer-checked:bg-[#0F172A] peer-checked:text-white">
+                      เต็มวัน (1.0 วัน)
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="lv-amount" value="0.5" class="peer hidden" />
+                    <div class="p-2.5 rounded-xl border-2 border-[#0F172A] text-center text-xs font-extrabold bg-[#F8FAFC] peer-checked:bg-[#0F172A] peer-checked:text-white">
+                      ครึ่งวัน (0.5 วัน)
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold mb-1">เหตุผลการลา (ซ่อนจากเพื่อนร่วมทีม)</label>
+                <input id="lv-note" type="text" placeholder="เช่น พบแพทย์ / ทำธุระส่วนตัว..." class="med-input text-xs" />
+              </div>
+
+              <button onclick="saveLeaveRecord()" class="med-btn w-full py-3.5 bg-[#F43F5E] text-white text-sm">
+                บันทึกวันลาและอัปเดตยอดคงเหลือ
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveLeaveRecord() {
+      const dateKey = document.getElementById('lv-date').value;
+      const leaveType = document.querySelector('input[name="lv-type"]:checked')?.value || 'sick';
+      const leaveAmount = Number(document.querySelector('input[name="lv-amount"]:checked')?.value || 1);
+      const note = document.getElementById('lv-note').value.trim();
+
+      if (!dateKey) return;
+      state.entries[dateKey] = {
+        type: 'leave',
+        leaveType,
+        leaveAmount,
+        note
+      };
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`บันทึก${LEAVE_TYPES[leaveType].code} (${leaveAmount} วัน) เรียบร้อย!`);
+    }
+
+    // MODAL 4: APPOINTMENT MODAL
+    function openAppointmentModal(defaultDateKey = toDateKey(new Date())) {
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold">📅 เพิ่มนัดหมายส่วนตัว</h3>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-extrabold mb-1">หัวข้อนัดหมาย</label>
+                <input id="ap-title" type="text" placeholder="เช่น ประชุมแผนก / นัดหมอฟัน..." class="med-input text-xs" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-extrabold mb-1">วันที่</label>
+                  <input id="ap-date" type="date" value="${defaultDateKey}" class="med-input font-num" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold mb-1">เวลา</label>
+                  <input id="ap-time" type="time" value="14:30" class="med-input font-num text-center" />
+                </div>
+              </div>
+              <button onclick="saveAppointment()" class="med-btn w-full py-3.5 theme-accent-bg text-sm">
+                บันทึกนัดหมาย
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveAppointment() {
+      const title = document.getElementById('ap-title').value.trim();
+      const date = document.getElementById('ap-date').value;
+      const time = document.getElementById('ap-time').value || '09:00';
+      if (!title || !date) {
+        showToast('กรุณากรอกหัวข้อและวันที่นัดหมาย');
+        return;
+      }
+      state.appointments.push({
+        id: 'ap_' + Date.now(),
+        title,
+        date,
+        time
+      });
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('เพิ่มนัดหมายส่วนตัวแล้ว');
+    }
+
+    function deleteAppointment(id) {
+      state.appointments = state.appointments.filter(a => a.id !== id);
+      saveState();
+      renderApp();
+      showToast('ลบนัดหมายแล้ว');
+    }
+
+    // MODAL 5: BATCH SHIFT GENERATOR MODAL
+    function openBatchApplyModal() {
+      const year = state.viewYear;
+      const month = state.viewMonth;
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold">🔄 ตั้งรอบ${sw()}ทั้งเดือน (${THAI_MONTHS[month]})</h3>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-extrabold mb-1">เลือกแม่แบบ${sw()}ที่จะลง</label>
+                <select id="bt-tpl" class="med-input text-xs">
+                  ${state.templates.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold mb-1">เลือกวันในสัปดาห์</label>
+                <div class="grid grid-cols-7 gap-1 text-center">
+                  ${['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'].map((dName, idx) => `
+                    <label class="cursor-pointer">
+                      <input type="checkbox" name="bt-days" value="${idx}" ${idx >= 1 && idx <= 5 ? 'checked' : ''} class="peer hidden" />
+                      <div class="py-2 rounded-xl border-2 border-[#0F172A] text-xs font-extrabold bg-[#F8FAFC] peer-checked:theme-accent-bg">
+                        ${dName}
+                      </div>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+              <button onclick="applyBatchToMonth(${year}, ${month})" class="med-btn w-full py-3.5 bg-[#10B981] text-white text-sm">
+                ลงตาราง${sw()}ทั้งเดือน${THAI_MONTHS[month]}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyBatchToMonth(year, month) {
+      const tplId = document.getElementById('bt-tpl').value;
+      const tpl = state.templates.find(t => t.id === tplId);
+      if (!tpl) return;
+      const checkedDays = Array.from(document.querySelectorAll('input[name="bt-days"]:checked')).map(el => Number(el.value));
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(year, month, d);
+        if (checkedDays.includes(dt.getDay())) {
+          const key = toDateKey(dt);
+          state.entries[key] = {
+            type: 'shift',
+            templateId: tpl.id,
+            customName: tpl.name,
+            start: tpl.start,
+            end: tpl.end,
+            nextDay: tpl.nextDay,
+            otHours: 0,
+            note: ''
+          };
+        }
+      }
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`ลง${tpl.name}ในเดือน${THAI_MONTHS[month]}เรียบร้อย!`);
+    }
+
+    // MODAL 6: PROFILE, INDUSTRY & QUOTA SETTINGS MODAL
+    function renderProfileModal() {
+      const ind = getIndustryConfig();
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold">${ind.icon} โปรไฟล์ & ตั้งค่าโควตา</h3>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-extrabold mb-1">ชื่อเล่น / ชื่อที่แสดงในทีม</label>
+                <input id="pr-name" type="text" value="${state.profile.name}" class="med-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold mb-1">ประเภทสายงาน</label>
+                <select id="pr-industry" class="med-input text-xs">
+                  ${Object.values(INDUSTRY_PRESETS).map(item => `
+                    <option value="${item.id}" ${state.industryType === item.id ? 'selected' : ''}>${item.icon} ${item.name}</option>
+                  `).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold mb-1">${ind.unitLabel}</label>
+                <input id="pr-dept" type="text" value="${state.profile.department}" class="med-input text-xs" />
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#F43F5E] mb-1">โควตาลาป่วย</label>
+                  <input id="pr-sick" type="number" value="${state.settings.leaveQuotas.sick}" class="med-input font-num text-center" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#EA580C] mb-1">โควตาลากิจ</label>
+                  <input id="pr-personal" type="number" value="${state.settings.leaveQuotas.personal}" class="med-input font-num text-center" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#059669] mb-1">โควตาพักร้อน</label>
+                  <input id="pr-annual" type="number" value="${state.settings.leaveQuotas.annual}" class="med-input font-num text-center" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold mb-1">แจ้งเตือนเกิน (ชม./สัปดาห์)</label>
+                  <input id="pr-maxhrs" type="number" value="${state.settings.weeklyMaxHours}" class="med-input font-num text-center" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold mb-1">ทำงานติดกันสูงสุด (วัน)</label>
+                  <input id="pr-maxdays" type="number" value="${state.settings.maxConsecutiveDays}" class="med-input font-num text-center" />
+                </div>
+              </div>
+              <button onclick="saveProfileSettings()" class="med-btn w-full py-3.5 theme-accent-bg text-sm">
+                บันทึกการเปลี่ยนแปลง
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveProfileSettings() {
+      const newInd = document.getElementById('pr-industry').value;
+      if (newInd !== state.industryType) {
+        state.industryType = newInd;
+        state.templates = JSON.parse(JSON.stringify(INDUSTRY_PRESETS[newInd].templates));
+      }
+      state.profile.name = document.getElementById('pr-name').value.trim() || 'กอล์ฟ';
+      state.profile.department = document.getElementById('pr-dept').value.trim() || 'ทั่วไป';
+      state.settings.leaveQuotas = {
+        sick: Number(document.getElementById('pr-sick').value || 30),
+        personal: Number(document.getElementById('pr-personal').value || 6),
+        annual: Number(document.getElementById('pr-annual').value || 6)
+      };
+      state.settings.weeklyMaxHours = Number(document.getElementById('pr-maxhrs').value || 40);
+      state.settings.maxConsecutiveDays = Number(document.getElementById('pr-maxdays').value || 6);
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('บันทึกโปรไฟล์และโควตาวันลาแล้ว');
+    }
+
+    // MODAL 6.5: TEMPLATE TIME MANAGER MODAL
+    function openTemplateManagerModal() {
+      const workTemplates = state.templates.filter(t => t.isWork);
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold">⏱️ ปรับแม่แบบเวลาเข้า–ออก${sw()}</h3>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+            <div class="space-y-2.5 mb-4">
+              ${workTemplates.map(t => `
+                <div class="p-3 rounded-xl border-2 border-[#0F172A] bg-[#F8FAFC]">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="px-2 py-0.5 rounded-md border border-[#0F172A] text-xs font-extrabold" style="background:${t.color}; color:${t.textColor}">${t.code}</span>
+                    <span class="text-xs font-bold text-slate-600">${t.name}</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="tpl-s-${t.id}" type="time" value="${t.start}" class="med-input font-num text-center text-xs py-1.5" />
+                    <input id="tpl-e-${t.id}" type="time" value="${t.end}" class="med-input font-num text-center text-xs py-1.5" />
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <button onclick="saveTemplateManager()" class="med-btn w-full py-3.5 theme-accent-bg text-sm">
+              บันทึกแม่แบบเวลาทั้งหมด
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveTemplateManager() {
+      state.templates.forEach(t => {
+        if (!t.isWork) return;
+        const sEl = document.getElementById(`tpl-s-${t.id}`);
+        const eEl = document.getElementById(`tpl-e-${t.id}`);
+        if (sEl && eEl && sEl.value && eEl.value) {
+          t.start = sEl.value;
+          t.end = eEl.value;
+          t.name = `${t.code} (${t.start}–${t.end})`;
+        }
+      });
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`อัปเดตแม่แบบเวลา${sw()}เรียบร้อย!`);
+    }
+
+    // MODAL 6.8: DEVELOPER TIP JAR / SUPPORT MODAL
+    function openSupportModal(editMode = false) {
+      const sup = state.supportInfo;
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-lg font-extrabold">☕ สนับสนุนผู้พัฒนา เวรไหน</h3>
+                <p class="text-[11px] text-slate-600">${sup.recipientName}</p>
+              </div>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+
+            ${editMode ? `
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-extrabold mb-1">ชื่อผู้รับการสนับสนุน</label>
+                  <input id="sup-name" type="text" value="${sup.recipientName}" class="med-input text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold mb-1">ช่องทาง / ธนาคาร</label>
+                  <input id="sup-channel" type="text" value="${sup.channel}" class="med-input text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold mb-1">เลขบัญชี / เบอร์พร้อมเพย์</label>
+                  <input id="sup-acc" type="text" value="${sup.accountNumber}" class="med-input font-num text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold mb-1">ข้อความขอบคุณ</label>
+                  <input id="sup-msg" type="text" value="${sup.message}" class="med-input text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold mb-1">อัปโหลดรูป QR Code รับเงิน (ไม่บังคับ)</label>
+                  <input id="sup-qr-file" type="file" accept="image/*" onchange="handleSupportQrUpload(event)" class="med-input text-xs" />
+                </div>
+                <button onclick="saveSupportSettings()" class="med-btn w-full py-3.5 theme-accent-bg text-sm">
+                  บันทึกข้อมูลช่องสนับสนุน
+                </button>
+              </div>
+            ` : `
+              <div class="bg-[#FFFBEB] border-2 border-[#0F172A] rounded-2xl p-4 text-center mb-3">
+                <p class="text-xs font-bold text-[#92400E] mb-3">${sup.message}</p>
+                ${sup.customQrDataUrl
+                  ? `<img src="${sup.customQrDataUrl}" alt="QR Code สนับสนุน" class="w-44 h-44 object-contain mx-auto rounded-xl border-2 border-[#0F172A] bg-white p-1.5 mb-3" />`
+                  : `<div class="w-36 h-36 mx-auto rounded-2xl border-2 border-dashed border-[#0F172A] bg-white flex flex-col items-center justify-center mb-3 p-2">
+                      <span class="text-3xl mb-1">☕</span>
+                      <span class="text-[10px] font-bold text-slate-500">ยังไม่ได้อัปโหลดรูป QR Code</span>
+                    </div>`
+                }
+                <div class="text-xs font-extrabold text-slate-700">${sup.channel}</div>
+                <div class="font-num text-xl font-extrabold text-[#0F172A] tracking-wider my-1">${sup.accountNumber}</div>
+                <button onclick="copySupportAccount('${sup.accountNumber}')" class="med-btn bg-[#FDE047] text-[#0F172A] px-4 py-2 text-xs mt-1">
+                  📋 คัดลอกเลขบัญชี / พร้อมเพย์
+                </button>
+              </div>
+              <button onclick="openSupportModal(true)" class="med-btn w-full py-2.5 bg-white text-xs">
+                ✏️ แก้ไขเลขบัญชี / อัปโหลด QR Code ของคุณ
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSupportQrUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        state.supportInfo.customQrDataUrl = e.target.result;
+        showToast('เลือกรูป QR Code แล้ว กดบันทึกด้านล่าง');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveSupportSettings() {
+      state.supportInfo.recipientName = document.getElementById('sup-name').value.trim() || state.supportInfo.recipientName;
+      state.supportInfo.channel = document.getElementById('sup-channel').value.trim() || state.supportInfo.channel;
+      state.supportInfo.accountNumber = document.getElementById('sup-acc').value.trim() || state.supportInfo.accountNumber;
+      state.supportInfo.message = document.getElementById('sup-msg').value.trim() || state.supportInfo.message;
+      saveState();
+      openSupportModal(false);
+      showToast('บันทึกช่องทางการสนับสนุนเรียบร้อย!');
+    }
+
+    function copySupportAccount(acc) {
+      const ta = document.createElement('textarea');
+      ta.value = acc;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`คัดลอกเลขบัญชี "${acc}" แล้ว ขอบคุณครับ!`);
+      } catch (e) {
+        showToast(`เลขบัญชี: ${acc}`);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function applyTemplateToEditor(tplId) {
+      const tpl = state.templates.find(t => t.id === tplId);
+      if (!tpl) return;
+      document.getElementById('ed-tpl-id').value = tpl.id;
+      document.getElementById('ed-is-work').value = tpl.isWork ? '1' : '0';
+      document.getElementById('ed-start').value = tpl.start || '10:00';
+      document.getElementById('ed-end').value = tpl.end || '14:00';
+      document.getElementById('ed-nextday').checked = Boolean(tpl.nextDay);
+      recalcEditorHours();
+    }
+
+    function recalcEditorHours() {
+      document.getElementById('ed-is-work').value = '1';
+      const s = document.getElementById('ed-start').value;
+      const e = document.getElementById('ed-end').value;
+      const nd = document.getElementById('ed-nextday').checked;
+      const hrs = calcDurationHours(s, e, nd);
+      const badge = document.getElementById('ed-hours-badge');
+      if (badge) badge.textContent = `${formatHoursLabel(hrs)} ชม.`;
+    }
+
+    function saveDayEditor(dateKey) {
+      const tplId = document.getElementById('ed-tpl-id').value;
+      const isWork = document.getElementById('ed-is-work').value === '1';
+      const start = document.getElementById('ed-start').value;
+      const end = document.getElementById('ed-end').value;
+      const nextDay = document.getElementById('ed-nextday').checked;
+      const otHours = Number(document.getElementById('ed-ot').value || 0);
+      const note = document.getElementById('ed-note').value.trim();
+
+      const tpl = state.templates.find(t => t.id === tplId);
+      const customName = !isWork
+        ? 'วันหยุด (Day Off)'
+        : (tpl && tpl.start === start && tpl.end === end ? tpl.name : `${sw()}ยืดหยุ่น (${start}–${end})`);
+
+      state.entries[dateKey] = {
+        type: 'shift',
+        templateId: isWork ? tplId : 'off',
+        customName,
+        start: isWork ? start : '',
+        end: isWork ? end : '',
+        nextDay: isWork ? nextDay : false,
+        otHours: isWork ? otHours : 0,
+        note
+      };
+
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`บันทึกตาราง${sw()}เรียบร้อย!`);
+    }
+
+    function leaveOrganization() {
+      if (orgUnsubscribe) {
+        orgUnsubscribe();
+        orgUnsubscribe = null;
+      }
+      if (teamDocUnsubscribe) {
+        teamDocUnsubscribe();
+        teamDocUnsubscribe = null;
+      }
+      const leavingCode = state.org.code;
+      if (db && currentUserUid && leavingCode && typeof firebase !== 'undefined') {
+        db.collection('teams').doc(leavingCode).set({
+          members: firebase.firestore.FieldValue.arrayRemove(currentUserUid)
+        }, { merge: true }).catch(() => {});
+      }
+      state.joinedTeams = state.joinedTeams.filter(t => t.code !== leavingCode);
+      if (state.joinedTeams.length > 0) {
+        switchActiveTeam(state.joinedTeams[0].code);
+      } else {
+        state.activeTeamCode = '';
+        state.org = { code: '', name: '', industryType: state.industryType, themeId: state.themeId, members: [] };
+        saveState();
+        renderApp();
+      }
+      closeModal();
+      showToast('ออกจากทีมแล้ว');
+    }
+
+    function copyOrgInviteCode(code) {
+      const shareUrl = window.location.href.split('?')[0];
+      const msg = `มาแชร์ตาราง${sw()}ในทีม "${state.org.name || code}" บนแอป เวรไหน · WernNai กัน!\nรหัสเชิญทีม: ${code}\nเข้าใช้งานได้ที่: ${shareUrl}`;
+      const textArea = document.createElement('textarea');
+      textArea.value = msg;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`คัดลอกรหัสเชิญ "${code}" และลิงก์ชวนเพื่อนแล้ว!`);
+      } catch (e) {
+        showToast(`รหัสเชิญทีมของคุณคือ ${code}`);
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function openFirebaseSetupModal() {
+      const statusBanner = cloudSyncStatus === 'online'
+        ? `<div class="bg-emerald-50 border-2 border-[#0F172A] rounded-xl p-2.5 mb-3 text-xs font-extrabold text-emerald-800 flex items-center justify-between">
+            <span>🟢 สถานะ: เชื่อมต่อ Firebase Cloud Sync แล้ว</span>
+            <span class="font-num text-[10px]">UID: ${(currentUserUid || '').slice(0, 6)}...</span>
+          </div>`
+        : `<div class="bg-amber-50 border-2 border-[#0F172A] rounded-xl p-2.5 mb-3 text-xs font-bold text-amber-900">
+            🟡 สถานะ: โหมดออฟไลน์ในเครื่อง (ใส่ Firebase Config เพื่อซิงค์ทีมข้ามเครื่อง)
+          </div>`;
+
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-lg font-extrabold">☁️ ตั้งค่า Firebase Cloud Sync</h3>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+            ${statusBanner}
+            <p class="text-xs text-slate-600 mb-2">
+              วาง <code class="theme-soft-bg border border-slate-300 px-1 rounded">firebaseConfig</code> (JSON) จากโปรเจกต์ Firebase ของคุณ (เปิดใช้ <strong>Authentication → Anonymous</strong> และ <strong>Firestore Database</strong>)
+            </p>
+            <textarea id="fb-config-input" rows="5" placeholder='{"apiKey":"AIza...","authDomain":"your-app.firebaseapp.com","projectId":"your-app","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="med-input font-num text-xs mb-3">${state.firebaseConfigStr}</textarea>
+            <div class="flex gap-2">
+              <button onclick="saveFirebaseConfig()" class="med-btn flex-1 py-3 theme-accent-bg text-sm">
+                เชื่อมต่อฐานข้อมูลออนไลน์
+              </button>
+              ${state.firebaseConfigStr ? `
+                <button onclick="disconnectFirebaseConfig()" class="med-btn bg-[#FFF1F2] text-[#F43F5E] px-3 py-3 text-xs">
+                  ตัดการเชื่อมต่อ
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function disconnectFirebaseConfig() {
+      if (orgUnsubscribe) { orgUnsubscribe(); orgUnsubscribe = null; }
+      if (teamDocUnsubscribe) { teamDocUnsubscribe(); teamDocUnsubscribe = null; }
+      state.firebaseConfigStr = '';
+      db = null;
+      currentUserUid = null;
+      cloudSyncStatus = 'offline';
+      saveState();
+      updateCloudStatusBadge();
+      closeModal();
+      renderApp();
+      showToast('สลับกลับเป็นโหมดในเครื่องแล้ว');
+    }
+
+    function saveFirebaseConfig() {
+      state.firebaseConfigStr = document.getElementById('fb-config-input').value.trim();
+      saveState();
+      initFirebaseIfConfigured();
+      closeModal();
+      renderApp();
+    }
+
+    function initFirebaseIfConfigured() {
+      if (!state.firebaseConfigStr || typeof firebase === 'undefined') {
+        cloudSyncStatus = 'offline';
+        updateCloudStatusBadge();
+        return;
+      }
+      try {
+        cloudSyncStatus = 'connecting';
+        updateCloudStatusBadge();
+        const cfg = JSON.parse(state.firebaseConfigStr);
+        if (!firebase.apps.length) {
+          firebaseApp = firebase.initializeApp(cfg);
+        } else {
+          firebaseApp = firebase.app();
+        }
+        db = firebase.firestore();
+        firebase.auth().signInAnonymously().then(cred => {
+          currentUserUid = cred.user.uid;
+          cloudSyncStatus = 'online';
+          updateCloudStatusBadge();
+          syncUserToFirebase();
+          if (state.org.code) {
+            joinTeamInFirebase(state.org.code);
+            syncOrgWithFirebase(state.org.code);
+          }
+          if (state.activeTab === 'group') renderApp();
+          showToast('🟢 เชื่อมต่อ Firebase Cloud Sync สำเร็จ!');
+        }).catch(err => {
+          console.warn('Firebase Auth error:', err);
+          cloudSyncStatus = 'error';
+          updateCloudStatusBadge();
+          showToast('เชื่อมต่อ Auth ไม่สำเร็จ โปรดเปิด Anonymous Sign-in ใน Firebase');
+        });
+      } catch (e) {
+        console.warn('Firebase config error:', e);
+        cloudSyncStatus = 'error';
+        updateCloudStatusBadge();
+        showToast('รูปแบบ Firebase Config JSON ไม่ถูกต้อง');
+      }
+    }
+
+    function saveTeamMetadataToFirebase(teamData) {
+      if (!db || !currentUserUid || !teamData.code) return;
+      const FieldValue = firebase.firestore.FieldValue;
+      db.collection('teams').doc(teamData.code).set({
+        code: teamData.code,
+        name: teamData.name || `ทีม ${teamData.code}`,
+        industryType: teamData.industryType || state.industryType,
+        themeId: teamData.themeId || state.themeId,
+        createdBy: currentUserUid,
+        members: FieldValue.arrayUnion(currentUserUid),
+        updatedAt: Date.now()
+      }, { merge: true }).catch(err => console.warn('Save team error:', err));
+    }
+
+    function joinTeamInFirebase(code) {
+      if (!db || !currentUserUid || !code) return;
+      const FieldValue = firebase.firestore.FieldValue;
+      const teamRef = db.collection('teams').doc(code);
+      teamRef.get().then(docSnap => {
+        if (docSnap.exists) {
+          const data = docSnap.data();
+          ensureTeamJoined({
+            code: data.code || code,
+            name: data.name || `ทีม ${code}`,
+            industryType: data.industryType || state.industryType,
+            themeId: data.themeId || state.themeId,
+            isDemo: false
+          });
+          saveState();
+          teamRef.set({ members: FieldValue.arrayUnion(currentUserUid) }, { merge: true });
+          if (state.activeTab === 'group') renderApp();
+        } else {
+          // Create team document if it doesn't exist yet on cloud
+          saveTeamMetadataToFirebase({
+            code,
+            name: state.org.name || `ทีม ${code}`,
+            industryType: state.org.industryType || state.industryType,
+            themeId: state.org.themeId || state.themeId
+          });
+        }
+      }).catch(err => console.warn('Join team error:', err));
+    }
+
+    function syncUserToFirebase() {
+      if (!db || !currentUserUid) return;
+      // Privacy filter: Never upload private notes, appointment details, or leave reasons
+      const publicEntries = {};
+      Object.entries(state.entries).forEach(([k, v]) => {
+        publicEntries[k] = {
+          type: v.type,
+          templateId: v.templateId || '',
+          customName: v.customName || '',
+          start: v.start || '',
+          end: v.end || '',
+          nextDay: Boolean(v.nextDay),
+          leaveType: v.leaveType ? 'leave' : ''
+        };
+      });
+
+      db.collection('users').doc(currentUserUid).set({
+        uid: currentUserUid,
+        name: state.profile.name,
+        department: state.profile.department,
+        industryType: state.industryType,
+        avatarColor: state.profile.avatarColor,
+        orgCode: state.org.code || '',
+        entries: publicEntries,
+        updatedAt: Date.now()
+      }, { merge: true }).catch(err => console.warn('Sync user error:', err));
+    }
+
+    function syncOrgWithFirebase(code) {
+      if (!db || !code) return;
+      if (orgUnsubscribe) orgUnsubscribe();
+      if (teamDocUnsubscribe) teamDocUnsubscribe();
+
+      // Listen to team metadata changes (name, theme, industry)
+      teamDocUnsubscribe = db.collection('teams').doc(code).onSnapshot(docSnap => {
+        if (docSnap.exists) {
+          const tData = docSnap.data();
+          state.org.name = tData.name || state.org.name;
+          state.org.themeId = tData.themeId || state.org.themeId;
+          state.org.industryType = tData.industryType || state.org.industryType;
+          const idx = state.joinedTeams.findIndex(t => t.code === code);
+          if (idx !== -1) {
+            state.joinedTeams[idx] = { ...state.joinedTeams[idx], ...tData, isDemo: false };
+          }
+          if (state.activeTab === 'group') renderApp();
+        }
+      });
+
+      // Realtime listener for all members in this team code
+      orgUnsubscribe = db.collection('users')
+        .where('orgCode', '==', code)
+        .onSnapshot(snapshot => {
+          const list = [];
+          snapshot.forEach(doc => list.push(doc.data()));
+          state.org.members = list;
+          if (state.activeTab === 'group') renderApp();
+        }, err => console.warn('Org snapshot error:', err));
+    }
+
+    // MODAL 9: VERCEL DEPLOYMENT & PWA INSTALLATION GUIDE + SELF-DOWNLOAD
+    function openVercelDeployGuideModal() {
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="modal-backdrop fixed inset-0 z-50 flex items-end justify-center">
+          <div onclick="event.stopPropagation()" class="bottom-sheet w-full max-w-md bg-white border-t-[3px] border-x-[3px] border-[#0F172A] rounded-t-3xl p-5 pb-8 max-h-[90vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-lg font-extrabold">🚀 คู่มือเปิดระบบออนไลน์ & Vercel</h3>
+                <p class="text-[11px] theme-accent-text font-bold">Deploy ขึ้นเว็บจริง & ติดตั้งเป็นแอปบนมือถือ (PWA)</p>
+              </div>
+              <button onclick="closeModal()" class="med-btn theme-soft-bg w-9 h-9">✕</button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <!-- Step 1 -->
+              <div class="theme-soft-bg border-2 border-[#0F172A] rounded-2xl p-3.5">
+                <div class="font-extrabold text-sm mb-1">ขั้นที่ 1: สร้างฐานข้อมูลออนไลน์ฟรี (Firebase)</div>
+                <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                  <li>เข้าไปที่ <strong>console.firebase.google.com</strong> สร้างโปรเจกต์ใหม่ฟรี</li>
+                  <li>เปิดเมนู <strong>Build → Authentication</strong> กดเปิด <strong>Anonymous</strong></li>
+                  <li>เปิดเมนู <strong>Build → Firestore Database</strong> กด Create Database (เลือก Start in test mode)</li>
+                  <li>ไปที่ <strong>Project Settings (รูปเฟือง)</strong> ก๊อปปี้ <code class="bg-white px-1 rounded border">firebaseConfig</code> มาวางในปุ่มตั้งค่า Cloud Sync</li>
+                </ol>
+                <button onclick="openFirebaseSetupModal()" class="med-btn bg-white px-3 py-1.5 text-xs mt-2.5">
+                  ☁️ วาง Firebase Config ตอนนี้
+                </button>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="bg-[#ECFDF5] border-2 border-[#0F172A] rounded-2xl p-3.5">
+                <div class="font-extrabold text-sm text-[#047857] mb-1">ขั้นที่ 2: ดาวน์โหลดไฟล์โค้ดของแอปนี้</div>
+                <p class="text-slate-700 mb-2.5">
+                  กดปุ่มด้านล่างเพื่อบันทึกไฟล์ <code class="bg-white px-1 rounded border font-bold">index.html</code> ฉบับสมบูรณ์ (รวมการตั้งค่าล่าสุดของคุณ) ลงเครื่อง
+                </p>
+                <button onclick="downloadStandaloneHtmlFile()" class="med-btn w-full py-2.5 bg-[#10B981] text-white text-xs">
+                  ⬇️ ดาวน์โหลดไฟล์ index.html
+                </button>
+              </div>
+
+              <!-- Step 3 -->
+              <div class="bg-[#F8FAFC] border-2 border-[#0F172A] rounded-2xl p-3.5">
+                <div class="font-extrabold text-sm mb-1">ขั้นที่ 3: อัปโหลดขึ้น Vercel & ติดตั้งลงมือถือ</div>
+                <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                  <li>สร้าง Repository ใหม่บน <strong>GitHub</strong> แล้วอัปโหลดไฟล์ <code class="bg-white px-1 rounded border">index.html</code></li>
+                  <li>ล็อกอิน <strong>vercel.com</strong> กด <strong>Add New Project</strong> เลือก Repo แล้วกด <strong>Deploy</strong> จะได้ลิงก์ฟรีเช่น <code class="bg-white px-1 rounded border">wernnai.vercel.app</code></li>
+                  <li><strong>วิธีใช้เป็นแอปบนมือถือ (PWA):</strong> เปิดลิงก์บน Safari (iOS) หรือ Chrome (Android) กดปุ่มแชร์ → <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadStandaloneHtmlFile() {
+      try {
+        // Clone current document HTML cleanly without preview injections or open modals
+        const docClone = document.documentElement.cloneNode(true);
+        docClone.removeAttribute('style');
+        docClone.querySelectorAll('[data-bard-client-injected="true"]').forEach(el => el.remove());
+
+        // Remove runtime compiled Tailwind <style> tags so CDN Tailwind renders cleanly on Vercel
+        const headClone = docClone.querySelector('head');
+        if (headClone) {
+          const styles = headClone.querySelectorAll('style');
+          if (styles.length > 1) {
+            for (let i = 1; i < styles.length; i++) styles[i].remove();
+          }
+        }
+
+        const modalRootClone = docClone.querySelector('#modal-root');
+        if (modalRootClone) modalRootClone.innerHTML = '';
+        const toastClone = docClone.querySelector('#toast-container');
+        if (toastClone) toastClone.innerHTML = '';
+
+        const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('ดาวน์โหลดไฟล์ index.html ฉบับสะอาด 100% สำเร็จ!');
+      } catch (e) {
+        console.error('Download HTML failed:', e);
+        showToast('ไม่สามารถสร้างไฟล์ดาวน์โหลดได้ กรุณาลองใหม่');
+      }
+    }
+
+    // =========================================================================
+    // 10. NAVIGATION, GAMIFICATION & TOAST
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function dailyCheckIn() {
+      const todayKey = toDateKey(new Date());
+      if (state.profile.lastCheckIn === todayKey) return;
+      state.profile.lastCheckIn = todayKey;
+      state.profile.exp += 10;
+      saveState();
+      renderApp();
+      showToast(`เช็คอินเข้า${sw()}สำเร็จ! รับ +10 EXP ✦`);
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'med-card-sm px-4 py-2.5 bg-[#0F172A] text-white text-xs font-bold shadow-[3px_3px_0px_#06B6D4]';
+      el.textContent = msg;
+      container.innerHTML = '';
+      container.appendChild(el);
+      setTimeout(() => {
+        if (container.contains(el)) container.removeChild(el);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      loadState();
+      initFirebaseIfConfigured();
+      renderApp();
+      setInterval(updateLiveCountdown, 1000);
+    };
+  </script>
+</body>
+</html>
