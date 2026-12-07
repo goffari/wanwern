@@ -975,9 +975,57 @@
         </div>
       </div>
 
+      <!-- Language, Theme & Color Settings -->
+      <div class="p-3.5 rounded-2xl space-y-3 border border-black/10" style="background: var(--surface-soft);">
+        <div>
+          <label class="block text-[10.5px] font-bold mb-1.5" style="color: var(--muted);">ภาษา (Language)</label>
+          <div class="grid grid-cols-5 gap-1.5" id="profileLangGrid">
+            <button type="button" data-lang="th" onclick="setAppLanguage('th')" class="lang-btn py-1.5 rounded-xl text-[11px] font-bold border border-black/10">ไทย</button>
+            <button type="button" data-lang="en" onclick="setAppLanguage('en')" class="lang-btn py-1.5 rounded-xl text-[11px] font-bold border border-black/10">EN</button>
+            <button type="button" data-lang="my" onclick="setAppLanguage('my')" class="lang-btn py-1.5 rounded-xl text-[11px] font-bold border border-black/10">မြန်မာ</button>
+            <button type="button" data-lang="lo" onclick="setAppLanguage('lo')" class="lang-btn py-1.5 rounded-xl text-[11px] font-bold border border-black/10">ລາວ</button>
+            <button type="button" data-lang="zh" onclick="setAppLanguage('zh')" class="lang-btn py-1.5 rounded-xl text-[11px] font-bold border border-black/10">中文</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-black/10">
+          <div>
+            <span class="block text-[10.5px] font-bold mb-1.5" style="color: var(--muted);">เฉดสีธีมแอป</span>
+            <div class="flex items-center gap-2" id="profileColorSwatches">
+              <button type="button" data-theme="emerald" onclick="setThemeColor('emerald')" class="theme-dot w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#2A5C55;" title="เขียวป่าสน"></button>
+              <button type="button" data-theme="indigo" onclick="setThemeColor('indigo')" class="theme-dot w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#4338CA;" title="ครามพาสเทล"></button>
+              <button type="button" data-theme="rose" onclick="setThemeColor('rose')" class="theme-dot w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#BE123C;" title="ชมพูกุหลาบ"></button>
+              <button type="button" data-theme="amber" onclick="setThemeColor('amber')" class="theme-dot w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#B45309;" title="ส้มอำพัน"></button>
+              <button type="button" data-theme="slate" onclick="setThemeColor('slate')" class="theme-dot w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#1F2937;" title="โมโนโครม"></button>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <span class="block text-[10.5px] font-bold mb-1.5" style="color: var(--muted);">โหมดแสดงผล</span>
+            <button type="button" id="darkModeToggleBtn" onclick="toggleDarkMode()" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white text-neutral-900 border border-black/10 shadow-2xs">
+              โหมดสว่าง
+            </button>
+          </div>
+        </div>
+      </div>
+
       <button type="button" onclick="saveProfileChanges()" class="w-full py-3 rounded-full text-xs font-bold text-white shadow-sm" style="background: var(--primary);">
         บันทึกโปรไฟล์
       </button>
+
+      <!-- Danger Zone: Reset / Clear All Data -->
+      <div class="pt-2 border-t border-black/10 space-y-2">
+        <button type="button" id="openResetConfirmBtn" onclick="toggleResetConfirmBox(true)" class="w-full py-2.5 rounded-full text-xs font-bold bg-rose-50 text-rose-600">
+          ล้างข้อมูลทั้งหมด & เริ่มต้นใหม่
+        </button>
+        <div id="resetConfirmBox" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 space-y-2 text-center">
+          <p class="text-[11px] font-bold text-rose-700">ยืนยันการลบข้อมูลตารางเวร วันลา และตั้งค่าทั้งหมด?</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="toggleResetConfirmBox(false)" class="flex-1 py-2 rounded-full text-xs font-bold bg-white text-neutral-700 border border-black/10">ยกเลิก</button>
+            <button type="button" onclick="executeResetAllData()" class="flex-1 py-2 rounded-full text-xs font-bold bg-rose-600 text-white">ยืนยันลบข้อมูล</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1041,6 +1089,9 @@
         avatar: 'initial',
         avatarImage: '',
         industry: 'โรงพยาบาล / คลินิก',
+        lang: 'th',
+        themeColor: 'emerald',
+        darkMode: false,
         teamCode: 'WW-8492',
         entries: {},
         todos: [],
@@ -2254,7 +2305,104 @@
       if (nameInp) nameInp.value = appState.userName || 'กอล์ฟ';
       if (roleInp) roleInp.value = appState.industry || 'โรงพยาบาล / คลินิก';
       updateProfileModalPreview();
+      syncThemeAndLangButtons();
+      toggleResetConfirmBox(false);
       openModal('modal-profile');
+    };
+
+    const THEME_PALETTES = {
+      emerald: { primary: '#2A5C55', light: '#E3F1EE' },
+      indigo: { primary: '#4338CA', light: '#E0E7FF' },
+      rose: { primary: '#BE123C', light: '#FFE4E6' },
+      amber: { primary: '#B45309', light: '#FEF3C7' },
+      slate: { primary: '#1F2937', light: '#F3F4F6' }
+    };
+
+    const I18N_TEXT = {
+      th: { navHome: 'หน้าแรก', navCal: 'ตาราง', navTeam: 'ทีม', navMore: 'เพิ่มเติม', monthBadge: 'เดือนนี้', leaveTitle: 'โควตาวันลาคงเหลือ' },
+      en: { navHome: 'Home', navCal: 'Schedule', navTeam: 'Team', navMore: 'More', monthBadge: 'This Month', leaveTitle: 'Leave Quota' },
+      my: { navHome: 'ပင်မ', navCal: 'အချိန်ဇယား', navTeam: 'အဖွဲ့', navMore: 'နောက်ထပ်', monthBadge: 'ယခုလ', leaveTitle: 'ခွင့်ရက်လက်ကျန်' },
+      lo: { navHome: 'ໜ້າຫຼັກ', navCal: 'ຕາຕະລາງ', navTeam: 'ທີມ', navMore: 'ເພີ່ມເຕີມ', monthBadge: 'ເດືອນນີ້', leaveTitle: 'ໂຄຕ້າວັນລາ' },
+      zh: { navHome: '首页', navCal: '排班表', navTeam: '团队', navMore: '更多', monthBadge: '本月', leaveTitle: '剩余假期' }
+    };
+
+    function applyAppearanceSettings() {
+      const pal = THEME_PALETTES[appState.themeColor] || THEME_PALETTES.emerald;
+      document.documentElement.style.setProperty('--primary', pal.primary);
+      document.documentElement.style.setProperty('--primary-light', pal.light);
+      document.body.classList.toggle('dark-mode', Boolean(appState.darkMode));
+
+      const dict = I18N_TEXT[appState.lang] || I18N_TEXT.th;
+      const map = {
+        navHomeLabel: dict.navHome,
+        navCalLabel: dict.navCal,
+        navTeamLabel: dict.navTeam,
+        navMoreLabel: dict.navMore,
+        homeMonthBadge: dict.monthBadge,
+        leaveQuotaTitle: dict.leaveTitle
+      };
+      Object.entries(map).forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      });
+    }
+
+    function syncThemeAndLangButtons() {
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const active = btn.dataset.lang === (appState.lang || 'th');
+        btn.style.background = active ? 'var(--primary)' : '';
+        btn.style.color = active ? '#FFFFFF' : '';
+      });
+      document.querySelectorAll('.theme-dot').forEach((dot) => {
+        const active = dot.dataset.theme === (appState.themeColor || 'emerald');
+        dot.style.outline = active ? '2px solid var(--ink)' : 'none';
+        dot.style.outlineOffset = '2px';
+      });
+      const dmBtn = document.getElementById('darkModeToggleBtn');
+      if (dmBtn) {
+        dmBtn.textContent = appState.darkMode ? 'โหมดมืด' : 'โหมดสว่าง';
+      }
+    }
+
+    window.setAppLanguage = function (lang) {
+      appState.lang = lang;
+      saveState(appState);
+      applyAppearanceSettings();
+      syncThemeAndLangButtons();
+      showToast('เปลี่ยนภาษาเรียบร้อยแล้ว');
+    };
+
+    window.setThemeColor = function (colorKey) {
+      appState.themeColor = colorKey;
+      saveState(appState);
+      applyAppearanceSettings();
+      syncThemeAndLangButtons();
+      showToast('เปลี่ยนสีธีมแอปแล้ว');
+    };
+
+    window.toggleDarkMode = function () {
+      appState.darkMode = !appState.darkMode;
+      saveState(appState);
+      applyAppearanceSettings();
+      syncThemeAndLangButtons();
+    };
+
+    window.toggleResetConfirmBox = function (show) {
+      const box = document.getElementById('resetConfirmBox');
+      const btn = document.getElementById('openResetConfirmBtn');
+      if (box) box.classList.toggle('hidden', !show);
+      if (btn) btn.classList.toggle('hidden', show);
+    };
+
+    window.executeResetAllData = function () {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEAVE_HOURS_KEY);
+      appState = createDefaultState();
+      saveState(appState);
+      applyAppearanceSettings();
+      closeModal('modal-profile');
+      renderAll();
+      showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
     };
 
     window.saveProfileChanges = function () {
@@ -2740,6 +2888,7 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
+      applyAppearanceSettings();
       renderAll();
       window.syncLeaveHoursInputFromType();
     });
