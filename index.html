@@ -253,11 +253,11 @@
               <span id="homeTotalHours" class="font-num text-3xl font-extrabold tracking-tight">0</span>
               <span id="homeHoursUnit" class="text-xs font-semibold" style="color: var(--muted);">ชม.</span>
             </div>
-            <p class="text-[11px] mt-1" style="color: var(--muted);">
-              <span id="homeWorkWord">ทำงาน</span> <span id="homeWorkDays" class="font-num font-bold text-emerald-700">0</span> <span id="homeDayUnit1">วัน</span> · <span id="homeOffWord">หยุด</span> <span id="homeOffDays" class="font-num font-bold">0</span> <span id="homeDayUnit2">วัน</span>
+            <p id="homeHoursBreakdownLine" class="text-[11px] mt-1" style="color: var(--muted);">
+              ทำงานจริง <span id="homeActualWorkHours" class="font-num font-bold">0</span> ชม. · ทำงาน <span id="homeWorkDays" class="font-num font-bold text-emerald-700">0</span> <span id="homeDayUnit1">วัน</span> · <span id="homeOffWord">หยุด</span> <span id="homeOffDays" class="font-num font-bold">0</span> <span id="homeDayUnit2">วัน</span>
             </p>
             <p id="homeLeaveHoursSummary" class="text-[10.5px] font-semibold mt-0.5 text-amber-700 hidden">
-              ทุกลาหัก/นับ <span id="homeLeaveDeductHours" class="font-num">0</span> ชม. · รวม <span id="homeNetHours" class="font-num">0</span> ชม.
+              ทุกลาหัก/นับ <span id="homeLeaveDeductHours" class="font-num">0</span> ชม. · รวมทั้งหมด <span id="homeNetHours" class="font-num">0</span> ชม.
             </p>
             <p class="text-[10.5px] font-semibold mt-0.5" style="color: var(--primary);">
               <span id="homeOtAccLabel">OT สะสม</span> <span id="homeOtHours" class="font-num">0</span> <span id="homeOtUnit">ชม.</span>
@@ -836,6 +836,14 @@
 
       <div id="leaveQuotaEditorList" class="space-y-2"></div>
 
+      <div id="leaveHistoryBox" class="p-3.5 rounded-2xl border border-black/10 space-y-2" style="background: var(--surface-soft);">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold">ประวัติการลา (แก้ไข / ลบได้)</h4>
+          <span id="leaveHistoryCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--primary-light); color: var(--primary);">0 รายการ</span>
+        </div>
+        <div id="leaveHistoryList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+      </div>
+
       <div class="p-3.5 rounded-2xl space-y-2.5" style="background: var(--surface-soft);">
         <h4 id="leaveRecordHeading" class="text-xs font-extrabold">บันทึกวันลาลงปฏิทิน</h4>
         <div class="grid grid-cols-2 gap-2">
@@ -1011,6 +1019,7 @@
     let editingDayKey = todayKey();
     let selectedDayPresetKey = 'morning';
     let selectedBulkPresetKey = 'morning';
+    let editingLeaveDateKey = null;
 
     function calcHoursBetween(startStr, endStr) {
       if (!startStr || !endStr) return 0;
@@ -1302,6 +1311,8 @@
 
       const totalHoursEl = document.getElementById('homeTotalHours');
       if (totalHoursEl) totalHoursEl.textContent = Number(workHours.toFixed(1));
+      const actualWorkHoursEl = document.getElementById('homeActualWorkHours');
+      if (actualWorkHoursEl) actualWorkHoursEl.textContent = Number(workHours.toFixed(1));
       const workDaysEl = document.getElementById('homeWorkDays');
       if (workDaysEl) workDaysEl.textContent = workDays;
       const offDaysEl = document.getElementById('homeOffDays');
@@ -1583,6 +1594,7 @@
       }
 
       renderAllLeaveHoursEditorList();
+      renderLeaveHistoryList();
       window.syncLeaveHoursInputFromType();
       openModal('modal-leave');
     };
@@ -1626,6 +1638,24 @@
       const deductChecked = Boolean(document.getElementById('leaveDeductHoursCheck')?.checked);
       const hoursVal = Math.max(0, parseFloat(document.getElementById('leaveHoursInput')?.value) || 0);
 
+      const cfg = readLeaveHoursConfig();
+
+      // หากกำลังแก้ไขรายการประวัติการลาเดิม ให้คืนโควต้าวันลาเดิมก่อนเพื่อป้องกันการหักโควต้าซ้ำ
+      if (editingLeaveDateKey && cfg.entries[editingLeaveDateKey]) {
+        const oldItem = cfg.entries[editingLeaveDateKey];
+        const oldLt = appState.leaveTypes.find((x) => x.key === oldItem.typeKey);
+        if (oldLt) {
+          const refundDays = parseFloat(oldItem.duration) || 1;
+          oldLt.used = Math.max(0, Number(((parseFloat(oldLt.used) || 0) - refundDays).toFixed(2)));
+        }
+        if (editingLeaveDateKey !== dateKey) {
+          delete cfg.entries[editingLeaveDateKey];
+          if (appState.entries[editingLeaveDateKey]?.shiftKey === 'leave') {
+            delete appState.entries[editingLeaveDateKey];
+          }
+        }
+      }
+
       const lt = appState.leaveTypes.find((x) => x.key === typeKey) || appState.leaveTypes[0];
       if (lt) {
         lt.used = Number(((parseFloat(lt.used) || 0) + duration).toFixed(2));
@@ -1643,11 +1673,12 @@
         note: reason
       };
 
-      const cfg = readLeaveHoursConfig();
       cfg.entries[dateKey] = {
         typeKey,
         deductHours: deductChecked,
-        hours: hoursVal
+        hours: hoursVal,
+        duration,
+        reason
       };
       cfg.types[typeKey] = {
         deductHours: deductChecked,
@@ -1655,10 +1686,114 @@
       };
       writeLeaveHoursConfig(cfg);
 
+      editingLeaveDateKey = null;
+      const submitBtn = document.getElementById('leaveSubmitBtn');
+      if (submitBtn) submitBtn.textContent = 'บันทึกวันลา';
+
       saveState(appState);
       renderAll();
       openLeaveModal();
       showToast(`บันทึก${lt ? lt.label : 'วันลา'}เรียบร้อยแล้ว`);
+    };
+
+    function renderLeaveHistoryList() {
+      const listEl = document.getElementById('leaveHistoryList');
+      const badgeEl = document.getElementById('leaveHistoryCountBadge');
+      if (!listEl) return;
+
+      const cfg = readLeaveHoursConfig();
+      const records = Object.entries(cfg.entries || {})
+        .filter(([dateKey, item]) => item && (appState.entries[dateKey]?.shiftKey === 'leave' || item.typeKey))
+        .sort((a, b) => b[0].localeCompare(a[0]));
+
+      if (badgeEl) badgeEl.textContent = `${records.length} รายการ`;
+
+      if (!records.length) {
+        listEl.innerHTML = `<p class="text-[11px] py-1.5 text-center" style="color:var(--muted);">ยังไม่มีประวัติการลาที่บันทึกไว้</p>`;
+        return;
+      }
+
+      listEl.innerHTML = records.map(([dateKey, item]) => {
+        const lt = appState.leaveTypes.find((x) => x.key === item.typeKey) || { label: 'วันลา', color: 'var(--ink)' };
+        const durVal = parseFloat(item.duration) || 1;
+        const hrsVal = parseFloat(item.hours) || 0;
+        const hrsLabel = item.deductHours ? `${hrsVal} ชม. (หัก/นับ)` : `${hrsVal} ชม. (ไม่หัก)`;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs">
+            <div class="min-w-0">
+              <p class="font-extrabold truncate" style="color:${lt.color || '#1F2421'};">
+                ${lt.label} · <span class="font-num">${dateKey}</span>
+              </p>
+              <p class="text-[10.5px] text-neutral-600 truncate">
+                ${durVal} วัน · ${hrsLabel}${item.reason ? ` · "${item.reason}"` : ''}
+              </p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="editLeaveHistoryItem('${dateKey}')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-amber-100 text-amber-900">
+                แก้ไข
+              </button>
+              <button type="button" onclick="deleteLeaveHistoryItem('${dateKey}')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-rose-100 text-rose-700">
+                ลบ
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.editLeaveHistoryItem = function (dateKey) {
+      const cfg = readLeaveHoursConfig();
+      const item = cfg.entries[dateKey];
+      if (!item) return;
+
+      editingLeaveDateKey = dateKey;
+      const typeSel = document.getElementById('leaveTypeSelect');
+      const dateInp = document.getElementById('leaveDateInput');
+      const durSel = document.getElementById('leaveDurationSelect');
+      const reasonInp = document.getElementById('leaveReasonInput');
+      const deductChk = document.getElementById('leaveDeductHoursCheck');
+      const hrsInp = document.getElementById('leaveHoursInput');
+      const submitBtn = document.getElementById('leaveSubmitBtn');
+
+      if (typeSel && item.typeKey) typeSel.value = item.typeKey;
+      if (dateInp) dateInp.value = dateKey;
+      if (durSel) durSel.value = String(item.duration || 1);
+      if (reasonInp) reasonInp.value = item.reason || appState.entries[dateKey]?.note || '';
+      if (deductChk) deductChk.checked = Boolean(item.deductHours);
+      if (hrsInp) hrsInp.value = item.hours !== undefined ? item.hours : 12;
+      if (submitBtn) submitBtn.textContent = `บันทึกการแก้ไข (${dateKey})`;
+
+      showToast(`โหลดข้อมูลวันที่ ${dateKey} สำหรับแก้ไขแล้ว`);
+    };
+
+    window.deleteLeaveHistoryItem = function (dateKey) {
+      const cfg = readLeaveHoursConfig();
+      const item = cfg.entries[dateKey];
+      if (item && item.typeKey) {
+        const lt = appState.leaveTypes.find((x) => x.key === item.typeKey);
+        if (lt) {
+          const usedToRefund = parseFloat(item.duration) || 1;
+          lt.used = Math.max(0, Number(((parseFloat(lt.used) || 0) - usedToRefund).toFixed(2)));
+        }
+      }
+
+      delete cfg.entries[dateKey];
+      writeLeaveHoursConfig(cfg);
+
+      if (appState.entries[dateKey] && appState.entries[dateKey].shiftKey === 'leave') {
+        delete appState.entries[dateKey];
+      }
+
+      if (editingLeaveDateKey === dateKey) {
+        editingLeaveDateKey = null;
+        const submitBtn = document.getElementById('leaveSubmitBtn');
+        if (submitBtn) submitBtn.textContent = 'บันทึกวันลา';
+      }
+
+      saveState(appState);
+      renderAll();
+      openLeaveModal();
+      showToast(`ลบประวัติการลาวันที่ ${dateKey} และคืนโควต้าแล้ว`);
     };
 
     window.addCustomLeaveType = function () {
@@ -1873,10 +2008,15 @@
       });
 
       const baseHours = parseFloat(totalHoursEl.textContent) || 0;
+      const actualWorkHoursEl = document.getElementById('homeActualWorkHours');
+      if (actualWorkHoursEl) actualWorkHoursEl.textContent = Number(baseHours.toFixed(1));
+
       if (leaveHoursTotal > 0) {
+        const combinedTotal = Number((baseHours + leaveHoursTotal).toFixed(1));
+        totalHoursEl.textContent = combinedTotal;
         summaryEl.classList.remove('hidden');
         deductEl.textContent = Number(leaveHoursTotal.toFixed(1));
-        netEl.textContent = Number((baseHours + leaveHoursTotal).toFixed(1));
+        netEl.textContent = combinedTotal;
       } else {
         summaryEl.classList.add('hidden');
       }
