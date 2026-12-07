@@ -253,11 +253,11 @@
               <span id="homeTotalHours" class="font-num text-3xl font-extrabold tracking-tight">0</span>
               <span id="homeHoursUnit" class="text-xs font-semibold" style="color: var(--muted);">ชม.</span>
             </div>
-            <p id="homeHoursBreakdownLine" class="text-[11px] mt-1" style="color: var(--muted);">
-              ทำงานจริง <span id="homeActualWorkHours" class="font-num font-bold">0</span> ชม. · ทำงาน <span id="homeWorkDays" class="font-num font-bold text-emerald-700">0</span> <span id="homeDayUnit1">วัน</span> · <span id="homeOffWord">หยุด</span> <span id="homeOffDays" class="font-num font-bold">0</span> <span id="homeDayUnit2">วัน</span>
+            <p class="text-[11px] mt-1 leading-snug" style="color: var(--muted);">
+              เวลาทำงานจริง <span id="homeActualWorkHours" class="font-num font-bold">0</span> ชม.
             </p>
-            <p id="homeLeaveHoursSummary" class="text-[10.5px] font-semibold mt-0.5 text-amber-700 hidden">
-              ทุกลาหัก/นับ <span id="homeLeaveDeductHours" class="font-num">0</span> ชม. · รวมทั้งหมด <span id="homeNetHours" class="font-num">0</span> ชม.
+            <p id="homeHoursBreakdownLine" class="text-[11px] mt-0.5 leading-snug" style="color: var(--muted);">
+              ทำงาน <span id="homeWorkDays" class="font-num font-bold text-emerald-700">0</span> <span id="homeDayUnit1">วัน</span> · <span id="homeOffWord">หยุด</span> <span id="homeOffDays" class="font-num font-bold">0</span> <span id="homeDayUnit2">วัน</span>
             </p>
             <p class="text-[10.5px] font-semibold mt-0.5" style="color: var(--primary);">
               <span id="homeOtAccLabel">OT สะสม</span> <span id="homeOtHours" class="font-num">0</span> <span id="homeOtUnit">ชม.</span>
@@ -270,11 +270,11 @@
         </div>
 
         <div onclick="openLeaveModal()" class="soft-card p-4 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
-          <div class="flex items-center justify-between">
-            <span class="w-8 h-8 rounded-full flex items-center justify-center text-sm" style="background: #FDECE4;">🗓️</span>
-            <span id="leaveQuotaTitle" class="text-[11px] font-semibold" style="color: var(--muted);">โควตาวันลาคงเหลือ</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0" style="background: #FDECE4;">🗓️</span>
+            <span id="leaveQuotaTitle" class="text-[11px] font-semibold text-right leading-tight" style="color: var(--muted);">โควตาวันลาคงเหลือ</span>
           </div>
-          <div id="homeLeaveList" class="mt-2.5 space-y-1.5 text-xs"></div>
+          <div id="homeLeaveList" class="mt-3 space-y-2.5 text-xs"></div>
           <div class="mt-3 pt-2 border-t border-black/5 flex items-center justify-between text-[11px] font-semibold" style="color: var(--primary);">
             <span id="leaveAddLink">+ เพิ่มประเภทลา / บันทึก</span>
             <span>→</span>
@@ -1323,11 +1323,31 @@
       const leaveListEl = document.getElementById('homeLeaveList');
       if (leaveListEl) {
         leaveListEl.innerHTML = appState.leaveTypes.map((lt) => {
-          const rem = Math.max(0, (parseFloat(lt.quota) || 0) - (parseFloat(lt.used) || 0));
+          const quota = Math.max(0, parseFloat(lt.quota) || 0);
+          const used = Math.max(0, parseFloat(lt.used) || 0);
+          const rem = Math.max(0, quota - used);
+          const pctUsed = quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0;
+          const isFull = quota > 0 && used >= quota;
+          const isNearFull = quota > 0 && pctUsed >= 75 && !isFull;
+          const barColor = isFull ? '#E11D48' : isNearFull ? '#F59E0B' : (lt.color || '#2A5C55');
+          const statusTag = isFull
+            ? '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700">เต็ม</span>'
+            : isNearFull
+              ? '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800">ใกล้เต็ม</span>'
+              : '';
+
           return `
-            <div class="flex items-center justify-between">
-              <span class="font-bold truncate" style="color:${lt.color || 'var(--ink)'};">${lt.label}</span>
-              <span class="font-num font-extrabold">${rem}/${lt.quota}</span>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1 min-w-0">
+                  <span class="font-bold truncate" style="color:${lt.color || 'var(--ink)'};">${lt.label}</span>
+                  ${statusTag}
+                </div>
+                <span class="font-num text-[11px] font-extrabold shrink-0">${Number(rem.toFixed(1))}/${quota}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${pctUsed}%; background:${barColor};"></div>
+              </div>
             </div>
           `;
         }).join('');
@@ -1640,7 +1660,6 @@
 
       const cfg = readLeaveHoursConfig();
 
-      // หากกำลังแก้ไขรายการประวัติการลาเดิม ให้คืนโควต้าวันลาเดิมก่อนเพื่อป้องกันการหักโควต้าซ้ำ
       if (editingLeaveDateKey && cfg.entries[editingLeaveDateKey]) {
         const oldItem = cfg.entries[editingLeaveDateKey];
         const oldLt = appState.leaveTypes.find((x) => x.key === oldItem.typeKey);
@@ -1991,11 +2010,8 @@
     };
 
     function refreshDashboardLeaveHours() {
-      const summaryEl = document.getElementById('homeLeaveHoursSummary');
-      const deductEl = document.getElementById('homeLeaveDeductHours');
-      const netEl = document.getElementById('homeNetHours');
       const totalHoursEl = document.getElementById('homeTotalHours');
-      if (!summaryEl || !deductEl || !netEl || !totalHoursEl) return;
+      if (!totalHoursEl) return;
 
       const cfg = readLeaveHoursConfig();
       const ymPrefix = `${currentCalYear}-${pad2(currentCalMonth + 1)}`;
@@ -2014,11 +2030,6 @@
       if (leaveHoursTotal > 0) {
         const combinedTotal = Number((baseHours + leaveHoursTotal).toFixed(1));
         totalHoursEl.textContent = combinedTotal;
-        summaryEl.classList.remove('hidden');
-        deductEl.textContent = Number(leaveHoursTotal.toFixed(1));
-        netEl.textContent = combinedTotal;
-      } else {
-        summaryEl.classList.add('hidden');
       }
     }
 
