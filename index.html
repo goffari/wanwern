@@ -901,225 +901,963 @@
     </div>
   </div>
 
+  <!-- Toast Notification Banner (Replaces native alert) -->
+  <div id="wanwernToast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full text-xs font-bold text-white shadow-lg transition" style="background: var(--primary);"></div>
+
   <script>
     /**
-     * รองรับการตั้งค่าจำนวนชั่วโมงต่อวันและการเลือกหัก/นับรวมชั่วโมงทำงานสำหรับ "ทุกลา"
-     * (ลาป่วย, ลากิจ, พักร้อน และประเภทการลาที่เพิ่มเอง) แล้วนำไปสรุปรวมบนหน้าแดชบอร์ด
+     * ระบบหลักของแอป วันเวร · WanWern:
+     * - จัดการสถานะตารางเวรรายวัน/ทั้งเดือน โอที โควต้าวันลา To-Do และทีม
+     * - รองรับการสลับแท็บ เปิด/ปิดโมดอล คำนวณชั่วโมงทำงานและ OT แบบเรียลไทม์
+     * - รองรับการระบุชั่วโมงและเลือกหัก/นับรวมชั่วโมงทำงานได้ "ทุกลา" แล้วนำไปรวมบนหน้าแดชบอร์ด
      */
-    (function enhanceAllLeaveHoursFeature() {
-      const STORAGE_KEY = 'wanwern_state_v1';
-      const LEAVE_HOURS_KEY = 'wanwern_leave_hours_config_v1';
+    const STORAGE_KEY = 'wanwern_state_v1';
+    const LEAVE_HOURS_KEY = 'wanwern_leave_hours_config_v1';
 
-      function readLeaveHoursConfig() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(LEAVE_HOURS_KEY) || 'null');
-          if (parsed && typeof parsed === 'object') {
-            parsed.types = parsed.types || {};
-            parsed.entries = parsed.entries || {};
-            return parsed;
-          }
-        } catch (err) {
-          console.error('Failed to read leave hours config:', err);
+    const SHIFT_PRESETS = {
+      morning: { key: 'morning', label: 'เวรเช้า', start: '08:00', end: '16:00', bg: '#CBE8DE', text: '#164A3B', isWork: true },
+      afternoon: { key: 'afternoon', label: 'เวรบ่าย', start: '16:00', end: '00:00', bg: '#FDE2D6', text: '#7C3216', isWork: true },
+      night: { key: 'night', label: 'เวรดึก', start: '00:00', end: '08:00', bg: '#D9E8FC', text: '#1D3F73', isWork: true },
+      h12: { key: 'h12', label: 'เวร 12 ชม.', start: '08:00', end: '20:00', bg: '#F9ECCB', text: '#6B4E00', isWork: true },
+      off: { key: 'off', label: 'วันหยุด', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false },
+      leave: { key: 'leave', label: 'วันลา', start: '', end: '', bg: '#FDECE4', text: '#9A3412', isWork: false }
+    };
+
+    const THAI_MONTHS = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    window.todayKey = function () {
+      const d = new Date();
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('wanwernToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function createDefaultState() {
+      return {
+        userName: 'กอล์ฟ',
+        avatar: '🧑‍⚕️',
+        industry: 'โรงพยาบาล / คลินิก',
+        teamCode: 'WW-8492',
+        entries: {},
+        todos: [],
+        leaveTypes: [
+          { key: 'sick', label: 'ลาป่วย', quota: 30, used: 0, color: '#E11D48' },
+          { key: 'personal', label: 'ลากิจ', quota: 6, used: 0, color: '#D97706' },
+          { key: 'annual', label: 'พักร้อน', quota: 6, used: 0, color: '#059669' }
+        ],
+        finance: {
+          salary: 0,
+          hourlyRate: 0,
+          otFlatRate: 0,
+          otWorkMult: 1.5,
+          otHolidayMult: 2,
+          allowMorning: 0,
+          allowAfternoon: 0,
+          allowNight: 0
         }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const def = createDefaultState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+          return def;
+        }
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
         return {
-          types: {
-            sick: { deductHours: true, hoursPerDay: 12 },
-            personal: { deductHours: true, hoursPerDay: 12 },
-            annual: { deductHours: true, hoursPerDay: 12 }
-          },
-          entries: {}
+          ...def,
+          ...parsed,
+          entries: parsed.entries || {},
+          todos: Array.isArray(parsed.todos) ? parsed.todos : [],
+          leaveTypes: Array.isArray(parsed.leaveTypes) && parsed.leaveTypes.length ? parsed.leaveTypes : def.leaveTypes,
+          finance: { ...def.finance, ...(parsed.finance || {}) }
         };
+      } catch (err) {
+        console.error('Failed to load state:', err);
+        return createDefaultState();
       }
+    }
 
-      function writeLeaveHoursConfig(cfg) {
-        try {
-          localStorage.setItem(LEAVE_HOURS_KEY, JSON.stringify(cfg));
-        } catch (err) {
-          console.error('Failed to save leave hours config:', err);
+    function saveState(nextState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      } catch (err) {
+        console.error('Failed to save state:', err);
+      }
+    }
+
+    let appState = loadState();
+    let currentCalYear = new Date().getFullYear();
+    let currentCalMonth = new Date().getMonth();
+    window.selectedDateKey = window.selectedDateKey || todayKey();
+    let editingDayKey = todayKey();
+    let selectedDayPresetKey = 'morning';
+    let selectedBulkPresetKey = 'morning';
+
+    function calcHoursBetween(startStr, endStr) {
+      if (!startStr || !endStr) return 0;
+      const [sh, sm] = startStr.split(':').map(Number);
+      const [eh, em] = endStr.split(':').map(Number);
+      if ([sh, sm, eh, em].some(Number.isNaN)) return 0;
+      let startMins = sh * 60 + sm;
+      let endMins = eh * 60 + em;
+      if (endMins <= startMins) endMins += 24 * 60;
+      return Math.max(0, Number(((endMins - startMins) / 60).toFixed(2)));
+    }
+
+    window.switchTab = function (tabName) {
+      const tabs = ['home', 'calendar', 'team', 'more'];
+      tabs.forEach((t) => {
+        const view = document.getElementById(`view-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (view) view.classList.toggle('hidden', t !== tabName);
+        if (nav) {
+          const active = t === tabName;
+          nav.style.color = active ? 'var(--primary)' : 'var(--muted)';
+          nav.classList.toggle('font-bold', active);
+          nav.classList.toggle('font-medium', !active);
         }
+      });
+      if (tabName === 'calendar') renderCalendar();
+      if (tabName === 'team') renderTeam();
+      if (tabName === 'more') renderMore();
+    };
+
+    window.openModal = function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    };
+
+    window.closeModal = function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    };
+
+    window.openQuickAddMenu = function () {
+      openModal('modal-quick');
+    };
+
+    window.openOtModal = function () {
+      const dInput = document.getElementById('otQuickDateInput');
+      if (dInput && !dInput.value) dInput.value = todayKey();
+      openModal('modal-ot');
+    };
+
+    window.saveQuickOt = function () {
+      const dateKey = document.getElementById('otQuickDateInput')?.value || todayKey();
+      const otAdd = Math.max(0, parseFloat(document.getElementById('otQuickHoursInput')?.value) || 0);
+      const rateType = document.getElementById('otQuickRateType')?.value || 'work';
+      const note = (document.getElementById('otQuickNoteInput')?.value || '').trim();
+
+      const prev = appState.entries[dateKey] || { shiftKey: 'morning', label: 'เวรเช้า', start: '08:00', end: '16:00', hours: 8, otHours: 0, otType: 'work', isWork: true, note: '' };
+      appState.entries[dateKey] = {
+        ...prev,
+        otHours: Number(((parseFloat(prev.otHours) || 0) + otAdd).toFixed(2)),
+        otType: rateType,
+        note: note || prev.note || ''
+      };
+      saveState(appState);
+      closeModal('modal-ot');
+      renderAll();
+      showToast(`บันทึกโอที ${otAdd} ชม. เรียบร้อยแล้ว`);
+    };
+
+    function renderPresetPills(containerId, activeKey, onSelectFnName) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      wrap.innerHTML = Object.values(SHIFT_PRESETS).map((p) => {
+        const isSel = p.key === activeKey;
+        return `
+          <button type="button" onclick="${onSelectFnName}('${p.key}')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold transition border ${isSel ? 'ring-2 ring-[#2A5C55]' : 'border-black/10'}"
+            style="background:${p.bg}; color:${p.text};">
+            ${p.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectDayPreset = function (key) {
+      selectedDayPresetKey = key;
+      const p = SHIFT_PRESETS[key] || SHIFT_PRESETS.morning;
+      const titleEl = document.getElementById('dayTitleInput');
+      const startEl = document.getElementById('dayStartInput');
+      const endEl = document.getElementById('dayEndInput');
+      if (titleEl) titleEl.value = p.label;
+      if (startEl) startEl.value = p.start || '08:00';
+      if (endEl) endEl.value = p.end || '17:00';
+      renderPresetPills('dayPresetPills', selectedDayPresetKey, 'selectDayPreset');
+    };
+
+    window.openDayEditor = function (dateKey) {
+      editingDayKey = dateKey || todayKey();
+      window.selectedDateKey = editingDayKey;
+      const existing = appState.entries[editingDayKey];
+      const [y, m, d] = editingDayKey.split('-').map(Number);
+      const titleHeading = document.getElementById('dayEditorTitle');
+      if (titleHeading) {
+        titleHeading.textContent = `ลงเวรวันที่ ${d} ${THAI_MONTHS[(m || 1) - 1]} ${y + 543}`;
       }
 
-      function getTypeDefaults(typeKey) {
-        const cfg = readLeaveHoursConfig();
-        if (cfg.types[typeKey]) {
-          return {
-            deductHours: Boolean(cfg.types[typeKey].deductHours),
-            hoursPerDay: Math.max(0, parseFloat(cfg.types[typeKey].hoursPerDay) || 0)
+      if (existing) {
+        selectedDayPresetKey = existing.shiftKey || 'morning';
+        document.getElementById('dayTitleInput').value = existing.label || 'เวรเช้า';
+        document.getElementById('dayStartInput').value = existing.start || '08:00';
+        document.getElementById('dayEndInput').value = existing.end || '17:00';
+        document.getElementById('dayOtInput').value = existing.otHours || 0;
+        document.getElementById('dayOtTypeSelect').value = existing.otType || 'work';
+        document.getElementById('dayNoteInput').value = existing.note || '';
+      } else {
+        selectDayPreset('morning');
+        document.getElementById('dayOtInput').value = 0;
+        document.getElementById('dayOtTypeSelect').value = 'work';
+        document.getElementById('dayNoteInput').value = '';
+      }
+
+      renderPresetPills('dayPresetPills', selectedDayPresetKey, 'selectDayPreset');
+      openModal('modal-day');
+    };
+
+    window.saveDayEntry = function () {
+      const label = (document.getElementById('dayTitleInput')?.value || 'เวรเช้า').trim();
+      const start = document.getElementById('dayStartInput')?.value || '';
+      const end = document.getElementById('dayEndInput')?.value || '';
+      const otHours = Math.max(0, parseFloat(document.getElementById('dayOtInput')?.value) || 0);
+      const otType = document.getElementById('dayOtTypeSelect')?.value || 'work';
+      const note = (document.getElementById('dayNoteInput')?.value || '').trim();
+      const preset = SHIFT_PRESETS[selectedDayPresetKey] || SHIFT_PRESETS.morning;
+      const isOffOrLeave = selectedDayPresetKey === 'off' || selectedDayPresetKey === 'leave';
+      const hours = isOffOrLeave ? 0 : calcHoursBetween(start, end);
+
+      appState.entries[editingDayKey] = {
+        shiftKey: selectedDayPresetKey,
+        label,
+        start: isOffOrLeave ? '' : start,
+        end: isOffOrLeave ? '' : end,
+        hours,
+        otHours,
+        otType,
+        isWork: !isOffOrLeave,
+        note
+      };
+
+      saveState(appState);
+      closeModal('modal-day');
+      renderAll();
+      showToast('บันทึกตารางเรียบร้อยแล้ว');
+    };
+
+    window.clearDayEntry = function () {
+      delete appState.entries[editingDayKey];
+      saveState(appState);
+      closeModal('modal-day');
+      renderAll();
+      showToast('ล้างข้อมูลวันนี้แล้ว');
+    };
+
+    window.openBulkModal = function () {
+      selectedBulkPresetKey = 'morning';
+      const p = SHIFT_PRESETS[selectedBulkPresetKey];
+      document.getElementById('bulkStartInput').value = p.start;
+      document.getElementById('bulkEndInput').value = p.end;
+      renderPresetPills('bulkShiftPills', selectedBulkPresetKey, 'selectBulkPreset');
+      openModal('modal-bulk');
+    };
+
+    window.selectBulkPreset = function (key) {
+      selectedBulkPresetKey = key;
+      const p = SHIFT_PRESETS[key] || SHIFT_PRESETS.morning;
+      if (p.start) document.getElementById('bulkStartInput').value = p.start;
+      if (p.end) document.getElementById('bulkEndInput').value = p.end;
+      renderPresetPills('bulkShiftPills', selectedBulkPresetKey, 'selectBulkPreset');
+    };
+
+    window.toggleBulkDow = function (btn) {
+      const isActive = btn.dataset.active !== 'false';
+      if (btn.dataset.active === undefined) {
+        const hasPrimary = btn.style.background.includes('var(--primary)') || btn.classList.contains('text-white');
+        btn.dataset.active = hasPrimary ? 'true' : 'false';
+      }
+      const nextActive = !(btn.dataset.active === 'true');
+      btn.dataset.active = String(nextActive);
+      if (nextActive) {
+        btn.className = 'bulk-dow py-2 rounded-xl text-white';
+        btn.style.background = 'var(--primary)';
+      } else {
+        btn.className = 'bulk-dow py-2 rounded-xl bg-black/5';
+        btn.style.background = '';
+      }
+    };
+
+    window.applyBulkSchedule = function () {
+      const selectedDows = Array.from(document.querySelectorAll('.bulk-dow')).filter((b) => {
+        if (b.dataset.active !== undefined) return b.dataset.active === 'true';
+        return b.classList.contains('text-white');
+      }).map((b) => Number(b.dataset.dow));
+
+      const p = SHIFT_PRESETS[selectedBulkPresetKey] || SHIFT_PRESETS.morning;
+      const start = document.getElementById('bulkStartInput')?.value || p.start || '08:00';
+      const end = document.getElementById('bulkEndInput')?.value || p.end || '17:00';
+      const isOffOrLeave = selectedBulkPresetKey === 'off' || selectedBulkPresetKey === 'leave';
+      const hours = isOffOrLeave ? 0 : calcHoursBetween(start, end);
+      const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dt = new Date(currentCalYear, currentCalMonth, day);
+        if (selectedDows.includes(dt.getDay())) {
+          const key = `${currentCalYear}-${pad2(currentCalMonth + 1)}-${pad2(day)}`;
+          appState.entries[key] = {
+            shiftKey: selectedBulkPresetKey,
+            label: p.label,
+            start: isOffOrLeave ? '' : start,
+            end: isOffOrLeave ? '' : end,
+            hours,
+            otHours: 0,
+            otType: 'work',
+            isWork: !isOffOrLeave,
+            note: ''
           };
         }
-        return { deductHours: true, hoursPerDay: 12 };
       }
+      saveState(appState);
+      closeModal('modal-bulk');
+      renderAll();
+      showToast('ลงตารางทั้งเดือนเรียบร้อยแล้ว');
+    };
 
-      window.syncLeaveHoursInputFromType = function () {
-        const typeKey = document.getElementById('leaveTypeSelect')?.value || 'annual';
-        const durationVal = parseFloat(document.getElementById('leaveDurationSelect')?.value || '1') || 1;
-        const typeCfg = getTypeDefaults(typeKey);
-        const checkEl = document.getElementById('leaveDeductHoursCheck');
-        const hoursEl = document.getElementById('leaveHoursInput');
-        if (checkEl) checkEl.checked = typeCfg.deductHours;
-        if (hoursEl) hoursEl.value = Number((typeCfg.hoursPerDay * durationVal).toFixed(1));
-      };
+    window.copyPreviousMonthSchedule = function () {
+      const prevDate = new Date(currentCalYear, currentCalMonth - 1, 1);
+      const prevY = prevDate.getFullYear();
+      const prevM = prevDate.getMonth();
+      const daysInCur = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
+      let copied = 0;
 
-      const origOpenLeaveModal = window.openLeaveModal;
-      window.openLeaveModal = function () {
-        if (typeof origOpenLeaveModal === 'function') origOpenLeaveModal();
-        setTimeout(() => {
-          renderAllLeaveHoursEditorList();
-          window.syncLeaveHoursInputFromType();
-        }, 0);
-      };
-
-      function renderAllLeaveHoursEditorList() {
-        const container = document.getElementById('leaveQuotaEditorList');
-        if (!container) return;
-        const cfg = readLeaveHoursConfig();
-        let state = null;
-        try {
-          state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        } catch (_) {}
-        const leaveTypes = state?.leaveTypes || [];
-
-        let box = document.getElementById('leaveHoursPerTypeBox');
-        if (!box) {
-          box = document.createElement('div');
-          box.id = 'leaveHoursPerTypeBox';
-          box.className = 'p-3 rounded-2xl border border-black/10 space-y-2 mt-2';
-          box.style.background = 'var(--surface-soft)';
-          container.parentNode.insertBefore(box, container.nextSibling);
+      for (let day = 1; day <= daysInCur; day++) {
+        const prevKey = `${prevY}-${pad2(prevM + 1)}-${pad2(day)}`;
+        const curKey = `${currentCalYear}-${pad2(currentCalMonth + 1)}-${pad2(day)}`;
+        if (appState.entries[prevKey]) {
+          appState.entries[curKey] = { ...appState.entries[prevKey] };
+          copied++;
         }
+      }
+      saveState(appState);
+      closeModal('modal-bulk');
+      renderAll();
+      showToast(copied ? `คัดลอกข้อมูล ${copied} วันจากเดือนที่แล้วแล้ว` : 'ไม่พบตารางของเดือนที่แล้ว');
+    };
 
-        const rowsHtml = leaveTypes.map((lt) => {
-          const itemCfg = getTypeDefaults(lt.key);
+    window.changeMonth = function (delta) {
+      const next = new Date(currentCalYear, currentCalMonth + delta, 1);
+      currentCalYear = next.getFullYear();
+      currentCalMonth = next.getMonth();
+      renderCalendar();
+    };
+
+    function renderHome() {
+      const now = new Date();
+      const hr = now.getHours();
+      const greetEl = document.getElementById('greetingSub');
+      if (greetEl) {
+        greetEl.textContent = hr < 12 ? 'สวัสดีตอนเช้า ☀️' : hr < 17 ? 'สวัสดีตอนบ่าย 🌤️' : 'สวัสดีตอนเย็น 🌙';
+      }
+      const nameEl = document.getElementById('homeUserName');
+      if (nameEl) nameEl.textContent = appState.userName || 'กอล์ฟ';
+      const avatarEl = document.getElementById('homeAvatar');
+      if (avatarEl) avatarEl.textContent = appState.avatar || '🧑‍⚕️';
+
+      const ymPrefix = `${currentCalYear}-${pad2(currentCalMonth + 1)}`;
+      let workHours = 0;
+      let workDays = 0;
+      let offDays = 0;
+      let otTotal = 0;
+
+      Object.entries(appState.entries).forEach(([k, item]) => {
+        if (!k.startsWith(ymPrefix) || !item) return;
+        otTotal += parseFloat(item.otHours) || 0;
+        if (item.isWork) {
+          workDays += 1;
+          workHours += parseFloat(item.hours) || 0;
+        } else {
+          offDays += 1;
+        }
+      });
+
+      const totalHoursEl = document.getElementById('homeTotalHours');
+      if (totalHoursEl) totalHoursEl.textContent = Number(workHours.toFixed(1));
+      const workDaysEl = document.getElementById('homeWorkDays');
+      if (workDaysEl) workDaysEl.textContent = workDays;
+      const offDaysEl = document.getElementById('homeOffDays');
+      if (offDaysEl) offDaysEl.textContent = offDays;
+      const otHoursEl = document.getElementById('homeOtHours');
+      if (otHoursEl) otHoursEl.textContent = Number(otTotal.toFixed(1));
+
+      const leaveListEl = document.getElementById('homeLeaveList');
+      if (leaveListEl) {
+        leaveListEl.innerHTML = appState.leaveTypes.map((lt) => {
+          const rem = Math.max(0, (parseFloat(lt.quota) || 0) - (parseFloat(lt.used) || 0));
           return `
-            <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-black/5 last:border-b-0">
-              <label class="flex items-center gap-1.5 font-bold cursor-pointer flex-1 min-w-0">
-                <input type="checkbox" ${itemCfg.deductHours ? 'checked' : ''}
-                  onchange="toggleLeaveTypeDeduct('${lt.key}', this.checked)" class="rounded accent-[#2A5C55]" />
-                <span class="truncate">${lt.label}</span>
-              </label>
-              <div class="flex items-center gap-1 shrink-0">
-                <input type="number" min="0" max="24" step="0.5" value="${itemCfg.hoursPerDay}"
-                  onchange="updateLeaveTypeHoursPerDay('${lt.key}', this.value)"
-                  class="w-16 px-2 py-1 rounded-lg bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold text-right" />
-                <span class="text-[10.5px]" style="color: var(--muted);">ชม./วัน</span>
-              </div>
+            <div class="flex items-center justify-between">
+              <span class="font-bold truncate" style="color:${lt.color || 'var(--ink)'};">${lt.label}</span>
+              <span class="font-num font-extrabold">${rem}/${lt.quota}</span>
             </div>
           `;
         }).join('');
+      }
 
-        box.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold">ตั้งค่าชั่วโมง & หัก/นับชั่วโมงทำงาน (ทุกลา)</span>
-            <span class="text-[10px] font-semibold" style="color: var(--primary);">เลือกได้ทุกรายการ</span>
-          </div>
-          <div class="space-y-0.5">${rowsHtml}</div>
+      const tKey = todayKey();
+      const todayEntry = appState.entries[tKey];
+      const titleEl = document.getElementById('todayShiftTitle');
+      const subEl = document.getElementById('todayShiftSub');
+      const badgeEl = document.getElementById('todayShiftBadge');
+      if (titleEl && subEl && badgeEl) {
+        if (todayEntry) {
+          titleEl.textContent = todayEntry.label || 'เวรวันนี้';
+          subEl.textContent = todayEntry.start && todayEntry.end
+            ? `เวลา ${todayEntry.start} – ${todayEntry.end} (${todayEntry.hours || 0} ชม.)`
+            : 'แตะเพื่อแก้ไขรายละเอียดของวันนี้';
+          badgeEl.textContent = todayEntry.otHours ? `+OT ${todayEntry.otHours} ชม.` : (todayEntry.isWork ? 'ทำงาน' : 'หยุด/ลา');
+        } else {
+          titleEl.textContent = 'ยังไม่ได้ลงเวร/กะวันนี้';
+          subEl.textContent = 'แตะเพื่อเลือกเวลาเข้า–ออก บันทึกโอที หรือตั้งวันหยุดได้ทันที';
+          badgeEl.textContent = 'ว่าง';
+        }
+      }
+
+      const minsPassed = hr * 60 + now.getMinutes();
+      const pct = Math.min(100, Math.max(1, Math.round((minsPassed / 1440) * 100)));
+      const remHrs = Math.max(0, ((1440 - minsPassed) / 60)).toFixed(1);
+      const barEl = document.getElementById('todayProgressBar');
+      if (barEl) barEl.style.width = `${pct}%`;
+      const leftEl = document.getElementById('todayProgressLeft');
+      if (leftEl) leftEl.textContent = `ผ่านไปแล้ว ${pct}% ของวัน`;
+      const rightEl = document.getElementById('todayProgressRight');
+      if (rightEl) rightEl.textContent = `เหลือเวลาวันนี้ ${remHrs} ชม.`;
+
+      const todoListEl = document.getElementById('homeTodoList');
+      const todoPillEl = document.getElementById('todoCountPill');
+      if (todoPillEl) todoPillEl.textContent = `${appState.todos.length} รายการ`;
+      if (todoListEl) {
+        if (!appState.todos.length) {
+          todoListEl.innerHTML = `<p class="text-xs py-2 text-center" style="color:var(--muted);">ยังไม่มีรายการวันนี้ กด "+ เพิ่มรายการ" เพื่อจดบันทึก</p>`;
+        } else {
+          todoListEl.innerHTML = appState.todos.map((t, idx) => `
+            <div onclick="toggleTodoItem(${idx})" class="flex items-center justify-between p-2.5 rounded-2xl cursor-pointer" style="background:var(--surface-soft);">
+              <span class="text-xs font-bold ${t.done ? 'line-through opacity-50' : ''}">${t.done ? '✅' : '⬜'} ${t.text}</span>
+              <button type="button" onclick="event.stopPropagation(); deleteTodoItem(${idx})" class="text-[11px] text-rose-500 px-2">ลบ</button>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    window.openTaskModal = function () {
+      const text = prompt('พิมพ์สิ่งที่ต้องทำวันนี้:');
+      if (text && text.trim()) {
+        appState.todos.push({ text: text.trim(), done: false });
+        saveState(appState);
+        renderHome();
+      }
+    };
+
+    window.toggleTodoItem = function (idx) {
+      if (!appState.todos[idx]) return;
+      appState.todos[idx].done = !appState.todos[idx].done;
+      saveState(appState);
+      renderHome();
+    };
+
+    window.deleteTodoItem = function (idx) {
+      appState.todos.splice(idx, 1);
+      saveState(appState);
+      renderHome();
+    };
+
+    function renderCalendar() {
+      const titleEl = document.getElementById('calMonthTitle');
+      if (titleEl) titleEl.textContent = `${THAI_MONTHS[currentCalMonth]} ${currentCalYear + 543}`;
+
+      const gridEl = document.getElementById('calendarGrid');
+      if (!gridEl) return;
+
+      const firstDow = new Date(currentCalYear, currentCalMonth, 1).getDay();
+      const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
+      const ymPrefix = `${currentCalYear}-${pad2(currentCalMonth + 1)}`;
+
+      let mHours = 0;
+      let mOt = 0;
+      let mOff = 0;
+      Object.entries(appState.entries).forEach(([k, item]) => {
+        if (!k.startsWith(ymPrefix) || !item) return;
+        mHours += parseFloat(item.hours) || 0;
+        mOt += parseFloat(item.otHours) || 0;
+        if (!item.isWork) mOff += 1;
+      });
+
+      const sumEl = document.getElementById('calMonthSummary');
+      if (sumEl) sumEl.textContent = `ทำงาน ${Number(mHours.toFixed(1))} ชม. · OT ${Number(mOt.toFixed(1))} ชม. · วันหยุด ${mOff} วัน`;
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDow; i++) {
+        cellsHtml += `<div></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${currentCalYear}-${pad2(currentCalMonth + 1)}-${pad2(d)}`;
+        const entry = appState.entries[key];
+        const preset = entry ? (SHIFT_PRESETS[entry.shiftKey] || SHIFT_PRESETS.morning) : null;
+        const isSelected = key === window.selectedDateKey;
+        const bgStyle = preset ? `background:${preset.bg}; color:${preset.text};` : `background:var(--surface-soft);`;
+        const ringStyle = isSelected ? `box-shadow: 0 0 0 2px var(--primary);` : '';
+
+        cellsHtml += `
+          <button type="button" onclick="selectCalendarDate('${key}')" class="cal-cell flex flex-col items-center justify-center p-1 text-center" style="${bgStyle} ${ringStyle}">
+            <span class="font-num text-xs font-extrabold">${d}</span>
+            <span class="text-[9.5px] font-bold truncate max-w-full leading-tight mt-0.5">${entry ? entry.label : ''}</span>
+          </button>
         `;
       }
+      gridEl.innerHTML = cellsHtml;
+      renderSelectedDateCard();
+    }
 
-      window.toggleLeaveTypeDeduct = function (key, checked) {
-        const cfg = readLeaveHoursConfig();
-        const cur = getTypeDefaults(key);
-        cfg.types[key] = { ...cur, deductHours: Boolean(checked) };
-        writeLeaveHoursConfig(cfg);
-        if (document.getElementById('leaveTypeSelect')?.value === key) {
-          window.syncLeaveHoursInputFromType();
-        }
-        refreshDashboardLeaveHours();
-      };
+    window.selectCalendarDate = function (key) {
+      window.selectedDateKey = key;
+      renderCalendar();
+    };
 
-      window.updateLeaveTypeHoursPerDay = function (key, val) {
-        const cfg = readLeaveHoursConfig();
-        const cur = getTypeDefaults(key);
-        const num = Math.max(0, parseFloat(val) || 0);
-        cfg.types[key] = { ...cur, hoursPerDay: num };
-        writeLeaveHoursConfig(cfg);
-        if (document.getElementById('leaveTypeSelect')?.value === key) {
-          window.syncLeaveHoursInputFromType();
-        }
-        refreshDashboardLeaveHours();
-      };
+    function renderSelectedDateCard() {
+      const key = window.selectedDateKey || todayKey();
+      const [y, m, d] = key.split('-').map(Number);
+      const entry = appState.entries[key];
+      const dateTxt = document.getElementById('calSelDateText');
+      const detailTxt = document.getElementById('calSelDetailText');
+      const noteTxt = document.getElementById('calSelNoteText');
+      if (dateTxt) dateTxt.textContent = `วันที่ ${d} ${THAI_MONTHS[(m || 1) - 1]} ${y + 543}`;
+      if (detailTxt) {
+        detailTxt.textContent = entry
+          ? `${entry.label}${entry.start && entry.end ? ` (${entry.start}–${entry.end})` : ''}${entry.otHours ? ` · OT ${entry.otHours} ชม.` : ''}`
+          : 'ยังไม่มีข้อมูลเวร';
+      }
+      if (noteTxt) {
+        noteTxt.textContent = entry && entry.note ? `โน้ต: ${entry.note}` : 'แตะเพื่อแก้ไขเวลาเข้า–ออกหรือเพิ่มโน้ตส่วนตัว';
+      }
+    }
 
-      const origRecordLeaveEntry = window.recordLeaveEntry;
-      window.recordLeaveEntry = function () {
-        const dateVal = document.getElementById('leaveDateInput')?.value;
-        const typeKey = document.getElementById('leaveTypeSelect')?.value || 'annual';
-        const deductChecked = Boolean(document.getElementById('leaveDeductHoursCheck')?.checked);
-        const hoursVal = Math.max(0, parseFloat(document.getElementById('leaveHoursInput')?.value) || 0);
-        const durationVal = parseFloat(document.getElementById('leaveDurationSelect')?.value || '1') || 1;
+    function renderTeam() {
+      const codeEl = document.getElementById('teamCodeDisplay');
+      if (codeEl) codeEl.textContent = appState.teamCode || 'WW-8492';
 
-        if (typeof origRecordLeaveEntry === 'function') origRecordLeaveEntry();
+      const dateInput = document.getElementById('teamCompareDate');
+      if (dateInput && !dateInput.value) dateInput.value = todayKey();
+      const targetDate = dateInput?.value || todayKey();
 
-        if (dateVal) {
-          const cfg = readLeaveHoursConfig();
-          const curType = getTypeDefaults(typeKey);
-          cfg.entries[dateVal] = {
-            typeKey: typeKey,
-            deductHours: deductChecked,
-            hours: hoursVal
-          };
-          cfg.types[typeKey] = {
-            deductHours: deductChecked,
-            hoursPerDay: durationVal > 0 ? Number((hoursVal / durationVal).toFixed(1)) : curType.hoursPerDay
-          };
-          writeLeaveHoursConfig(cfg);
-          renderAllLeaveHoursEditorList();
-        }
-        refreshDashboardLeaveHours();
-      };
-
-      const origAddCustomLeaveType = window.addCustomLeaveType;
-      window.addCustomLeaveType = function () {
-        const nameInput = document.getElementById('newLeaveName');
-        const rawName = (nameInput?.value || '').trim();
-        const deductChecked = Boolean(document.getElementById('newLeaveDeductCheck')?.checked);
-        const hrsPerDay = Math.max(0, parseFloat(document.getElementById('newLeaveHoursPerDay')?.value) || 0);
-
-        if (typeof origAddCustomLeaveType === 'function') origAddCustomLeaveType();
-
-        if (rawName) {
-          const slug = rawName.toLowerCase().replace(/[^a-z0-9ก-๙]+/gi, '_').replace(/^_|_$/g, '') || ('custom_' + Date.now());
-          const cfg = readLeaveHoursConfig();
-          cfg.types[slug] = { deductHours: deductChecked, hoursPerDay: hrsPerDay };
-          writeLeaveHoursConfig(cfg);
-          renderAllLeaveHoursEditorList();
-        }
-      };
-
-      function refreshDashboardLeaveHours() {
-        const summaryEl = document.getElementById('homeLeaveHoursSummary');
-        const deductEl = document.getElementById('homeLeaveDeductHours');
-        const netEl = document.getElementById('homeNetHours');
-        const totalHoursEl = document.getElementById('homeTotalHours');
-        if (!summaryEl || !deductEl || !netEl || !totalHoursEl) return;
-
-        const cfg = readLeaveHoursConfig();
-        const now = new Date();
-        const ymPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-        let leaveHoursTotal = 0;
-
-        Object.entries(cfg.entries || {}).forEach(([dateKey, item]) => {
-          if (dateKey.startsWith(ymPrefix) && item && item.deductHours) {
-            leaveHoursTotal += (parseFloat(item.hours) || 0);
-          }
-        });
-
-        const baseHours = parseFloat(totalHoursEl.textContent) || 0;
-        if (leaveHoursTotal > 0) {
-          summaryEl.classList.remove('hidden');
-          deductEl.textContent = Number(leaveHoursTotal.toFixed(1));
-          netEl.textContent = Number((baseHours + leaveHoursTotal).toFixed(1));
-        } else {
-          summaryEl.classList.add('hidden');
+      const ymPrefix = `${currentCalYear}-${pad2(currentCalMonth + 1)}`;
+      const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
+      const commonOffDays = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const k = `${ymPrefix}-${pad2(d)}`;
+        if (appState.entries[k] && !appState.entries[k].isWork) {
+          commonOffDays.push(d);
         }
       }
 
-      document.addEventListener('DOMContentLoaded', () => {
-        setTimeout(() => {
-          window.syncLeaveHoursInputFromType();
-          refreshDashboardLeaveHours();
-        }, 120);
+      const countEl = document.getElementById('commonOffCount');
+      if (countEl) countEl.textContent = `${commonOffDays.length} วัน`;
+      const chipsEl = document.getElementById('commonOffChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = commonOffDays.length
+          ? commonOffDays.map((d) => `<span class="px-2.5 py-1 rounded-full text-[11px] font-num font-bold" style="background:#FDECE4; color:#9A3412;">วันที่ ${d}</span>`).join('')
+          : `<span class="text-xs" style="color:var(--muted);">ยังไม่มีวันหยุดตรงกันในเดือนนี้</span>`;
+      }
+
+      const myEntry = appState.entries[targetDate];
+      const membersEl = document.getElementById('teamMembersList');
+      if (membersEl) {
+        membersEl.innerHTML = `
+          <div class="flex items-center justify-between p-3 rounded-2xl" style="background:var(--surface-soft);">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">${appState.avatar || '🧑‍⚕️'}</span>
+              <div>
+                <p class="text-xs font-extrabold">${appState.userName || 'คุณ'} (ฉัน)</p>
+                <p class="text-[10.5px]" style="color:var(--muted);">${myEntry ? myEntry.label : 'ยังไม่ลงตาราง'}</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full" style="background:var(--primary-light); color:var(--primary);">
+              ${myEntry && myEntry.start ? `${myEntry.start}–${myEntry.end}` : '—'}
+            </span>
+          </div>
+        `;
+      }
+    }
+
+    window.copyTeamCode = function () {
+      const code = appState.teamCode || 'WW-8492';
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      showToast(`คัดลอกรหัส ${code} แล้ว`);
+    };
+
+    window.generateNewTeamCode = function () {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      appState.teamCode = `WW-${rand}`;
+      saveState(appState);
+      renderTeam();
+      showToast(`สร้างรหัสใหม่ ${appState.teamCode} แล้ว`);
+    };
+
+    window.joinTeamByCode = function () {
+      const val = (document.getElementById('joinCodeInput')?.value || '').trim().toUpperCase();
+      if (!val) return;
+      appState.teamCode = val;
+      saveState(appState);
+      renderTeam();
+      showToast(`เข้าร่วมรหัสทีม ${val} แล้ว`);
+    };
+
+    function renderMore() {
+      document.getElementById('moreUserName').textContent = appState.userName || 'กอล์ฟ';
+      document.getElementById('moreUserRole').textContent = appState.industry || 'โรงพยาบาล / คลินิก';
+      document.getElementById('moreAvatar').textContent = appState.avatar || '🧑‍⚕️';
+    }
+
+    window.openProfileModal = function () {
+      const nextName = prompt('แก้ไขชื่อเล่น:', appState.userName || 'กอล์ฟ');
+      if (nextName && nextName.trim()) {
+        appState.userName = nextName.trim();
+        saveState(appState);
+        renderAll();
+        showToast('อัปเดตโปรไฟล์แล้ว');
+      }
+    };
+
+    window.openLeaveModal = function () {
+      const sel = document.getElementById('leaveTypeSelect');
+      if (sel) {
+        sel.innerHTML = appState.leaveTypes.map((lt) => `<option value="${lt.key}">${lt.label}</option>`).join('');
+      }
+      const dInput = document.getElementById('leaveDateInput');
+      if (dInput && !dInput.value) dInput.value = todayKey();
+
+      const quotaList = document.getElementById('leaveQuotaEditorList');
+      if (quotaList) {
+        quotaList.innerHTML = appState.leaveTypes.map((lt) => {
+          const rem = Math.max(0, (parseFloat(lt.quota) || 0) - (parseFloat(lt.used) || 0));
+          return `
+            <div class="flex items-center justify-between p-3 rounded-2xl text-xs" style="background:var(--surface-soft);">
+              <div>
+                <p class="font-extrabold" style="color:${lt.color || 'var(--ink)'};">${lt.label}</p>
+                <p class="text-[10.5px]" style="color:var(--muted);">ใช้ไปแล้ว ${lt.used} / ${lt.quota} วัน</p>
+              </div>
+              <span class="px-3 py-1 rounded-xl bg-white text-neutral-900 font-num font-extrabold">${rem} วัน</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderAllLeaveHoursEditorList();
+      window.syncLeaveHoursInputFromType();
+      openModal('modal-leave');
+    };
+
+    window.recordLeaveEntry = function () {
+      const typeKey = document.getElementById('leaveTypeSelect')?.value || 'annual';
+      const dateKey = document.getElementById('leaveDateInput')?.value || todayKey();
+      const duration = parseFloat(document.getElementById('leaveDurationSelect')?.value || '1') || 1;
+      const reason = (document.getElementById('leaveReasonInput')?.value || '').trim();
+      const deductChecked = Boolean(document.getElementById('leaveDeductHoursCheck')?.checked);
+      const hoursVal = Math.max(0, parseFloat(document.getElementById('leaveHoursInput')?.value) || 0);
+
+      const lt = appState.leaveTypes.find((x) => x.key === typeKey) || appState.leaveTypes[0];
+      if (lt) {
+        lt.used = Number(((parseFloat(lt.used) || 0) + duration).toFixed(2));
+      }
+
+      appState.entries[dateKey] = {
+        shiftKey: 'leave',
+        label: lt ? `${lt.label}${duration < 1 ? ' (ครึ่งวัน)' : ''}` : 'วันลา',
+        start: '',
+        end: '',
+        hours: 0,
+        otHours: 0,
+        otType: 'work',
+        isWork: false,
+        note: reason
+      };
+
+      const cfg = readLeaveHoursConfig();
+      cfg.entries[dateKey] = {
+        typeKey,
+        deductHours: deductChecked,
+        hours: hoursVal
+      };
+      cfg.types[typeKey] = {
+        deductHours: deductChecked,
+        hoursPerDay: duration > 0 ? Number((hoursVal / duration).toFixed(1)) : 12
+      };
+      writeLeaveHoursConfig(cfg);
+
+      saveState(appState);
+      renderAll();
+      openLeaveModal();
+      showToast(`บันทึก${lt ? lt.label : 'วันลา'}เรียบร้อยแล้ว`);
+    };
+
+    window.addCustomLeaveType = function () {
+      const nameEl = document.getElementById('newLeaveName');
+      const daysEl = document.getElementById('newLeaveDays');
+      const deductEl = document.getElementById('newLeaveDeductCheck');
+      const hrsEl = document.getElementById('newLeaveHoursPerDay');
+
+      const rawName = (nameEl?.value || '').trim();
+      if (!rawName) {
+        showToast('กรุณากรอกชื่อประเภทการลา');
+        return;
+      }
+      const quota = Math.max(1, parseFloat(daysEl?.value) || 10);
+      const slug = rawName.toLowerCase().replace(/[^a-z0-9ก-๙]+/gi, '_').replace(/^_|_$/g, '') || ('custom_' + Date.now());
+      const palette = ['#0284C7', '#7C3AED', '#EA580C', '#0D9488'];
+      const color = palette[appState.leaveTypes.length % palette.length];
+
+      if (!appState.leaveTypes.some((x) => x.key === slug)) {
+        appState.leaveTypes.push({ key: slug, label: rawName, quota, used: 0, color });
+      }
+
+      const cfg = readLeaveHoursConfig();
+      cfg.types[slug] = {
+        deductHours: Boolean(deductEl?.checked),
+        hoursPerDay: Math.max(0, parseFloat(hrsEl?.value) || 0)
+      };
+      writeLeaveHoursConfig(cfg);
+
+      nameEl.value = '';
+      saveState(appState);
+      renderAll();
+      openLeaveModal();
+      showToast(`เพิ่มประเภท "${rawName}" แล้ว`);
+    };
+
+    window.saveFinanceSettings = function () {
+      appState.finance = {
+        salary: parseFloat(document.getElementById('salaryInput')?.value) || 0,
+        hourlyRate: parseFloat(document.getElementById('hourlyRateInput')?.value) || 0,
+        otFlatRate: parseFloat(document.getElementById('otFlatRateInput')?.value) || 0,
+        otWorkMult: parseFloat(document.getElementById('otWorkMultInput')?.value) || 1.5,
+        otHolidayMult: parseFloat(document.getElementById('otHolidayMultInput')?.value) || 2,
+        allowMorning: parseFloat(document.getElementById('allowMorningInput')?.value) || 0,
+        allowAfternoon: parseFloat(document.getElementById('allowAfternoonInput')?.value) || 0,
+        allowNight: parseFloat(document.getElementById('allowNightInput')?.value) || 0
+      };
+      saveState(appState);
+      calcFinanceSummary();
+    };
+
+    function calcFinanceSummary() {
+      const f = appState.finance || {};
+      const baseHourly = f.hourlyRate > 0 ? f.hourlyRate : ((f.salary || 0) / 30 / 8);
+      const workRate = f.otFlatRate > 0 ? f.otFlatRate : (baseHourly * (f.otWorkMult || 1.5));
+      const holRate = baseHourly * (f.otHolidayMult || 2);
+
+      const ymPrefix = `${currentCalYear}-${pad2(currentCalMonth + 1)}`;
+      let workOtHrs = 0;
+      let holOtHrs = 0;
+      let allowTotal = 0;
+      let allowCount = 0;
+
+      Object.entries(appState.entries).forEach(([k, item]) => {
+        if (!k.startsWith(ymPrefix) || !item) return;
+        const ot = parseFloat(item.otHours) || 0;
+        if (item.otType === 'holiday') holOtHrs += ot;
+        else workOtHrs += ot;
+
+        if (item.shiftKey === 'morning' && f.allowMorning) { allowTotal += f.allowMorning; allowCount++; }
+        if (item.shiftKey === 'afternoon' && f.allowAfternoon) { allowTotal += f.allowAfternoon; allowCount++; }
+        if (item.shiftKey === 'night' && f.allowNight) { allowTotal += f.allowNight; allowCount++; }
       });
-    })();
+
+      const totalPay = Math.round((workOtHrs * workRate) + (holOtHrs * holRate) + allowTotal);
+      const amtEl = document.getElementById('financeTotalAmount');
+      const brkEl = document.getElementById('financeBreakdownText');
+      if (amtEl) amtEl.textContent = `${totalPay.toLocaleString()} ฿`;
+      if (brkEl) brkEl.textContent = `OT ${Number((workOtHrs + holOtHrs).toFixed(1))} ชม. · เบี้ยเลี้ยง ${allowCount} เวร`;
+    }
+
+    function readLeaveHoursConfig() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LEAVE_HOURS_KEY) || 'null');
+        if (parsed && typeof parsed === 'object') {
+          parsed.types = parsed.types || {};
+          parsed.entries = parsed.entries || {};
+          return parsed;
+        }
+      } catch (err) {
+        console.error('Failed to read leave hours config:', err);
+      }
+      return {
+        types: {
+          sick: { deductHours: true, hoursPerDay: 12 },
+          personal: { deductHours: true, hoursPerDay: 12 },
+          annual: { deductHours: true, hoursPerDay: 12 }
+        },
+        entries: {}
+      };
+    }
+
+    function writeLeaveHoursConfig(cfg) {
+      try {
+        localStorage.setItem(LEAVE_HOURS_KEY, JSON.stringify(cfg));
+      } catch (err) {
+        console.error('Failed to save leave hours config:', err);
+      }
+    }
+
+    function getTypeDefaults(typeKey) {
+      const cfg = readLeaveHoursConfig();
+      if (cfg.types[typeKey]) {
+        return {
+          deductHours: Boolean(cfg.types[typeKey].deductHours),
+          hoursPerDay: Math.max(0, parseFloat(cfg.types[typeKey].hoursPerDay) || 0)
+        };
+      }
+      return { deductHours: true, hoursPerDay: 12 };
+    }
+
+    window.syncLeaveHoursInputFromType = function () {
+      const typeKey = document.getElementById('leaveTypeSelect')?.value || 'annual';
+      const durationVal = parseFloat(document.getElementById('leaveDurationSelect')?.value || '1') || 1;
+      const typeCfg = getTypeDefaults(typeKey);
+      const checkEl = document.getElementById('leaveDeductHoursCheck');
+      const hoursEl = document.getElementById('leaveHoursInput');
+      if (checkEl) checkEl.checked = typeCfg.deductHours;
+      if (hoursEl) hoursEl.value = Number((typeCfg.hoursPerDay * durationVal).toFixed(1));
+    };
+
+    function renderAllLeaveHoursEditorList() {
+      const container = document.getElementById('leaveQuotaEditorList');
+      if (!container) return;
+      const leaveTypes = appState.leaveTypes || [];
+
+      let box = document.getElementById('leaveHoursPerTypeBox');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'leaveHoursPerTypeBox';
+        box.className = 'p-3 rounded-2xl border border-black/10 space-y-2 mt-2';
+        box.style.background = 'var(--surface-soft)';
+        container.parentNode.insertBefore(box, container.nextSibling);
+      }
+
+      const rowsHtml = leaveTypes.map((lt) => {
+        const itemCfg = getTypeDefaults(lt.key);
+        return `
+          <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-black/5 last:border-b-0">
+            <label class="flex items-center gap-1.5 font-bold cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" ${itemCfg.deductHours ? 'checked' : ''}
+                onchange="toggleLeaveTypeDeduct('${lt.key}', this.checked)" class="rounded accent-[#2A5C55]" />
+              <span class="truncate">${lt.label}</span>
+            </label>
+            <div class="flex items-center gap-1 shrink-0">
+              <input type="number" min="0" max="24" step="0.5" value="${itemCfg.hoursPerDay}"
+                onchange="updateLeaveTypeHoursPerDay('${lt.key}', this.value)"
+                class="w-16 px-2 py-1 rounded-lg bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold text-right" />
+              <span class="text-[10.5px]" style="color: var(--muted);">ชม./วัน</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold">ตั้งค่าชั่วโมง & หัก/นับชั่วโมงทำงาน (ทุกลา)</span>
+          <span class="text-[10px] font-semibold" style="color: var(--primary);">เลือกได้ทุกรายการ</span>
+        </div>
+        <div class="space-y-0.5">${rowsHtml}</div>
+      `;
+    }
+
+    window.toggleLeaveTypeDeduct = function (key, checked) {
+      const cfg = readLeaveHoursConfig();
+      const cur = getTypeDefaults(key);
+      cfg.types[key] = { ...cur, deductHours: Boolean(checked) };
+      writeLeaveHoursConfig(cfg);
+      if (document.getElementById('leaveTypeSelect')?.value === key) {
+        window.syncLeaveHoursInputFromType();
+      }
+      refreshDashboardLeaveHours();
+    };
+
+    window.updateLeaveTypeHoursPerDay = function (key, val) {
+      const cfg = readLeaveHoursConfig();
+      const cur = getTypeDefaults(key);
+      const num = Math.max(0, parseFloat(val) || 0);
+      cfg.types[key] = { ...cur, hoursPerDay: num };
+      writeLeaveHoursConfig(cfg);
+      if (document.getElementById('leaveTypeSelect')?.value === key) {
+        window.syncLeaveHoursInputFromType();
+      }
+      refreshDashboardLeaveHours();
+    };
+
+    function refreshDashboardLeaveHours() {
+      const summaryEl = document.getElementById('homeLeaveHoursSummary');
+      const deductEl = document.getElementById('homeLeaveDeductHours');
+      const netEl = document.getElementById('homeNetHours');
+      const totalHoursEl = document.getElementById('homeTotalHours');
+      if (!summaryEl || !deductEl || !netEl || !totalHoursEl) return;
+
+      const cfg = readLeaveHoursConfig();
+      const ymPrefix = `${currentCalYear}-${pad2(currentCalMonth + 1)}`;
+      let leaveHoursTotal = 0;
+
+      Object.entries(cfg.entries || {}).forEach(([dateKey, item]) => {
+        if (dateKey.startsWith(ymPrefix) && item && item.deductHours) {
+          leaveHoursTotal += (parseFloat(item.hours) || 0);
+        }
+      });
+
+      const baseHours = parseFloat(totalHoursEl.textContent) || 0;
+      if (leaveHoursTotal > 0) {
+        summaryEl.classList.remove('hidden');
+        deductEl.textContent = Number(leaveHoursTotal.toFixed(1));
+        netEl.textContent = Number((baseHours + leaveHoursTotal).toFixed(1));
+      } else {
+        summaryEl.classList.add('hidden');
+      }
+    }
+
+    window.renderAll = function () {
+      renderHome();
+      renderCalendar();
+      renderTeam();
+      renderMore();
+      calcFinanceSummary();
+      refreshDashboardLeaveHours();
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      window.syncLeaveHoursInputFromType();
+    });
   </script>
 </body>
 </html>
