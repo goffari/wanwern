@@ -7,7 +7,7 @@
 
   <!-- PWA App Manifest & Native App Meta Tags -->
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#2A5C55" />
+  <meta name="theme-color" content="#2A6F66" />
   <meta name="application-name" content="วันเวร" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -22,13 +22,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #FAF8F5;
+      --bg: #F7FBF9;
       --surface: #FFFFFF;
       --surface-soft: #F3EFEA;
       --ink: #1F2421;
       --muted: #6E7570;
-      --primary: #2A5C55;
-      --primary-light: #E3F1EE;
+      --primary: #2A6F66;
+      --primary-light: #DDF3EE;
       --accent-warm: #E8997B;
       --accent-lavender: #D9D4F5;
       --accent-mint: #CBE8DE;
@@ -69,7 +69,7 @@
     body.dark-mode .soft-card { border-color: rgba(255, 255, 255, 0.05); }
 
     .hero-gradient {
-      background: linear-gradient(135deg, #FDECE4 0%, #E7F3F0 52%, #EAE6FA 100%);
+      background: linear-gradient(135deg, #E2F5F0 0%, #EAF6FC 52%, #F3EEFC 100%);
     }
     body.dark-mode .hero-gradient {
       background: linear-gradient(135deg, #2D2320 0%, #1F2E2B 52%, #252233 100%);
@@ -119,6 +119,64 @@
        style="background: radial-gradient(circle at 18% 10%, #FDECE4 0%, transparent 55%), radial-gradient(circle at 85% 15%, #E3F1EE 0%, transparent 50%);">
   </div>
 
+  <!-- ==================== ONBOARDING / REGISTRATION OVERLAY ==================== -->
+  <div id="onboardingScreen" class="hidden fixed inset-0 z-[70] overflow-y-auto px-4 py-6" style="background: var(--bg);">
+    <div class="max-w-md mx-auto soft-card p-5 space-y-4">
+      <div class="text-center space-y-1 pt-1">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold" style="background: var(--primary-light); color: var(--primary);">
+          วันเวร · WanWern
+        </span>
+        <h1 class="text-xl font-extrabold tracking-tight">ตั้งค่าเริ่มต้นใช้งาน</h1>
+        <p class="text-xs" style="color: var(--muted);">เลือกภาษา โทนสีพาสเทล และรูปแบบสายงานของคุณ</p>
+      </div>
+
+      <!-- Step 1: Language -->
+      <div class="p-3 rounded-2xl space-y-1.5" style="background: var(--surface-soft);">
+        <label class="block text-[11px] font-extrabold" style="color: var(--muted);">1. ภาษา (Language)</label>
+        <div class="grid grid-cols-5 gap-1.5" id="obLangGrid">
+          <button type="button" data-lang="th" onclick="selectOnboardingLang('th')" class="ob-lang-btn py-1.5 rounded-xl text-[11px] font-bold border border-black/10">ไทย</button>
+          <button type="button" data-lang="en" onclick="selectOnboardingLang('en')" class="ob-lang-btn py-1.5 rounded-xl text-[11px] font-bold border border-black/10">EN</button>
+          <button type="button" data-lang="my" onclick="selectOnboardingLang('my')" class="ob-lang-btn py-1.5 rounded-xl text-[11px] font-bold border border-black/10">မြန်မာ</button>
+          <button type="button" data-lang="lo" onclick="selectOnboardingLang('lo')" class="ob-lang-btn py-1.5 rounded-xl text-[11px] font-bold border border-black/10">ລາວ</button>
+          <button type="button" data-lang="zh" onclick="selectOnboardingLang('zh')" class="ob-lang-btn py-1.5 rounded-xl text-[11px] font-bold border border-black/10">中文</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Pastel Theme Color -->
+      <div class="p-3 rounded-2xl space-y-2" style="background: var(--surface-soft);">
+        <label class="block text-[11px] font-extrabold" style="color: var(--muted);">2. เลือกโทนสีพาสเทลที่ชอบ</label>
+        <div class="grid grid-cols-5 gap-2" id="obColorGrid">
+          <button type="button" data-theme="mint" onclick="selectOnboardingTheme('mint')" class="ob-theme-dot h-8 rounded-2xl border-2 border-white shadow-xs text-[10px] font-bold text-[#1E564F]" style="background:#BCE3DB;">มิ้นต์</button>
+          <button type="button" data-theme="sage" onclick="selectOnboardingTheme('sage')" class="ob-theme-dot h-8 rounded-2xl border-2 border-white shadow-xs text-[10px] font-bold text-[#2D5239]" style="background:#CFE3D4;">เสจ</button>
+          <button type="button" data-theme="sky" onclick="selectOnboardingTheme('sky')" class="ob-theme-dot h-8 rounded-2xl border-2 border-white shadow-xs text-[10px] font-bold text-[#1E4E79]" style="background:#C7E3FA;">ฟ้าใส</button>
+          <button type="button" data-theme="lavender" onclick="selectOnboardingTheme('lavender')" class="ob-theme-dot h-8 rounded-2xl border-2 border-white shadow-xs text-[10px] font-bold text-[#46367A]" style="background:#DDD6FE;">ลาเวนเดอร์</button>
+          <button type="button" data-theme="lilac" onclick="selectOnboardingTheme('lilac')" class="ob-theme-dot h-8 rounded-2xl border-2 border-white shadow-xs text-[10px] font-bold text-[#6B2168]" style="background:#F3D4F5;">ไลแลค</button>
+          <button type="button" data-theme="sakura" onclick="selectOnboardingTheme('sakura')" class="ob-theme-dot h-8 rounded-2xl border-2 border-white shadow-xs text-[10px] font-bold text-[#881D46]" style="background:#FAD4E2;">ซากุระ</button>
+          <button type="button" data-theme="peach" onclick="selectOnboardingTheme('peach')" class="ob-theme-dot h-8 rounded-2xl border-2 border-white shadow-xs text-[10px] font-bold text-[#8C3B1E]" style="background:#FAD9C8;">พีช</button>
+          <button type="button" data-theme="apricot" onclick="selectOnboardingTheme('apricot')" class="ob-theme-dot h-8 rounded-2xl border-2 border-white shadow-xs text-[10px] font-bold text-[#854614]" style="background:#FCE2C4;">แอปริคอต</button>
+          <button type="button" data-theme="butter" onclick="selectOnboardingTheme('butter')" class="ob-theme-dot h-8 rounded-2xl border-2 border-white shadow-xs text-[10px] font-bold text-[#6E530B]" style="background:#F9ECCB;">บัตเตอร์</button>
+          <button type="button" data-theme="tiffany" onclick="selectOnboardingTheme('tiffany')" class="ob-theme-dot h-8 rounded-2xl border-2 border-white shadow-xs text-[10px] font-bold text-[#13545C]" style="background:#C2ECEF;">ทิฟฟานี</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Name & Profile -->
+      <div class="space-y-2">
+        <label class="block text-[11px] font-extrabold" style="color: var(--muted);">3. ชื่อเล่นของคุณ</label>
+        <input id="obNameInput" type="text" placeholder="เช่น กอล์ฟ" class="w-full px-3.5 py-2.5 rounded-xl border border-black/10 text-xs font-bold bg-transparent" />
+      </div>
+
+      <!-- Step 4: Industry / Work Style Preset -->
+      <div class="space-y-2">
+        <label class="block text-[11px] font-extrabold" style="color: var(--muted);">4. เลือกรูปแบบสายงาน (ปรับชุดเวร/กะอัตโนมัติ)</label>
+        <div id="obIndustryGrid" class="space-y-1.5"></div>
+      </div>
+
+      <button type="button" onclick="completeOnboarding()" class="w-full py-3 rounded-full text-xs font-bold text-white shadow-sm" style="background: var(--primary);">
+        เริ่มต้นใช้งาน วันเวร →
+      </button>
+    </div>
+  </div>
+
   <!-- MAIN CONTAINER -->
   <main class="max-w-md mx-auto px-4 pt-3.5 space-y-3">
 
@@ -163,7 +221,7 @@
               <span id="homeHoursUnit" class="text-xs font-semibold" style="color: var(--muted);">ชม.</span>
             </div>
             <p class="text-[11px] mt-1 leading-tight" style="color: var(--muted);">
-              เวลาทำงานจริง <span id="homeActualWorkHours" class="font-num font-bold">0</span> ชม.
+              <span id="homeActualWorkLabel">เวลาทำงานจริง</span> <span id="homeActualWorkHours" class="font-num font-bold">0</span> <span id="homeHoursUnit2">ชม.</span>
             </p>
             <p id="homeHoursBreakdownLine" class="text-[11px] mt-0.5 leading-tight" style="color: var(--muted);">
               ทำงาน <span id="homeWorkDays" class="font-num font-bold text-emerald-700">0</span> <span id="homeDayUnit1">วัน</span> · <span id="homeOffWord">หยุด</span> <span id="homeOffDays" class="font-num font-bold">0</span> <span id="homeDayUnit2">วัน</span>
@@ -238,10 +296,10 @@
       <div class="soft-card p-3 space-y-2">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-extrabold flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-[#2A5C55]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-            <span>ตารางงาน 7 วัน</span>
+            <svg class="w-3.5 h-3.5" style="color: var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            <span id="home7DayTitle">ตารางงาน 7 วัน</span>
           </h3>
-          <button type="button" onclick="switchTab('calendar')" class="text-[11px] font-bold" style="color: var(--primary);">
+          <button id="home7DayAllBtn" type="button" onclick="switchTab('calendar')" class="text-[11px] font-bold" style="color: var(--primary);">
             ทั้งเดือน →
           </button>
         </div>
@@ -252,12 +310,12 @@
       <div class="grid grid-cols-2 gap-3">
         <div class="soft-card p-3.5 flex flex-col justify-between space-y-2.5">
           <div class="flex items-center justify-between gap-1">
-            <h3 class="text-xs font-extrabold truncate">สิ่งที่ต้องทำ</h3>
-            <button onclick="openTaskModal()" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: var(--primary-light); color: var(--primary);">+ เพิ่ม</button>
+            <h3 id="homeTodoTitle" class="text-xs font-extrabold truncate">สิ่งที่ต้องทำ</h3>
+            <button id="homeTodoAddBtn" onclick="openTaskModal()" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: var(--primary-light); color: var(--primary);">+ เพิ่ม</button>
           </div>
           <div id="homeTodoList" class="space-y-1.5 flex-1"></div>
           <button type="button" onclick="switchTab('calendar')" class="pt-1.5 border-t border-black/5 flex items-center justify-between text-[10.5px] font-semibold w-full" style="color: var(--muted);">
-            <span>ดูทั้งหมดในตาราง</span>
+            <span id="homeTodoAllLink">ดูทั้งหมดในตาราง</span>
             <span>→</span>
           </button>
         </div>
@@ -265,14 +323,14 @@
         <div class="soft-card p-3.5 flex flex-col justify-between space-y-2.5">
           <div class="flex items-center justify-between gap-1">
             <h3 class="text-xs font-extrabold truncate flex items-center gap-1">
-              <span>กำหนดส่ง</span>
+              <span id="homeDeadlineTitle">กำหนดส่ง</span>
               <span id="deadlineUrgentDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
             </h3>
-            <button onclick="openDeadlineModal()" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: #FDECE4; color: #9A3412;">+ เพิ่ม</button>
+            <button id="homeDeadlineAddBtn" onclick="openDeadlineModal()" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: #FDECE4; color: #9A3412;">+ เพิ่ม</button>
           </div>
           <div id="homeDeadlineList" class="space-y-1.5 flex-1"></div>
           <button type="button" onclick="switchTab('calendar')" class="pt-1.5 border-t border-black/5 flex items-center justify-between text-[10.5px] font-semibold w-full" style="color: var(--muted);">
-            <span>รายละเอียดในตาราง</span>
+            <span id="homeDeadlineAllLink">รายละเอียดในตาราง</span>
             <span>→</span>
           </button>
         </div>
@@ -971,7 +1029,8 @@
         </div>
         <div>
           <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">สายงาน / แผนก</label>
-          <input id="profileIndustryInput" type="text" placeholder="เช่น โรงพยาบาล / คลินิก" class="w-full px-3.5 py-2.5 rounded-xl border border-black/10 text-xs font-bold bg-transparent" />
+          <select id="profileIndustrySelect" onchange="handleProfileIndustryPresetChange(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-black/10 text-xs font-bold bg-white text-neutral-900 mb-1.5"></select>
+          <input id="profileIndustryInput" type="text" placeholder="ระบุชื่อแผนก / สายงาน" class="w-full px-3.5 py-2 rounded-xl border border-black/10 text-xs font-bold bg-transparent" />
         </div>
       </div>
 
@@ -988,23 +1047,24 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-1 border-t border-black/10">
-          <div>
-            <span class="block text-[10.5px] font-bold mb-1.5" style="color: var(--muted);">เฉดสีธีมแอป</span>
-            <div class="flex items-center gap-2" id="profileColorSwatches">
-              <button type="button" data-theme="emerald" onclick="setThemeColor('emerald')" class="theme-dot w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#2A5C55;" title="เขียวป่าสน"></button>
-              <button type="button" data-theme="indigo" onclick="setThemeColor('indigo')" class="theme-dot w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#4338CA;" title="ครามพาสเทล"></button>
-              <button type="button" data-theme="rose" onclick="setThemeColor('rose')" class="theme-dot w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#BE123C;" title="ชมพูกุหลาบ"></button>
-              <button type="button" data-theme="amber" onclick="setThemeColor('amber')" class="theme-dot w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#B45309;" title="ส้มอำพัน"></button>
-              <button type="button" data-theme="slate" onclick="setThemeColor('slate')" class="theme-dot w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#1F2937;" title="โมโนโครม"></button>
-            </div>
-          </div>
-
-          <div class="text-right">
-            <span class="block text-[10.5px] font-bold mb-1.5" style="color: var(--muted);">โหมดแสดงผล</span>
-            <button type="button" id="darkModeToggleBtn" onclick="toggleDarkMode()" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white text-neutral-900 border border-black/10 shadow-2xs">
+        <div class="pt-2 border-t border-black/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="block text-[10.5px] font-bold" style="color: var(--muted);">เฉดสีธีมโทนพาสเทล (10 สี)</span>
+            <button type="button" id="darkModeToggleBtn" onclick="toggleDarkMode()" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white text-neutral-900 border border-black/10 shadow-2xs">
               โหมดสว่าง
             </button>
+          </div>
+          <div class="grid grid-cols-5 gap-2.5 pt-1" id="profileColorSwatches">
+            <button type="button" data-theme="mint" onclick="setThemeColor('mint')" class="theme-dot h-8 rounded-2xl border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold text-[#1E564F]" style="background:#BCE3DB;">มิ้นต์</button>
+            <button type="button" data-theme="sage" onclick="setThemeColor('sage')" class="theme-dot h-8 rounded-2xl border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold text-[#2D5239]" style="background:#CFE3D4;">เสจ</button>
+            <button type="button" data-theme="sky" onclick="setThemeColor('sky')" class="theme-dot h-8 rounded-2xl border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold text-[#1E4E79]" style="background:#C7E3FA;">ฟ้าใส</button>
+            <button type="button" data-theme="lavender" onclick="setThemeColor('lavender')" class="theme-dot h-8 rounded-2xl border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold text-[#46367A]" style="background:#DDD6FE;">ลาเวนเดอร์</button>
+            <button type="button" data-theme="lilac" onclick="setThemeColor('lilac')" class="theme-dot h-8 rounded-2xl border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold text-[#6B2168]" style="background:#F3D4F5;">ไลแลค</button>
+            <button type="button" data-theme="sakura" onclick="setThemeColor('sakura')" class="theme-dot h-8 rounded-2xl border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold text-[#881D46]" style="background:#FAD4E2;">ซากุระ</button>
+            <button type="button" data-theme="peach" onclick="setThemeColor('peach')" class="theme-dot h-8 rounded-2xl border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold text-[#8C3B1E]" style="background:#FAD9C8;">พีช</button>
+            <button type="button" data-theme="apricot" onclick="setThemeColor('apricot')" class="theme-dot h-8 rounded-2xl border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold text-[#854614]" style="background:#FCE2C4;">แอปริคอต</button>
+            <button type="button" data-theme="butter" onclick="setThemeColor('butter')" class="theme-dot h-8 rounded-2xl border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold text-[#6E530B]" style="background:#F9ECCB;">บัตเตอร์</button>
+            <button type="button" data-theme="tiffany" onclick="setThemeColor('tiffany')" class="theme-dot h-8 rounded-2xl border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold text-[#13545C]" style="background:#C2ECEF;">ทิฟฟานี</button>
           </div>
         </div>
       </div>
@@ -1036,14 +1096,80 @@
     const STORAGE_KEY = 'wanwern_state_v1';
     const LEAVE_HOURS_KEY = 'wanwern_leave_hours_config_v1';
 
-    const SHIFT_PRESETS = {
-      morning: { key: 'morning', label: 'เวรเช้า', start: '08:00', end: '16:00', bg: '#CBE8DE', text: '#164A3B', isWork: true },
-      afternoon: { key: 'afternoon', label: 'เวรบ่าย', start: '16:00', end: '00:00', bg: '#FDE2D6', text: '#7C3216', isWork: true },
-      night: { key: 'night', label: 'เวรดึก', start: '00:00', end: '08:00', bg: '#D9E8FC', text: '#1D3F73', isWork: true },
-      h12: { key: 'h12', label: 'เวร 12 ชม.', start: '08:00', end: '20:00', bg: '#F9ECCB', text: '#6B4E00', isWork: true },
-      off: { key: 'off', label: 'วันหยุด', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false },
-      leave: { key: 'leave', label: 'วันลา', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false }
+    const INDUSTRY_PROFILES = {
+      medical: {
+        key: 'medical',
+        name: 'โรงพยาบาล / คลินิก',
+        desc: 'เวรเช้า · เวรบ่าย · เวรดึก · เวร 12 ชม.',
+        presets: {
+          morning: { key: 'morning', label: 'เวรเช้า', start: '08:00', end: '16:00', bg: '#CBE8DE', text: '#164A3B', isWork: true },
+          afternoon: { key: 'afternoon', label: 'เวรบ่าย', start: '16:00', end: '00:00', bg: '#FDE2D6', text: '#7C3216', isWork: true },
+          night: { key: 'night', label: 'เวรดึก', start: '00:00', end: '08:00', bg: '#D9E8FC', text: '#1D3F73', isWork: true },
+          h12: { key: 'h12', label: 'เวร 12 ชม.', start: '08:00', end: '20:00', bg: '#F9ECCB', text: '#6B4E00', isWork: true },
+          off: { key: 'off', label: 'วันหยุด', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false },
+          leave: { key: 'leave', label: 'วันลา', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false }
+        }
+      },
+      factory: {
+        key: 'factory',
+        name: 'โรงงาน / สายการผลิต',
+        desc: 'กะเช้า · กะบ่าย · กะดึก · กะ 12 ชม.',
+        presets: {
+          morning: { key: 'morning', label: 'กะเช้า', start: '08:00', end: '17:00', bg: '#CBE8DE', text: '#164A3B', isWork: true },
+          afternoon: { key: 'afternoon', label: 'กะบ่าย', start: '16:00', end: '00:00', bg: '#FDE2D6', text: '#7C3216', isWork: true },
+          night: { key: 'night', label: 'กะดึก', start: '00:00', end: '08:00', bg: '#D9E8FC', text: '#1D3F73', isWork: true },
+          h12: { key: 'h12', label: 'กะ 12 ชม.', start: '08:00', end: '20:00', bg: '#F9ECCB', text: '#6B4E00', isWork: true },
+          off: { key: 'off', label: 'วันหยุด', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false },
+          leave: { key: 'leave', label: 'วันลา', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false }
+        }
+      },
+      retail: {
+        key: 'retail',
+        name: 'ร้านค้า / บริการ',
+        desc: 'กะเปิดร้าน · กะกลางวัน · กะปิดร้าน · กะเต็มวัน',
+        presets: {
+          morning: { key: 'morning', label: 'กะเปิดร้าน', start: '09:00', end: '18:00', bg: '#CBE8DE', text: '#164A3B', isWork: true },
+          afternoon: { key: 'afternoon', label: 'กะกลางวัน', start: '11:00', end: '20:00', bg: '#FDE2D6', text: '#7C3216', isWork: true },
+          night: { key: 'night', label: 'กะปิดร้าน', start: '13:00', end: '22:00', bg: '#D9E8FC', text: '#1D3F73', isWork: true },
+          h12: { key: 'h12', label: 'กะเต็มวัน', start: '10:00', end: '21:00', bg: '#F9ECCB', text: '#6B4E00', isWork: true },
+          off: { key: 'off', label: 'วันหยุด', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false },
+          leave: { key: 'leave', label: 'วันลา', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false }
+        }
+      },
+      office: {
+        key: 'office',
+        name: 'ออฟฟิศ / ทั่วไป',
+        desc: 'งานปกติ · เข้าสาย-เลิกค่ำ · สแตนด์บาย · WFH',
+        presets: {
+          morning: { key: 'morning', label: 'งานปกติ', start: '09:00', end: '18:00', bg: '#CBE8DE', text: '#164A3B', isWork: true },
+          afternoon: { key: 'afternoon', label: 'เข้าสาย-เลิกค่ำ', start: '11:00', end: '20:00', bg: '#FDE2D6', text: '#7C3216', isWork: true },
+          night: { key: 'night', label: 'สแตนด์บาย', start: '18:00', end: '23:00', bg: '#D9E8FC', text: '#1D3F73', isWork: true },
+          h12: { key: 'h12', label: 'WFH', start: '09:00', end: '18:00', bg: '#F9ECCB', text: '#6B4E00', isWork: true },
+          off: { key: 'off', label: 'วันหยุด', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false },
+          leave: { key: 'leave', label: 'วันลา', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false }
+        }
+      },
+      teacher: {
+        key: 'teacher',
+        name: 'ครู / อาจารย์',
+        desc: 'สอนคาบเช้า · สอนคาบบ่าย · เตรียมการสอน · เวรประจำวัน',
+        presets: {
+          morning: { key: 'morning', label: 'สอนคาบเช้า', start: '08:00', end: '12:00', bg: '#CBE8DE', text: '#164A3B', isWork: true },
+          afternoon: { key: 'afternoon', label: 'สอนคาบบ่าย', start: '13:00', end: '16:30', bg: '#FDE2D6', text: '#7C3216', isWork: true },
+          night: { key: 'night', label: 'เตรียมการสอน', start: '16:30', end: '19:00', bg: '#D9E8FC', text: '#1D3F73', isWork: true },
+          h12: { key: 'h12', label: 'เวรประจำวัน', start: '07:30', end: '17:00', bg: '#F9ECCB', text: '#6B4E00', isWork: true },
+          off: { key: 'off', label: 'วันหยุด', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false },
+          leave: { key: 'leave', label: 'วันลา', start: '', end: '', bg: '#E8E5DF', text: '#55524C', isWork: false }
+        }
+      }
     };
+
+    let SHIFT_PRESETS = JSON.parse(JSON.stringify(INDUSTRY_PROFILES.medical.presets));
+
+    function applyIndustryPresets(indKey) {
+      const prof = INDUSTRY_PROFILES[indKey] || INDUSTRY_PROFILES.medical;
+      SHIFT_PRESETS = JSON.parse(JSON.stringify(prof.presets));
+    }
 
     const THAI_MONTHS = [
       'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -1085,12 +1211,14 @@
 
     function createDefaultState() {
       return {
+        onboarded: false,
         userName: 'กอล์ฟ',
         avatar: 'initial',
         avatarImage: '',
+        industryKey: 'medical',
         industry: 'โรงพยาบาล / คลินิก',
         lang: 'th',
-        themeColor: 'emerald',
+        themeColor: 'mint',
         darkMode: false,
         teamCode: 'WW-8492',
         entries: {},
@@ -1126,6 +1254,7 @@
         const def = createDefaultState();
         return {
           ...def,
+          onboarded: parsed.onboarded !== undefined ? parsed.onboarded : true,
           ...parsed,
           entries: parsed.entries || {},
           todos: Array.isArray(parsed.todos) ? parsed.todos : [],
@@ -1229,7 +1358,7 @@
       const rateType = document.getElementById('otQuickRateType')?.value || 'work';
       const note = (document.getElementById('otQuickNoteInput')?.value || '').trim();
 
-      const prev = appState.entries[dateKey] || { shiftKey: 'morning', label: 'เวรเช้า', start: '08:00', end: '16:00', hours: 8, otHours: 0, otType: 'work', isWork: true, note: '' };
+      const prev = appState.entries[dateKey] || { shiftKey: 'morning', label: SHIFT_PRESETS.morning.label, start: SHIFT_PRESETS.morning.start, end: SHIFT_PRESETS.morning.end, hours: 8, otHours: 0, otType: 'work', isWork: true, note: '' };
       appState.entries[dateKey] = {
         ...prev,
         otHours: Number(((parseFloat(prev.otHours) || 0) + otAdd).toFixed(2)),
@@ -1369,7 +1498,7 @@
 
       if (existing) {
         selectedDayPresetKey = existing.shiftKey || 'morning';
-        document.getElementById('dayTitleInput').value = existing.label || 'เวรเช้า';
+        document.getElementById('dayTitleInput').value = existing.label || SHIFT_PRESETS.morning.label;
         document.getElementById('dayStartInput').value = existing.start || '08:00';
         document.getElementById('dayEndInput').value = existing.end || '17:00';
         document.getElementById('dayOtInput').value = existing.otHours || 0;
@@ -1462,11 +1591,10 @@
         return;
       }
 
-      // If previously this day was a leave day, refund its quota cleanly
       refundLeaveForDateIfExists(editingDayKey, cfg);
       writeLeaveHoursConfig(cfg);
 
-      const label = (document.getElementById('dayTitleInput')?.value || 'เวรเช้า').trim();
+      const label = (document.getElementById('dayTitleInput')?.value || SHIFT_PRESETS.morning.label).trim();
       const start = document.getElementById('dayStartInput')?.value || '';
       const end = document.getElementById('dayEndInput')?.value || '';
       const otHours = Math.max(0, parseFloat(document.getElementById('dayOtInput')?.value) || 0);
@@ -1631,10 +1759,13 @@
     function renderHome() {
       const now = new Date();
       const hr = now.getHours();
+      const dict = getDict();
       const greetEl = document.getElementById('greetingSub');
       if (greetEl) {
-        greetEl.textContent = hr < 12 ? 'สวัสดีตอนเช้า' : hr < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
+        greetEl.textContent = hr < 12 ? dict.greetMorning : hr < 17 ? dict.greetAfternoon : dict.greetEvening;
       }
+      const readyEl = document.getElementById('statusReadyText');
+      if (readyEl) readyEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> ${dict.ready}`;
       const nameEl = document.getElementById('homeUserName');
       if (nameEl) nameEl.textContent = appState.userName || 'กอล์ฟ';
       const avatarEl = document.getElementById('homeAvatar');
@@ -1718,26 +1849,26 @@
         if (todayEntry) {
           titleEl.textContent = todayEntry.label || 'เวรวันนี้';
           subEl.textContent = todayEntry.start && todayEntry.end
-            ? `เวลา ${todayEntry.start} – ${todayEntry.end} (${todayEntry.hours || 0} ชม.)`
+            ? `เวลา ${todayEntry.start} – ${todayEntry.end} (${todayEntry.hours || 0} ${dict.hrUnit})`
             : 'แตะเพื่อแก้ไขรายละเอียดของวันนี้';
 
           if (todayEntry.otHours) {
-            badgeEl.textContent = `+OT ${todayEntry.otHours} ชม.`;
+            badgeEl.textContent = `+OT ${todayEntry.otHours} ${dict.hrUnit}`;
             badgeEl.style.background = 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)';
             badgeEl.style.color = '#FFFFFF';
           } else if (todayEntry.isWork) {
-            badgeEl.textContent = 'ทำงาน';
+            badgeEl.textContent = dict.statusWork;
             badgeEl.style.background = 'linear-gradient(135deg, #10B981 0%, #059669 100%)';
             badgeEl.style.color = '#FFFFFF';
           } else {
-            badgeEl.textContent = 'หยุด/ลา';
+            badgeEl.textContent = dict.statusOff;
             badgeEl.style.background = 'linear-gradient(135deg, #FB7185 0%, #E11D48 100%)';
             badgeEl.style.color = '#FFFFFF';
           }
         } else {
-          titleEl.textContent = 'ยังไม่ได้ลงเวร/กะวันนี้';
-          subEl.textContent = 'แตะเพื่อเลือกเวลาเข้า–ออก บันทึกโอที หรือตั้งวันหยุดได้ทันที';
-          badgeEl.textContent = 'ว่าง';
+          titleEl.textContent = dict.noShiftTitle;
+          subEl.textContent = dict.noShiftSub;
+          badgeEl.textContent = dict.statusFree;
           badgeEl.style.background = 'linear-gradient(135deg, #FDE68A 0%, #FCD34D 100%)';
           badgeEl.style.color = '#78350F';
         }
@@ -1796,7 +1927,7 @@
           runnerEl.style.transform = 'translate(-50%, -50%)';
           runnerEl.innerHTML = indicatorSvg;
         }
-        if (leftEl) leftEl.textContent = curM < startM ? `ยังไม่เริ่มเวร (${remHrs} ชม.)` : `เหลือเวลางาน ${remHrs} ชม.`;
+        if (leftEl) leftEl.textContent = curM < startM ? `ยังไม่เริ่มเวร (${remHrs} ${dict.hrUnit})` : `เหลือเวลางาน ${remHrs} ${dict.hrUnit}`;
         if (rightEl) rightEl.textContent = `ผ่านไปแล้ว ${pct}%`;
       } else {
         if (scaleRowEl) {
@@ -1810,7 +1941,7 @@
           runnerEl.style.transform = 'translate(-50%, -50%)';
           runnerEl.innerHTML = todayEntry && !todayEntry.isWork ? SVG_ICONS.pause : SVG_ICONS.arrowRight;
         }
-        if (leftEl) leftEl.textContent = `เหลือเวลาวันนี้ ${remHrs} ชม.`;
+        if (leftEl) leftEl.textContent = `เหลือเวลาวันนี้ ${remHrs} ${dict.hrUnit}`;
         if (rightEl) rightEl.textContent = `ผ่านไปแล้ว ${pct}% ของวัน`;
       }
 
@@ -2302,6 +2433,12 @@
       draftProfileImage = appState.avatarImage || '';
       const nameInp = document.getElementById('profileNameInput');
       const roleInp = document.getElementById('profileIndustryInput');
+      const roleSel = document.getElementById('profileIndustrySelect');
+      if (roleSel) {
+        roleSel.innerHTML = Object.values(INDUSTRY_PROFILES).map((p) =>
+          `<option value="${p.key}" ${p.key === (appState.industryKey || 'medical') ? 'selected' : ''}>${p.name} (${p.desc})</option>`
+        ).join('');
+      }
       if (nameInp) nameInp.value = appState.userName || 'กอล์ฟ';
       if (roleInp) roleInp.value = appState.industry || 'โรงพยาบาล / คลินิก';
       updateProfileModalPreview();
@@ -2310,36 +2447,130 @@
       openModal('modal-profile');
     };
 
+    window.handleProfileIndustryPresetChange = function (indKey) {
+      const prof = INDUSTRY_PROFILES[indKey];
+      if (!prof) return;
+      appState.industryKey = indKey;
+      const roleInp = document.getElementById('profileIndustryInput');
+      if (roleInp) roleInp.value = prof.name;
+      applyIndustryPresets(indKey);
+    };
+
     const THEME_PALETTES = {
-      emerald: { primary: '#2A5C55', light: '#E3F1EE' },
-      indigo: { primary: '#4338CA', light: '#E0E7FF' },
-      rose: { primary: '#BE123C', light: '#FFE4E6' },
-      amber: { primary: '#B45309', light: '#FEF3C7' },
-      slate: { primary: '#1F2937', light: '#F3F4F6' }
+      mint: { primary: '#2A6F66', light: '#DDF3EE', bg: '#F7FBF9', hero: 'linear-gradient(135deg, #E2F5F0 0%, #EAF6FC 52%, #F3EEFC 100%)' },
+      sage: { primary: '#3B6E4C', light: '#E2F1E7', bg: '#F8FBF8', hero: 'linear-gradient(135deg, #E3F2E8 0%, #F2F7E6 52%, #E6F3EE 100%)' },
+      sky: { primary: '#25639A', light: '#E0F0FE', bg: '#F7FAFD', hero: 'linear-gradient(135deg, #DFEEFC 0%, #E6F6F5 52%, #ECE8FC 100%)' },
+      lavender: { primary: '#5B469C', light: '#ECE8FD', bg: '#F9F8FD', hero: 'linear-gradient(135deg, #ECE6FC 0%, #FBE8F3 52%, #E5F0FC 100%)' },
+      lilac: { primary: '#83327E', light: '#F7E4F8', bg: '#FCF8FC', hero: 'linear-gradient(135deg, #F6E3F8 0%, #FCE7EE 52%, #EAE6FC 100%)' },
+      sakura: { primary: '#A8325D', light: '#FCE4EE', bg: '#FDF8FA', hero: 'linear-gradient(135deg, #FCE3ED 0%, #FDECE4 52%, #F3E6FA 100%)' },
+      peach: { primary: '#A64B2A', light: '#FDE7DC', bg: '#FDF9F7', hero: 'linear-gradient(135deg, #FDE6DA 0%, #FDF2DF 52%, #FCE6EE 100%)' },
+      apricot: { primary: '#A35A1F', light: '#FDECD8', bg: '#FDFAF6', hero: 'linear-gradient(135deg, #FDEBD6 0%, #FDF5DC 52%, #FCE8E0 100%)' },
+      butter: { primary: '#8A6914', light: '#FBF1D4', bg: '#FCFBF6', hero: 'linear-gradient(135deg, #FBF0D2 0%, #EBF5E4 52%, #FDE9DE 100%)' },
+      tiffany: { primary: '#1E6F78', light: '#DCF4F6', bg: '#F6FBFC', hero: 'linear-gradient(135deg, #DAF3F5 0%, #E4F5EC 52%, #E6EEFC 100%)' }
     };
 
     const I18N_TEXT = {
-      th: { navHome: 'หน้าแรก', navCal: 'ตาราง', navTeam: 'ทีม', navMore: 'เพิ่มเติม', monthBadge: 'เดือนนี้', leaveTitle: 'โควตาวันลาคงเหลือ' },
-      en: { navHome: 'Home', navCal: 'Schedule', navTeam: 'Team', navMore: 'More', monthBadge: 'This Month', leaveTitle: 'Leave Quota' },
-      my: { navHome: 'ပင်မ', navCal: 'အချိန်ဇယား', navTeam: 'အဖွဲ့', navMore: 'နောက်ထပ်', monthBadge: 'ယခုလ', leaveTitle: 'ခွင့်ရက်လက်ကျန်' },
-      lo: { navHome: 'ໜ້າຫຼັກ', navCal: 'ຕາຕະລາງ', navTeam: 'ທີມ', navMore: 'ເພີ່ມເຕີມ', monthBadge: 'ເດືອນນີ້', leaveTitle: 'ໂຄຕ້າວັນລາ' },
-      zh: { navHome: '首页', navCal: '排班表', navTeam: '团队', navMore: '更多', monthBadge: '本月', leaveTitle: '剩余假期' }
+      th: {
+        greetMorning: 'สวัสดีตอนเช้า', greetAfternoon: 'สวัสดีตอนบ่าย', greetEvening: 'สวัสดีตอนเย็น',
+        ready: 'พร้อมลุย', quote: '“จัดการเวลาได้ดี ชีวิตก็เบาลงไปครึ่งหนึ่งแล้ว”',
+        navHome: 'หน้าแรก', navCal: 'ตาราง', navTeam: 'ทีม', navMore: 'เพิ่มเติม',
+        monthBadge: 'เดือนนี้', hrUnit: 'ชม.', actualWork: 'เวลาทำงานจริง', viewMonth: 'ดูตารางเดือนนี้',
+        leaveTitle: 'โควตาวันลาคงเหลือ', leaveAdd: '+ เพิ่มประเภทลา / บันทึก',
+        todayBadge: 'วันนี้', statusWork: 'ทำงาน', statusOff: 'หยุด/ลา', statusFree: 'ว่าง',
+        noShiftTitle: 'ยังไม่ได้ลงเวร/กะวันนี้', noShiftSub: 'แตะเพื่อเลือกเวลาเข้า–ออก บันทึกโอที หรือตั้งวันหยุดได้ทันที',
+        week7Title: 'ตารางงาน 7 วัน', allMonth: 'ทั้งเดือน →',
+        todoTitle: 'สิ่งที่ต้องทำ', addShort: '+ เพิ่ม', todoAll: 'ดูทั้งหมดในตาราง',
+        dlTitle: 'กำหนดส่ง', dlAll: 'รายละเอียดในตาราง'
+      },
+      en: {
+        greetMorning: 'Good Morning', greetAfternoon: 'Good Afternoon', greetEvening: 'Good Evening',
+        ready: 'Ready', quote: '“Manage your time well, and life feels half as heavy.”',
+        navHome: 'Home', navCal: 'Schedule', navTeam: 'Team', navMore: 'More',
+        monthBadge: 'This Month', hrUnit: 'hrs', actualWork: 'Actual work', viewMonth: 'View monthly roster',
+        leaveTitle: 'Leave Quota', leaveAdd: '+ Add Leave / Record',
+        todayBadge: 'Today', statusWork: 'Working', statusOff: 'Off / Leave', statusFree: 'Free',
+        noShiftTitle: 'No shift scheduled today', noShiftSub: 'Tap to set work hours, OT, or day off',
+        week7Title: '7-Day Schedule', allMonth: 'Full Month →',
+        todoTitle: 'To-Do List', addShort: '+ Add', todoAll: 'View all in schedule',
+        dlTitle: 'Deadlines', dlAll: 'Details in schedule'
+      },
+      my: {
+        greetMorning: 'မင်္ဂလာနံနက်ခင်းပါ', greetAfternoon: 'မင်္ဂလာနေ့လယ်ခင်းပါ', greetEvening: 'မင်္ဂလာညနေခင်းပါ',
+        ready: 'အဆင်သင့်', quote: '“အချိန်ကို စနစ်တကျ စီမံခန့်ခွဲပါ”',
+        navHome: 'ပင်မ', navCal: 'အချိန်ဇယား', navTeam: 'အဖွဲ့', navMore: 'နောက်ထပ်',
+        monthBadge: 'ယခုလ', hrUnit: 'နာရီ', actualWork: 'အမှန်တကယ်အလုပ်ချိန်', viewMonth: 'လစဉ်ဇယားကြည့်ရန်',
+        leaveTitle: 'ခွင့်ရက်လက်ကျန်', leaveAdd: '+ ခွင့်ထည့်ရန် / မှတ်တမ်း',
+        todayBadge: 'ယနေ့', statusWork: 'အလုပ်ဆင်း', statusOff: 'နားရက်/ခွင့်', statusFree: 'အားလပ်',
+        noShiftTitle: 'ယနေ့ အလုပ်ချိန်မထည့်ရသေးပါ', noShiftSub: 'အလုပ်ချိန် သို့မဟုတ် နားရက်ထည့်ရန် နှိပ်ပါ',
+        week7Title: '၇ ရက် အချိန်ဇယား', allMonth: 'တစ်လလုံး →',
+        todoTitle: 'လုပ်ဆောင်ရန်', addShort: '+ ထည့်', todoAll: 'ဇယားတွင်အားလုံးကြည့်ရန်',
+        dlTitle: 'ပေးပို့ရန်သတ်မှတ်ရက်', dlAll: 'အသေးစိတ်ကြည့်ရန်'
+      },
+      lo: {
+        greetMorning: 'ສະບາຍດີຕອນເຊົ້າ', greetAfternoon: 'ສະບາຍດີຕອນບ່າຍ', greetEvening: 'ສະບາຍດີຕອນແລງ',
+        ready: 'ພ້ອມລຸຍ', quote: '“ຈັດການເວລາໄດ້ດີ ຊີວິດກໍເບົາລົງໄປເຄິ່ງໜຶ່ງແລ້ວ”',
+        navHome: 'ໜ້າຫຼັກ', navCal: 'ຕາຕະລາງ', navTeam: 'ທີມ', navMore: 'ເພີ່ມເຕີມ',
+        monthBadge: 'ເດືອນນີ້', hrUnit: 'ຊມ.', actualWork: 'ເວລາເຮັດວຽກຈິງ', viewMonth: 'ເບິ່ງຕາຕະລາງເດືອນນີ້',
+        leaveTitle: 'ໂຄຕ້າວັນລາຄົງເຫຼືອ', leaveAdd: '+ ເພີ່ມປະເພດລາ / ບັນທຶກ',
+        todayBadge: 'ມື້ນີ້', statusWork: 'ເຮັດວຽກ', statusOff: 'ພັກ/ລາ', statusFree: 'ວ່າງ',
+        noShiftTitle: 'ຍັງບໍ່ໄດ້ລົງກະມື້ນີ້', noShiftSub: 'ແຕະເພື່ອເລືອກເວລາເຂົ້າ–ອອກ ຫຼື ວັນພັກ',
+        week7Title: 'ຕາຕະລາງງານ 7 ວັນ', allMonth: 'ທັງເດືອນ →',
+        todoTitle: 'ສິ່ງທີ່ຕ້ອງເຮັດ', addShort: '+ ເພີ່ມ', todoAll: 'ເບິ່ງທັງໝົດໃນຕາຕະລາງ',
+        dlTitle: 'ກຳນົດສົ່ງ', dlAll: 'ລາຍລະອຽດໃນຕາຕະລາງ'
+      },
+      zh: {
+        greetMorning: '早上好', greetAfternoon: '下午好', greetEvening: '晚上好',
+        ready: '准备就绪', quote: '“管理好时间，生活就轻松了一半。”',
+        navHome: '首页', navCal: '排班表', navTeam: '团队', navMore: '更多',
+        monthBadge: '本月', hrUnit: '小时', actualWork: '实际工时', viewMonth: '查看本月排班',
+        leaveTitle: '剩余假期额度', leaveAdd: '+ 添加假期 / 记录',
+        todayBadge: '今天', statusWork: '上班', statusOff: '休息/请假', statusFree: '空闲',
+        noShiftTitle: '今天尚未排班', noShiftSub: '点击设置上下班时间、加班或休息日',
+        week7Title: '7天排班预览', allMonth: '整月 →',
+        todoTitle: '待办事项', addShort: '+ 添加', todoAll: '在排班表中查看全部',
+        dlTitle: '截止任务', dlAll: '在排班表中查看详情'
+      }
     };
 
+    function getDict() {
+      return I18N_TEXT[appState.lang] || I18N_TEXT.th;
+    }
+
     function applyAppearanceSettings() {
-      const pal = THEME_PALETTES[appState.themeColor] || THEME_PALETTES.emerald;
+      const pal = THEME_PALETTES[appState.themeColor] || THEME_PALETTES.mint;
       document.documentElement.style.setProperty('--primary', pal.primary);
       document.documentElement.style.setProperty('--primary-light', pal.light);
       document.body.classList.toggle('dark-mode', Boolean(appState.darkMode));
+      document.body.style.backgroundColor = appState.darkMode ? '' : pal.bg;
 
-      const dict = I18N_TEXT[appState.lang] || I18N_TEXT.th;
+      const heroEl = document.getElementById('todayHeroCard');
+      if (heroEl) {
+        heroEl.style.background = appState.darkMode ? '' : pal.hero;
+      }
+
+      const dict = getDict();
       const map = {
         navHomeLabel: dict.navHome,
         navCalLabel: dict.navCal,
         navTeamLabel: dict.navTeam,
         navMoreLabel: dict.navMore,
         homeMonthBadge: dict.monthBadge,
-        leaveQuotaTitle: dict.leaveTitle
+        homeHoursUnit: dict.hrUnit,
+        homeHoursUnit2: dict.hrUnit,
+        homeActualWorkLabel: dict.actualWork,
+        homeViewMonthLink: dict.viewMonth,
+        leaveQuotaTitle: dict.leaveTitle,
+        leaveAddLink: dict.leaveAdd,
+        todayDateLabel: dict.todayBadge,
+        dailyQuote: dict.quote,
+        home7DayTitle: dict.week7Title,
+        home7DayAllBtn: dict.allMonth,
+        homeTodoTitle: dict.todoTitle,
+        homeTodoAddBtn: dict.addShort,
+        homeTodoAllLink: dict.todoAll,
+        homeDeadlineTitle: dict.dlTitle,
+        homeDeadlineAddBtn: dict.addShort,
+        homeDeadlineAllLink: dict.dlAll
       };
       Object.entries(map).forEach(([id, txt]) => {
         const el = document.getElementById(id);
@@ -2354,7 +2585,7 @@
         btn.style.color = active ? '#FFFFFF' : '';
       });
       document.querySelectorAll('.theme-dot').forEach((dot) => {
-        const active = dot.dataset.theme === (appState.themeColor || 'emerald');
+        const active = dot.dataset.theme === (appState.themeColor || 'mint');
         dot.style.outline = active ? '2px solid var(--ink)' : 'none';
         dot.style.outlineOffset = '2px';
       });
@@ -2368,6 +2599,7 @@
       appState.lang = lang;
       saveState(appState);
       applyAppearanceSettings();
+      renderAll();
       syncThemeAndLangButtons();
       showToast('เปลี่ยนภาษาเรียบร้อยแล้ว');
     };
@@ -2398,11 +2630,88 @@
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(LEAVE_HOURS_KEY);
       appState = createDefaultState();
+      appState.onboarded = false;
+      applyIndustryPresets('medical');
       saveState(appState);
       applyAppearanceSettings();
       closeModal('modal-profile');
+      openOnboardingScreen();
+      showToast('ล้างข้อมูลทั้งหมดแล้ว กรุณาตั้งค่าเริ่มต้นใหม่');
+    };
+
+    let draftOnboardingIndustry = 'medical';
+
+    function renderOnboardingIndustryList() {
+      const grid = document.getElementById('obIndustryGrid');
+      if (!grid) return;
+      grid.innerHTML = Object.values(INDUSTRY_PROFILES).map((prof) => {
+        const active = prof.key === draftOnboardingIndustry;
+        return `
+          <button type="button" onclick="selectOnboardingIndustry('${prof.key}')"
+            class="w-full p-3 rounded-2xl text-left transition border flex items-center justify-between ${active ? 'ring-2 ring-[#2A5C55] bg-white shadow-xs' : 'border-black/10'}"
+            style="${active ? '' : 'background:var(--surface-soft);'}">
+            <div>
+              <p class="text-xs font-extrabold">${prof.name}</p>
+              <p class="text-[10.5px]" style="color:var(--muted);">${prof.desc}</p>
+            </div>
+            <span class="w-4 h-4 rounded-full border flex items-center justify-center ${active ? 'border-[#2A5C55]' : 'border-black/20'}">
+              ${active ? '<span class="w-2.5 h-2.5 rounded-full" style="background:var(--primary);"></span>' : ''}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectOnboardingIndustry = function (indKey) {
+      draftOnboardingIndustry = indKey;
+      renderOnboardingIndustryList();
+    };
+
+    window.selectOnboardingLang = function (lang) {
+      appState.lang = lang;
+      applyAppearanceSettings();
+      document.querySelectorAll('.ob-lang-btn').forEach((b) => {
+        const act = b.dataset.lang === lang;
+        b.style.background = act ? 'var(--primary)' : '';
+        b.style.color = act ? '#FFFFFF' : '';
+      });
+    };
+
+    window.selectOnboardingTheme = function (themeKey) {
+      appState.themeColor = themeKey;
+      applyAppearanceSettings();
+      document.querySelectorAll('.ob-theme-dot').forEach((d) => {
+        const act = d.dataset.theme === themeKey;
+        d.style.outline = act ? '2px solid var(--ink)' : 'none';
+        d.style.outlineOffset = '2px';
+      });
+    };
+
+    function openOnboardingScreen() {
+      const screen = document.getElementById('onboardingScreen');
+      if (!screen) return;
+      draftOnboardingIndustry = appState.industryKey || 'medical';
+      const nameInp = document.getElementById('obNameInput');
+      if (nameInp) nameInp.value = '';
+      selectOnboardingLang(appState.lang || 'th');
+      selectOnboardingTheme(appState.themeColor || 'mint');
+      renderOnboardingIndustryList();
+      screen.classList.remove('hidden');
+    }
+
+    window.completeOnboarding = function () {
+      const rawName = (document.getElementById('obNameInput')?.value || '').trim();
+      const prof = INDUSTRY_PROFILES[draftOnboardingIndustry] || INDUSTRY_PROFILES.medical;
+      appState.userName = rawName || 'กอล์ฟ';
+      appState.industryKey = prof.key;
+      appState.industry = prof.name;
+      appState.onboarded = true;
+      applyIndustryPresets(prof.key);
+      saveState(appState);
+      const screen = document.getElementById('onboardingScreen');
+      if (screen) screen.classList.add('hidden');
       renderAll();
-      showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
+      showToast(`ยินดีต้อนรับคุณ${appState.userName}!`);
     };
 
     window.saveProfileChanges = function () {
@@ -2410,6 +2719,7 @@
       const nextRole = (document.getElementById('profileIndustryInput')?.value || '').trim();
       if (nextName) appState.userName = nextName;
       if (nextRole) appState.industry = nextRole;
+      applyIndustryPresets(appState.industryKey || 'medical');
       appState.avatar = draftProfileAvatar;
       appState.avatarImage = draftProfileImage;
       saveState(appState);
@@ -2888,9 +3198,13 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
+      applyIndustryPresets(appState.industryKey || 'medical');
       applyAppearanceSettings();
       renderAll();
       window.syncLeaveHoursInputFromType();
+      if (!appState.onboarded) {
+        openOnboardingScreen();
+      }
     });
   </script>
 </body>
