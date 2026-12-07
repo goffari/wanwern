@@ -148,7 +148,7 @@
         </button>
       </header>
 
-      <!-- 2-Column Bento Stats: Professional Vector Icons -->
+      <!-- 2-Column Bento Stats -->
       <div class="grid grid-cols-2 gap-3">
         <div onclick="switchTab('calendar')" class="soft-card p-3 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
           <div class="flex items-center justify-between">
@@ -250,7 +250,6 @@
 
       <!-- 2-Column Compact Cards: Left = สิ่งที่ต้องทำ, Right = กำหนดส่ง -->
       <div class="grid grid-cols-2 gap-3">
-        <!-- Left: สิ่งที่ต้องทำ -->
         <div class="soft-card p-3.5 flex flex-col justify-between space-y-2.5">
           <div class="flex items-center justify-between gap-1">
             <h3 class="text-xs font-extrabold truncate">สิ่งที่ต้องทำ</h3>
@@ -263,7 +262,6 @@
           </button>
         </div>
 
-        <!-- Right: กำหนดส่ง -->
         <div class="soft-card p-3.5 flex flex-col justify-between space-y-2.5">
           <div class="flex items-center justify-between gap-1">
             <h3 class="text-xs font-extrabold truncate flex items-center gap-1">
@@ -643,14 +641,14 @@
     </div>
   </div>
 
-  <!-- 2. Day Shift & Flexible Time Editor Modal -->
+  <!-- 2. Day Shift & Flexible Time Editor Modal (Linked Two-Way with Leave Types) -->
   <div id="modal-day" onclick="closeModal('modal-day')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
     <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 space-y-4 max-h-[90vh] overflow-y-auto" style="background: var(--surface);">
       <div class="w-10 h-1 rounded-full bg-black/15 mx-auto"></div>
       <div class="flex items-center justify-between">
         <div>
           <h3 id="dayEditorTitle" class="text-base font-extrabold">ลงเวรวันที่ 7 ธันวาคม</h3>
-          <p id="dayEditorSub" class="text-[11px]" style="color: var(--muted);">เลือกรูปแบบเวร/กะ กำหนดเวลาเอง หรือบันทึกโอทีได้ทันที</p>
+          <p id="dayEditorSub" class="text-[11px]" style="color: var(--muted);">เลือกรูปแบบเวร/กะ กำหนดเวลาเอง หรือบันทึกวันลาได้ทันที</p>
         </div>
         <button onclick="closeModal('modal-day')" class="w-8 h-8 rounded-full bg-black/5 text-xs font-bold">✕</button>
       </div>
@@ -671,7 +669,50 @@
 
       <div id="dayPresetPills" class="flex flex-wrap gap-2"></div>
 
-      <div class="p-3.5 rounded-2xl space-y-3" style="background: var(--surface-soft);">
+      <!-- Linked Leave Type Selector Box (Shown when 'วันลา' is selected) -->
+      <div id="dayLeaveTypeSection" class="hidden p-3.5 rounded-2xl space-y-3 border border-black/10" style="background: var(--surface-soft);">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold">เลือกประเภทการลา (เชื่อมโควตาหน้าแรก)</span>
+          <button type="button" onclick="toggleDayQuickNewLeaveForm()" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--primary-light); color: var(--primary);">
+            + เพิ่มประเภทลา
+          </button>
+        </div>
+
+        <div id="dayLeaveTypePills" class="flex flex-wrap gap-1.5"></div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ระยะเวลาลา</label>
+            <select id="dayLeaveDurationSelect" onchange="syncDayLeaveHours()" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs font-bold">
+              <option value="1">เต็มวัน (1 วัน)</option>
+              <option value="0.5">ครึ่งวัน (0.5 วัน)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">จำนวนชั่วโมงลา</label>
+            <input id="dayLeaveHoursInput" type="number" min="0" max="24" step="0.5" value="12" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+          <input id="dayLeaveDeductCheck" type="checkbox" checked class="rounded accent-[#2A5C55]" />
+          <span>นับชั่วโมงลานี้รวมในชั่วโมงทำงานเดือนนี้</span>
+        </label>
+
+        <!-- Quick Add New Leave Type right from the Calendar Modal -->
+        <div id="dayQuickNewLeaveBox" class="hidden pt-2 border-t border-black/10 space-y-2">
+          <p class="text-[11px] font-extrabold" style="color: var(--primary);">เพิ่มประเภทการลาใหม่ (แสดงหน้าแรกทันที)</p>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="dayNewLeaveName" type="text" placeholder="เช่น ลาคลอด / ลาบวช" class="col-span-2 px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs font-bold" />
+            <input id="dayNewLeaveQuota" type="number" min="1" value="10" class="px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold" />
+          </div>
+          <button type="button" onclick="addCustomLeaveTypeFromDayModal()" class="w-full py-2 rounded-full text-xs font-bold text-white" style="background: var(--primary);">
+            บันทึกประเภทการลาใหม่
+          </button>
+        </div>
+      </div>
+
+      <div id="dayWorkTimeSection" class="p-3.5 rounded-2xl space-y-3" style="background: var(--surface-soft);">
         <div class="flex items-center justify-between">
           <span id="dayCustomSectionTitle" class="text-xs font-extrabold">กำหนดเวลาเข้า–ออก & โอที</span>
           <span id="dayAutoCalcHint" class="text-[10.5px] font-semibold" style="color: var(--primary);">คำนวณชั่วโมงอัตโนมัติ</span>
@@ -772,14 +813,14 @@
     </div>
   </div>
 
-  <!-- 4. Leave Management Modal -->
+  <!-- 4. Leave Management Modal (With Date Range: Start Date - End Date & Auto Calculation) -->
   <div id="modal-leave" onclick="closeModal('modal-leave')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
     <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 space-y-4 max-h-[90vh] overflow-y-auto" style="background: var(--surface);">
       <div class="w-10 h-1 rounded-full bg-black/15 mx-auto"></div>
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold">จัดการวันลา & โควต้า</h3>
-          <p class="text-[11px]" style="color: var(--muted);">แก้ไขจำนวนวันโควต้า ระบุชั่วโมง หรือแก้ไขประวัติการลา</p>
+          <p class="text-[11px]" style="color: var(--muted);">แก้ไขจำนวนวันโควต้า เลือกช่วงวันที่ลา หรือแก้ไขประวัติการลา</p>
         </div>
         <button onclick="closeModal('modal-leave')" class="w-8 h-8 rounded-full bg-black/5 text-xs font-bold">✕</button>
       </div>
@@ -787,30 +828,43 @@
       <div id="leaveQuotaEditorList" class="space-y-2"></div>
 
       <div class="p-3.5 rounded-2xl space-y-3" style="background: var(--surface-soft);">
-        <p class="text-xs font-extrabold">บันทึกวันลาลงปฏิทิน</p>
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-extrabold">บันทึกวันลาลงปฏิทิน</p>
+          <span id="leaveRangeSummaryBadge" class="font-num text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full" style="background: var(--primary-light); color: var(--primary);">
+            รวม 1 วัน · 12 ชม.
+          </span>
+        </div>
+
+        <div>
+          <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ประเภทการลา</label>
+          <select id="leaveTypeSelect" onchange="syncLeaveHoursInputFromType()" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs font-bold"></select>
+        </div>
+
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ประเภทการลา</label>
-            <select id="leaveTypeSelect" onchange="syncLeaveHoursInputFromType()" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs font-bold"></select>
+            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ตั้งแต่วันที่</label>
+            <input id="leaveDateInput" type="date" onchange="handleLeaveStartDateChange()" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold" />
           </div>
           <div>
-            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">วันที่ลา</label>
-            <input id="leaveDateInput" type="date" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold" />
+            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ถึงวันที่</label>
+            <input id="leaveEndDateInput" type="date" onchange="syncLeaveHoursInputFromType()" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold" />
           </div>
         </div>
+
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ระยะเวลา</label>
+            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ระยะเวลาต่อวัน</label>
             <select id="leaveDurationSelect" onchange="syncLeaveHoursInputFromType()" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs font-bold">
-              <option value="1">เต็มวัน (1 วัน)</option>
-              <option value="0.5">ครึ่งวัน (0.5 วัน)</option>
+              <option value="1">เต็มวัน (1 วัน/วัน)</option>
+              <option value="0.5">ครึ่งวัน (0.5 วัน/วัน)</option>
             </select>
           </div>
           <div>
-            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">จำนวนชั่วโมงลา</label>
-            <input id="leaveHoursInput" type="number" min="0" max="24" step="0.5" value="12" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold" />
+            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">จำนวนชั่วโมงลารวม</label>
+            <input id="leaveHoursInput" type="number" min="0" max="744" step="0.5" value="12" oninput="updateLeaveRangeBadgeOnly()" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold" />
           </div>
         </div>
+
         <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
           <input id="leaveDeductHoursCheck" type="checkbox" checked class="rounded accent-[#2A5C55]" />
           <span>หัก/นับชั่วโมงลานี้รวมในชั่วโมงทำงานเดือนนี้</span>
@@ -877,7 +931,7 @@
     </div>
   </div>
 
-  <!-- 6. Profile Editor Modal (Upload Photo + Professional Badge + Name + Role) -->
+  <!-- 6. Profile Editor Modal -->
   <div id="modal-profile" onclick="closeModal('modal-profile')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
     <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 space-y-4 max-h-[90vh] overflow-y-auto" style="background: var(--surface);">
       <div class="w-10 h-1 rounded-full bg-black/15 mx-auto"></div>
@@ -889,7 +943,6 @@
         <button onclick="closeModal('modal-profile')" class="w-8 h-8 rounded-full bg-black/5 text-xs font-bold">✕</button>
       </div>
 
-      <!-- Current Avatar Preview & Upload Button -->
       <div class="flex flex-col items-center gap-2.5 py-2">
         <div id="profilePreviewCircle" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl font-extrabold shadow-md border-4 border-white overflow-hidden text-[#2A5C55]"
              style="background: var(--primary-light);">
@@ -906,7 +959,6 @@
         </div>
       </div>
 
-      <!-- Preset Professional Initials / Icons -->
       <div>
         <label class="block text-[10.5px] font-bold mb-1.5" style="color: var(--muted);">หรือเลือกไอคอนมาตรฐาน</label>
         <div id="profileAvatarGrid" class="grid grid-cols-6 gap-2"></div>
@@ -1047,6 +1099,7 @@
     window.selectedDateKey = window.selectedDateKey || todayKey();
     let editingDayKey = todayKey();
     let selectedDayPresetKey = 'morning';
+    let selectedDayLeaveTypeKey = 'annual';
     let selectedBulkPresetKey = 'morning';
     let editingLeaveDateKey = null;
 
@@ -1059,6 +1112,26 @@
       let endMins = eh * 60 + em;
       if (endMins <= startMins) endMins += 24 * 60;
       return Math.max(0, Number(((endMins - startMins) / 60).toFixed(2)));
+    }
+
+    function getDateKeysInRange(startStr, endStr) {
+      const sParts = (startStr || '').split('-').map(Number);
+      const eParts = (endStr || startStr || '').split('-').map(Number);
+      if (sParts.length !== 3 || eParts.length !== 3 || sParts.some(Number.isNaN) || eParts.some(Number.isNaN)) {
+        return [todayKey()];
+      }
+      let cur = new Date(sParts[0], sParts[1] - 1, sParts[2]);
+      let end = new Date(eParts[0], eParts[1] - 1, eParts[2]);
+      if (end < cur) end = new Date(cur.getTime());
+
+      const keys = [];
+      let safety = 0;
+      while (cur <= end && safety < 62) {
+        keys.push(`${cur.getFullYear()}-${pad2(cur.getMonth() + 1)}-${pad2(cur.getDate())}`);
+        cur.setDate(cur.getDate() + 1);
+        safety++;
+      }
+      return keys.length ? keys : [startStr];
     }
 
     window.switchTab = function (tabName) {
@@ -1133,6 +1206,90 @@
       }).join('');
     }
 
+    function renderDayLeaveTypePills() {
+      const wrap = document.getElementById('dayLeaveTypePills');
+      if (!wrap) return;
+      const list = appState.leaveTypes || [];
+      if (!list.some((x) => x.key === selectedDayLeaveTypeKey) && list.length) {
+        selectedDayLeaveTypeKey = list[0].key;
+      }
+      wrap.innerHTML = list.map((lt) => {
+        const isSel = lt.key === selectedDayLeaveTypeKey;
+        const rem = Math.max(0, (parseFloat(lt.quota) || 0) - (parseFloat(lt.used) || 0));
+        return `
+          <button type="button" onclick="selectDayLeaveType('${lt.key}')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 ${isSel ? 'ring-2 ring-[#2A5C55] bg-white shadow-xs' : 'bg-white/60 border border-black/10'}">
+            <span style="color:${lt.color || 'var(--ink)'};">${lt.label}</span>
+            <span class="font-num text-[10px] opacity-70">(${Number(rem.toFixed(1))}/${lt.quota})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectDayLeaveType = function (leaveKey) {
+      selectedDayLeaveTypeKey = leaveKey;
+      renderDayLeaveTypePills();
+      syncDayLeaveHours();
+    };
+
+    window.syncDayLeaveHours = function () {
+      const dur = parseFloat(document.getElementById('dayLeaveDurationSelect')?.value || '1') || 1;
+      const defCfg = getTypeDefaults(selectedDayLeaveTypeKey);
+      const hrsEl = document.getElementById('dayLeaveHoursInput');
+      const chkEl = document.getElementById('dayLeaveDeductCheck');
+      if (hrsEl) hrsEl.value = Number((defCfg.hoursPerDay * dur).toFixed(1));
+      if (chkEl) chkEl.checked = defCfg.deductHours;
+    };
+
+    window.toggleDayQuickNewLeaveForm = function () {
+      const box = document.getElementById('dayQuickNewLeaveBox');
+      if (box) box.classList.toggle('hidden');
+    };
+
+    window.addCustomLeaveTypeFromDayModal = function () {
+      const nameEl = document.getElementById('dayNewLeaveName');
+      const quotaEl = document.getElementById('dayNewLeaveQuota');
+      const rawName = (nameEl?.value || '').trim();
+      if (!rawName) {
+        showToast('กรุณากรอกชื่อประเภทการลา');
+        return;
+      }
+      const quota = Math.max(1, parseFloat(quotaEl?.value) || 10);
+      const slug = rawName.toLowerCase().replace(/[^a-z0-9ก-๙]+/gi, '_').replace(/^_|_$/g, '') || ('custom_' + Date.now());
+      const palette = ['#0284C7', '#7C3AED', '#EA580C', '#0D9488'];
+      const color = palette[appState.leaveTypes.length % palette.length];
+
+      if (!appState.leaveTypes.some((x) => x.key === slug)) {
+        appState.leaveTypes.push({ key: slug, label: rawName, quota, used: 0, color });
+      }
+      const cfg = readLeaveHoursConfig();
+      cfg.types[slug] = { deductHours: true, hoursPerDay: 12 };
+      writeLeaveHoursConfig(cfg);
+
+      selectedDayLeaveTypeKey = slug;
+      if (nameEl) nameEl.value = '';
+      const box = document.getElementById('dayQuickNewLeaveBox');
+      if (box) box.classList.add('hidden');
+
+      saveState(appState);
+      renderHome();
+      renderDayLeaveTypePills();
+      syncDayLeaveHours();
+      showToast(`เพิ่ม "${rawName}" และอัปเดตหน้าแรกแล้ว`);
+    };
+
+    function updateDayEditorModeSections() {
+      const isLeave = selectedDayPresetKey === 'leave';
+      const leaveSec = document.getElementById('dayLeaveTypeSection');
+      const workSec = document.getElementById('dayWorkTimeSection');
+      if (leaveSec) leaveSec.classList.toggle('hidden', !isLeave);
+      if (workSec) workSec.classList.toggle('hidden', isLeave);
+      if (isLeave) {
+        renderDayLeaveTypePills();
+        syncDayLeaveHours();
+      }
+    }
+
     window.selectDayPreset = function (key) {
       selectedDayPresetKey = key;
       const p = SHIFT_PRESETS[key] || SHIFT_PRESETS.morning;
@@ -1143,6 +1300,7 @@
       if (startEl) startEl.value = p.start || '08:00';
       if (endEl) endEl.value = p.end || '17:00';
       renderPresetPills('dayPresetPills', selectedDayPresetKey, 'selectDayPreset');
+      updateDayEditorModeSections();
     };
 
     window.openDayEditor = function (dateKey) {
@@ -1155,6 +1313,9 @@
         titleHeading.textContent = `ลงเวรวันที่ ${d} ${THAI_MONTHS[(m || 1) - 1]} ${y + 543}`;
       }
 
+      const cfg = readLeaveHoursConfig();
+      const existingLeaveEntry = cfg.entries?.[editingDayKey];
+
       if (existing) {
         selectedDayPresetKey = existing.shiftKey || 'morning';
         document.getElementById('dayTitleInput').value = existing.label || 'เวรเช้า';
@@ -1163,37 +1324,114 @@
         document.getElementById('dayOtInput').value = existing.otHours || 0;
         document.getElementById('dayOtTypeSelect').value = existing.otType || 'work';
         document.getElementById('dayNoteInput').value = existing.note || '';
+
+        if (existing.shiftKey === 'leave' && existingLeaveEntry) {
+          selectedDayLeaveTypeKey = existingLeaveEntry.typeKey || (appState.leaveTypes[0]?.key || 'annual');
+        }
       } else {
-        selectDayPreset('morning');
+        selectedDayPresetKey = 'morning';
+        document.getElementById('dayTitleInput').value = SHIFT_PRESETS.morning.label;
+        document.getElementById('dayStartInput').value = SHIFT_PRESETS.morning.start;
+        document.getElementById('dayEndInput').value = SHIFT_PRESETS.morning.end;
         document.getElementById('dayOtInput').value = 0;
         document.getElementById('dayOtTypeSelect').value = 'work';
         document.getElementById('dayNoteInput').value = '';
       }
 
       renderPresetPills('dayPresetPills', selectedDayPresetKey, 'selectDayPreset');
+      updateDayEditorModeSections();
+
+      if (existing?.shiftKey === 'leave' && existingLeaveEntry) {
+        const durEl = document.getElementById('dayLeaveDurationSelect');
+        const hrsEl = document.getElementById('dayLeaveHoursInput');
+        const chkEl = document.getElementById('dayLeaveDeductCheck');
+        if (durEl) durEl.value = String(existingLeaveEntry.duration || 1);
+        if (hrsEl) hrsEl.value = existingLeaveEntry.hours ?? 12;
+        if (chkEl) chkEl.checked = Boolean(existingLeaveEntry.deductHours);
+      }
+
       renderDayEditorDeadlines(editingDayKey);
       openModal('modal-day');
     };
 
+    function refundLeaveForDateIfExists(dateKey, cfg) {
+      if (!cfg.entries || !cfg.entries[dateKey]) return;
+      const oldLeave = cfg.entries[dateKey];
+      const oldLt = appState.leaveTypes.find((x) => x.key === oldLeave.typeKey);
+      if (oldLt) {
+        const refundDays = parseFloat(oldLeave.duration) || 1;
+        oldLt.used = Math.max(0, Number(((parseFloat(oldLt.used) || 0) - refundDays).toFixed(2)));
+      }
+      delete cfg.entries[dateKey];
+    }
+
     window.saveDayEntry = function () {
+      const note = (document.getElementById('dayNoteInput')?.value || '').trim();
+      const cfg = readLeaveHoursConfig();
+
+      if (selectedDayPresetKey === 'leave') {
+        refundLeaveForDateIfExists(editingDayKey, cfg);
+
+        const lt = appState.leaveTypes.find((x) => x.key === selectedDayLeaveTypeKey) || appState.leaveTypes[0];
+        const duration = parseFloat(document.getElementById('dayLeaveDurationSelect')?.value || '1') || 1;
+        const hoursVal = Math.max(0, parseFloat(document.getElementById('dayLeaveHoursInput')?.value) || 0);
+        const deductChecked = Boolean(document.getElementById('dayLeaveDeductCheck')?.checked);
+
+        if (lt) {
+          lt.used = Number(((parseFloat(lt.used) || 0) + duration).toFixed(2));
+        }
+
+        const displayLabel = lt ? `${lt.label}${duration < 1 ? ' (ครึ่งวัน)' : ''}` : 'วันลา';
+        appState.entries[editingDayKey] = {
+          shiftKey: 'leave',
+          leaveTypeKey: lt ? lt.key : 'annual',
+          label: displayLabel,
+          start: '',
+          end: '',
+          hours: 0,
+          otHours: 0,
+          otType: 'work',
+          isWork: false,
+          note
+        };
+
+        cfg.entries[editingDayKey] = {
+          typeKey: lt ? lt.key : 'annual',
+          deductHours: deductChecked,
+          hours: hoursVal,
+          duration,
+          reason: note
+        };
+        writeLeaveHoursConfig(cfg);
+
+        saveState(appState);
+        closeModal('modal-day');
+        renderAll();
+        showToast(`บันทึก ${displayLabel} และตัดโควตาแล้ว`);
+        return;
+      }
+
+      // If previously this day was a leave day, refund its quota cleanly
+      refundLeaveForDateIfExists(editingDayKey, cfg);
+      writeLeaveHoursConfig(cfg);
+
       const label = (document.getElementById('dayTitleInput')?.value || 'เวรเช้า').trim();
       const start = document.getElementById('dayStartInput')?.value || '';
       const end = document.getElementById('dayEndInput')?.value || '';
       const otHours = Math.max(0, parseFloat(document.getElementById('dayOtInput')?.value) || 0);
       const otType = document.getElementById('dayOtTypeSelect')?.value || 'work';
-      const note = (document.getElementById('dayNoteInput')?.value || '').trim();
-      const isOffOrLeave = selectedDayPresetKey === 'off' || selectedDayPresetKey === 'leave';
-      const hours = isOffOrLeave ? 0 : calcHoursBetween(start, end);
+      const isOff = selectedDayPresetKey === 'off';
+      const hours = isOff ? 0 : calcHoursBetween(start, end);
 
       appState.entries[editingDayKey] = {
         shiftKey: selectedDayPresetKey,
         label,
-        start: isOffOrLeave ? '' : start,
-        end: isOffOrLeave ? '' : end,
+        start: isOff ? '' : start,
+        end: isOff ? '' : end,
         hours,
         otHours,
         otType,
-        isWork: !isOffOrLeave,
+        isWork: !isOff,
         note
       };
 
@@ -1204,11 +1442,15 @@
     };
 
     window.clearDayEntry = function () {
+      const cfg = readLeaveHoursConfig();
+      refundLeaveForDateIfExists(editingDayKey, cfg);
+      writeLeaveHoursConfig(cfg);
+
       delete appState.entries[editingDayKey];
       saveState(appState);
       closeModal('modal-day');
       renderAll();
-      showToast('ล้างข้อมูลวันนี้แล้ว');
+      showToast('ล้างข้อมูลวันนี้และคืนโควตาแล้ว');
     };
 
     window.openBulkModal = function () {
@@ -1521,7 +1763,6 @@
         if (rightEl) rightEl.textContent = `ผ่านไปแล้ว ${pct}% ของวัน`;
       }
 
-      // Render compact Left Card (สิ่งที่ต้องทำ)
       const todoListEl = document.getElementById('homeTodoList');
       if (todoListEl) {
         if (!appState.todos.length) {
@@ -2035,7 +2276,9 @@
         sel.innerHTML = appState.leaveTypes.map((lt) => `<option value="${lt.key}">${lt.label}</option>`).join('');
       }
       const dInput = document.getElementById('leaveDateInput');
+      const endInput = document.getElementById('leaveEndDateInput');
       if (dInput && !dInput.value) dInput.value = todayKey();
+      if (endInput && (!endInput.value || endInput.value < dInput.value)) endInput.value = dInput.value;
 
       const quotaList = document.getElementById('leaveQuotaEditorList');
       if (quotaList) {
@@ -2074,58 +2317,85 @@
       showToast(`อัปเดตโควต้า ${lt.label} แล้ว`);
     };
 
+    window.handleLeaveStartDateChange = function () {
+      const startInp = document.getElementById('leaveDateInput');
+      const endInp = document.getElementById('leaveEndDateInput');
+      if (startInp && endInp && (!endInp.value || endInp.value < startInp.value)) {
+        endInp.value = startInp.value;
+      }
+      window.syncLeaveHoursInputFromType();
+    };
+
+    window.updateLeaveRangeBadgeOnly = function () {
+      const startStr = document.getElementById('leaveDateInput')?.value || todayKey();
+      const endStr = document.getElementById('leaveEndDateInput')?.value || startStr;
+      const daysCount = getDateKeysInRange(startStr, endStr).length;
+      const durPerDay = parseFloat(document.getElementById('leaveDurationSelect')?.value || '1') || 1;
+      const totalDays = Number((daysCount * durPerDay).toFixed(2));
+      const totalHrs = Math.max(0, parseFloat(document.getElementById('leaveHoursInput')?.value) || 0);
+      const badge = document.getElementById('leaveRangeSummaryBadge');
+      if (badge) {
+        badge.textContent = `รวม ${totalDays} วัน · ${totalHrs} ชม.`;
+      }
+    };
+
     window.recordLeaveEntry = function () {
       const typeKey = document.getElementById('leaveTypeSelect')?.value || 'annual';
-      const dateKey = document.getElementById('leaveDateInput')?.value || todayKey();
-      const duration = parseFloat(document.getElementById('leaveDurationSelect')?.value || '1') || 1;
+      const startKey = document.getElementById('leaveDateInput')?.value || todayKey();
+      const endKey = document.getElementById('leaveEndDateInput')?.value || startKey;
+      const dateKeys = getDateKeysInRange(startKey, endKey);
+      const daysCount = dateKeys.length;
+      const durPerDay = parseFloat(document.getElementById('leaveDurationSelect')?.value || '1') || 1;
+      const totalDaysUsed = Number((daysCount * durPerDay).toFixed(2));
       const reason = (document.getElementById('leaveReasonInput')?.value || '').trim();
       const deductChecked = Boolean(document.getElementById('leaveDeductHoursCheck')?.checked);
-      const hoursVal = Math.max(0, parseFloat(document.getElementById('leaveHoursInput')?.value) || 0);
+      const totalHoursVal = Math.max(0, parseFloat(document.getElementById('leaveHoursInput')?.value) || 0);
+      const hoursPerDayVal = daysCount > 0 ? Number((totalHoursVal / daysCount).toFixed(2)) : totalHoursVal;
 
       const cfg = readLeaveHoursConfig();
 
       if (editingLeaveDateKey && cfg.entries[editingLeaveDateKey]) {
-        const oldItem = cfg.entries[editingLeaveDateKey];
-        const oldLt = appState.leaveTypes.find((x) => x.key === oldItem.typeKey);
-        if (oldLt) {
-          const refundDays = parseFloat(oldItem.duration) || 1;
-          oldLt.used = Math.max(0, Number(((parseFloat(oldLt.used) || 0) - refundDays).toFixed(2)));
-        }
-        if (editingLeaveDateKey !== dateKey) {
-          delete cfg.entries[editingLeaveDateKey];
-          if (appState.entries[editingLeaveDateKey]?.shiftKey === 'leave') {
-            delete appState.entries[editingLeaveDateKey];
-          }
+        refundLeaveForDateIfExists(editingLeaveDateKey, cfg);
+        if (!dateKeys.includes(editingLeaveDateKey) && appState.entries[editingLeaveDateKey]?.shiftKey === 'leave') {
+          delete appState.entries[editingLeaveDateKey];
         }
       }
+
+      dateKeys.forEach((dk) => {
+        refundLeaveForDateIfExists(dk, cfg);
+      });
 
       const lt = appState.leaveTypes.find((x) => x.key === typeKey) || appState.leaveTypes[0];
       if (lt) {
-        lt.used = Number(((parseFloat(lt.used) || 0) + duration).toFixed(2));
+        lt.used = Number(((parseFloat(lt.used) || 0) + totalDaysUsed).toFixed(2));
       }
 
-      appState.entries[dateKey] = {
-        shiftKey: 'leave',
-        label: lt ? `${lt.label}${duration < 1 ? ' (ครึ่งวัน)' : ''}` : 'วันลา',
-        start: '',
-        end: '',
-        hours: 0,
-        otHours: 0,
-        otType: 'work',
-        isWork: false,
-        note: reason
-      };
+      dateKeys.forEach((dk) => {
+        appState.entries[dk] = {
+          shiftKey: 'leave',
+          leaveTypeKey: typeKey,
+          label: lt ? `${lt.label}${durPerDay < 1 ? ' (ครึ่งวัน)' : ''}` : 'วันลา',
+          start: '',
+          end: '',
+          hours: 0,
+          otHours: 0,
+          otType: 'work',
+          isWork: false,
+          note: reason
+        };
 
-      cfg.entries[dateKey] = {
-        typeKey,
-        deductHours: deductChecked,
-        hours: hoursVal,
-        duration,
-        reason
-      };
+        cfg.entries[dk] = {
+          typeKey,
+          deductHours: deductChecked,
+          hours: hoursPerDayVal,
+          duration: durPerDay,
+          reason
+        };
+      });
+
       cfg.types[typeKey] = {
         deductHours: deductChecked,
-        hoursPerDay: duration > 0 ? Number((hoursVal / duration).toFixed(1)) : 12
+        hoursPerDay: durPerDay > 0 ? Number((hoursPerDayVal / durPerDay).toFixed(1)) : 12
       };
       writeLeaveHoursConfig(cfg);
 
@@ -2136,7 +2406,7 @@
       saveState(appState);
       closeModal('modal-leave');
       renderAll();
-      showToast(`บันทึก ${lt ? lt.label : 'วันลา'} (${hoursVal} ชม.) เรียบร้อยแล้ว`);
+      showToast(`บันทึก ${lt ? lt.label : 'วันลา'} ${totalDaysUsed} วัน (${totalHoursVal} ชม.) เรียบร้อยแล้ว`);
     };
 
     function renderLeaveHistoryList() {
@@ -2198,6 +2468,7 @@
       editingLeaveDateKey = dateKey;
       const typeSel = document.getElementById('leaveTypeSelect');
       const dateInp = document.getElementById('leaveDateInput');
+      const endInp = document.getElementById('leaveEndDateInput');
       const durSel = document.getElementById('leaveDurationSelect');
       const reasonInp = document.getElementById('leaveReasonInput');
       const deductChk = document.getElementById('leaveDeductHoursCheck');
@@ -2206,11 +2477,13 @@
 
       if (typeSel && item.typeKey) typeSel.value = item.typeKey;
       if (dateInp) dateInp.value = dateKey;
+      if (endInp) endInp.value = dateKey;
       if (durSel) durSel.value = String(item.duration || 1);
       if (reasonInp) reasonInp.value = item.reason || appState.entries[dateKey]?.note || '';
       if (deductChk) deductChk.checked = Boolean(item.deductHours);
       if (hrsInp) hrsInp.value = item.hours !== undefined ? item.hours : 12;
       if (submitBtn) submitBtn.textContent = 'อัปเดตข้อมูลวันลา';
+      updateLeaveRangeBadgeOnly();
 
       showToast(`กำลังแก้ไขรายการวันที่ ${dateKey}`);
     };
@@ -2356,12 +2629,16 @@
 
     window.syncLeaveHoursInputFromType = function () {
       const typeKey = document.getElementById('leaveTypeSelect')?.value || 'annual';
+      const startStr = document.getElementById('leaveDateInput')?.value || todayKey();
+      const endStr = document.getElementById('leaveEndDateInput')?.value || startStr;
+      const daysCount = getDateKeysInRange(startStr, endStr).length;
       const durationVal = parseFloat(document.getElementById('leaveDurationSelect')?.value || '1') || 1;
       const typeCfg = getTypeDefaults(typeKey);
       const checkEl = document.getElementById('leaveDeductHoursCheck');
       const hoursEl = document.getElementById('leaveHoursInput');
       if (checkEl) checkEl.checked = typeCfg.deductHours;
-      if (hoursEl) hoursEl.value = Number((typeCfg.hoursPerDay * durationVal).toFixed(1));
+      if (hoursEl) hoursEl.value = Number((typeCfg.hoursPerDay * durationVal * daysCount).toFixed(1));
+      updateLeaveRangeBadgeOnly();
     };
 
     function renderAllLeaveHoursEditorList() {
