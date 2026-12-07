@@ -122,7 +122,6 @@
   <!-- ==================== ONBOARDING / REGISTRATION SCREEN ==================== -->
   <div id="onboardingScreen" class="hidden fixed inset-0 z-50 overflow-y-auto px-4 py-8 flex items-center justify-center" style="background: var(--bg);">
     <div class="w-full max-w-md soft-card p-6 space-y-5 relative overflow-hidden">
-      <!-- Language Quick Switcher -->
       <div class="flex justify-end gap-1 text-[11px] font-bold">
         <button type="button" onclick="setOnboardingLang('th')" class="ob-lang-btn px-2.5 py-1 rounded-full border border-black/10" data-lang="th">🇹🇭 TH</button>
         <button type="button" onclick="setOnboardingLang('en')" class="ob-lang-btn px-2.5 py-1 rounded-full border border-black/10" data-lang="en">🇬🇧 EN</button>
@@ -131,7 +130,6 @@
         <button type="button" onclick="setOnboardingLang('zh')" class="ob-lang-btn px-2.5 py-1 rounded-full border border-black/10" data-lang="zh">🇨🇳 ZH</button>
       </div>
 
-      <!-- Brand Header -->
       <div class="text-center space-y-1.5">
         <div class="w-16 h-16 rounded-3xl mx-auto flex items-center justify-center text-3xl shadow-sm" style="background: var(--primary-light);">
           🗓️
@@ -140,7 +138,6 @@
         <p id="obSub" class="text-xs" style="color: var(--muted);">ตั้งค่าโปรไฟล์และเลือกรูปแบบสายงานของคุณก่อนเริ่มใช้งาน</p>
       </div>
 
-      <!-- Avatar Picker -->
       <div class="space-y-1.5">
         <label id="obAvatarLabel" class="block text-xs font-bold text-center" style="color: var(--muted);">เลือกรูปประจำตัว</label>
         <div class="grid grid-cols-5 gap-2 max-w-[260px] mx-auto">
@@ -157,7 +154,6 @@
         </div>
       </div>
 
-      <!-- Nickname Input -->
       <div class="space-y-1.5">
         <label id="obNameLabel" class="block text-xs font-bold">ชื่อเล่น / ชื่อแสดงในทีม</label>
         <input id="obNameInput" type="text" placeholder="กรอกชื่อของคุณ"
@@ -165,7 +161,6 @@
           style="background: var(--surface-soft);" />
       </div>
 
-      <!-- Industry / Work Type Selector -->
       <div class="space-y-2">
         <label id="obIndustryLabel" class="block text-xs font-bold">เลือกรูปแบบสายงาน (ปรับชุดกะและคำเรียกอัตโนมัติ)</label>
         <div class="grid grid-cols-2 gap-2.5">
@@ -213,7 +208,6 @@
         </div>
       </div>
 
-      <!-- Submit Registration Button -->
       <button id="obStartBtn" type="button" onclick="completeOnboarding()" class="w-full py-3.5 rounded-full text-sm font-extrabold text-white shadow-md active:scale-[0.98] transition" style="background: var(--primary);">
         เริ่มต้นใช้งาน วันเวร →
       </button>
@@ -225,7 +219,6 @@
 
     <!-- ==================== TAB 1: HOME ==================== -->
     <section id="view-home" class="space-y-5">
-      <!-- Greeting Header -->
       <header class="flex items-center justify-between pt-1">
         <div>
           <p class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
@@ -250,7 +243,6 @@
 
       <!-- 2-Column Bento Stats: Monthly Hours & Leave Quota -->
       <div class="grid grid-cols-2 gap-3.5">
-        <!-- Left Card: Monthly Work Summary -->
         <div onclick="switchTab('calendar')" class="soft-card p-4 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
           <div class="flex items-center justify-between">
             <span class="w-8 h-8 rounded-full flex items-center justify-center text-sm" style="background: var(--accent-lavender);">⏱️</span>
@@ -264,6 +256,9 @@
             <p class="text-[11px] mt-1" style="color: var(--muted);">
               <span id="homeWorkWord">ทำงาน</span> <span id="homeWorkDays" class="font-num font-bold text-emerald-700">0</span> <span id="homeDayUnit1">วัน</span> · <span id="homeOffWord">หยุด</span> <span id="homeOffDays" class="font-num font-bold">0</span> <span id="homeDayUnit2">วัน</span>
             </p>
+            <p id="homeLeaveHoursSummary" class="text-[10.5px] font-semibold mt-0.5 text-amber-700 hidden">
+              ทุกลาหัก/นับ <span id="homeLeaveDeductHours" class="font-num">0</span> ชม. · รวม <span id="homeNetHours" class="font-num">0</span> ชม.
+            </p>
             <p class="text-[10.5px] font-semibold mt-0.5" style="color: var(--primary);">
               <span id="homeOtAccLabel">OT สะสม</span> <span id="homeOtHours" class="font-num">0</span> <span id="homeOtUnit">ชม.</span>
             </p>
@@ -274,7 +269,6 @@
           </div>
         </div>
 
-        <!-- Right Card: Leave Quota -->
         <div onclick="openLeaveModal()" class="soft-card p-4 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
           <div class="flex items-center justify-between">
             <span class="w-8 h-8 rounded-full flex items-center justify-center text-sm" style="background: #FDECE4;">🗓️</span>
@@ -580,7 +574,7 @@
         <p id="guideCardDesc" class="text-[11.5px] leading-relaxed" style="color: var(--muted);">
           ดูคู่มือเริ่มต้นใช้งาน การลงตารางเวร บันทึกโอที การจัดการวันลา และการแชร์ตารางกับทีมบนเว็บไซต์ทางการ
         </p>
-        <a id="guideLinkBtn" href="./guide.html" rel="noopener noreferrer"
+        <a id="guideLinkBtn" href="./guide.html"
            class="block w-full py-2.5 rounded-full text-xs font-bold text-center text-white shadow-sm"
            style="background: var(--primary);">
           เปิดคู่มือบนเว็บไซต์ วันเวร ↗
@@ -665,7 +659,7 @@
         <button onclick="closeModal('modal-quick'); openLeaveModal();" class="p-3.5 rounded-2xl text-left space-y-1" style="background: #FDECE4;">
           <span class="text-xl">🏖️</span>
           <p id="quickLeaveTitle" class="text-xs font-extrabold">บันทึกวันลา</p>
-          <p id="quickLeaveSub" class="text-[10.5px]" style="color: var(--muted);">ลาป่วย / ลากิจ / พักร้อน / เพิ่มเอง</p>
+          <p id="quickLeaveSub" class="text-[10.5px]" style="color: var(--muted);">ทุกลาระบุชั่วโมง & หัก/นับรวมได้</p>
         </button>
       </div>
     </div>
@@ -828,14 +822,14 @@
     </div>
   </div>
 
-  <!-- 4. Leave Manager & Custom Leave Types Modal -->
+  <!-- 4. Leave Manager & Custom Leave Types Modal (Applies hours & deduct/count toggle to ALL leave types) -->
   <div id="modal-leave" onclick="closeModal('modal-leave')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
     <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 space-y-4 max-h-[90vh] overflow-y-auto" style="background: var(--surface);">
       <div class="w-10 h-1 rounded-full bg-black/15 mx-auto"></div>
       <div class="flex items-center justify-between">
         <div>
           <h3 id="leaveModalTitle" class="text-base font-extrabold">จัดการวันลา & ประเภทการลา</h3>
-          <p id="leaveModalSub" class="text-[11px]" style="color: var(--muted);">แก้ไขจำนวนโควต้า บันทึกวันลา หรือเพิ่มประเภทการลาใหม่</p>
+          <p id="leaveModalSub" class="text-[11px]" style="color: var(--muted);">ระบุชั่วโมงและเลือกหัก/นับรวมชั่วโมงทำงานได้ทุกลา</p>
         </div>
         <button onclick="closeModal('modal-leave')" class="w-8 h-8 rounded-full bg-black/5 text-xs font-bold">✕</button>
       </div>
@@ -846,8 +840,8 @@
         <h4 id="leaveRecordHeading" class="text-xs font-extrabold">บันทึกวันลาลงปฏิทิน</h4>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label id="leaveTypeFieldLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ประเภทการลา</label>
-            <select id="leaveTypeSelect" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs font-bold"></select>
+            <label id="leaveTypeFieldLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ประเภทการลา (ทุกลา)</label>
+            <select id="leaveTypeSelect" onchange="syncLeaveHoursInputFromType()" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs font-bold"></select>
           </div>
           <div>
             <label id="leaveDateFieldLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">วันที่ลา</label>
@@ -857,7 +851,7 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label id="leaveDurFieldLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ระยะเวลา</label>
-            <select id="leaveDurationSelect" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs font-bold">
+            <select id="leaveDurationSelect" onchange="syncLeaveHoursInputFromType()" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs font-bold">
               <option id="leaveDurFull" value="1">เต็มวัน (1 วัน)</option>
               <option id="leaveDurHalf" value="0.5">ครึ่งวัน (0.5 วัน)</option>
             </select>
@@ -865,6 +859,18 @@
           <div>
             <label id="leaveReasonFieldLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">เหตุผลส่วนตัว</label>
             <input id="leaveReasonInput" type="text" placeholder="..." class="w-full px-3 py-2 rounded-xl border border-black/10 text-xs bg-transparent" />
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-white/80 text-neutral-900 border border-black/10 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 text-[11px] font-bold cursor-pointer">
+              <input id="leaveDeductHoursCheck" type="checkbox" checked class="rounded accent-[#2A5C55]" />
+              <span>หัก / นับรวมชั่วโมงทำงานของรายการลานี้ (ใช้ได้กับทุกลา)</span>
+            </label>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10.5px] font-bold text-neutral-600">จำนวนชั่วโมงของรายการลานี้ (ชม.)</span>
+            <input id="leaveHoursInput" type="number" min="0" max="24" step="0.5" value="12" class="w-24 px-2.5 py-1.5 rounded-lg border border-black/15 font-num text-xs font-extrabold text-right bg-neutral-50" />
           </div>
         </div>
         <button id="leaveSubmitBtn" onclick="recordLeaveEntry()" class="w-full py-2.5 rounded-full text-xs font-bold text-white" style="background: var(--primary);">
@@ -878,6 +884,16 @@
           <input id="newLeaveName" type="text" placeholder="เช่น ลาคลอด / ลาบวช" class="col-span-2 px-3 py-2 rounded-xl border border-black/10 text-xs bg-transparent" />
           <input id="newLeaveDays" type="number" min="1" max="365" value="10" class="px-3 py-2 rounded-xl border border-black/10 font-num text-xs font-bold bg-transparent" />
         </div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <label class="flex items-center gap-1.5 font-bold cursor-pointer">
+            <input id="newLeaveDeductCheck" type="checkbox" class="rounded accent-[#2A5C55]" />
+            <span>หัก/นับชั่วโมงทำงาน</span>
+          </label>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10.5px]" style="color: var(--muted);">ชม./วัน</span>
+            <input id="newLeaveHoursPerDay" type="number" min="0" max="24" step="0.5" value="12" class="w-20 px-2.5 py-1.5 rounded-xl border border-black/10 font-num text-xs font-bold bg-transparent text-right" />
+          </div>
+        </div>
         <button id="leaveAddCustomBtn" onclick="addCustomLeaveType()" class="w-full py-2 rounded-full text-xs font-bold" style="background: var(--primary-light); color: var(--primary);">
           เพิ่มประเภทการลา
         </button>
@@ -885,2480 +901,225 @@
     </div>
   </div>
 
-  <!-- 5. Shift Templates Manager Modal -->
-  <div id="modal-templates" onclick="closeModal('modal-templates')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
-    <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 space-y-4 max-h-[88vh] overflow-y-auto" style="background: var(--surface);">
-      <div class="w-10 h-1 rounded-full bg-black/15 mx-auto"></div>
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 id="tplModalTitle" class="text-base font-extrabold">รูปแบบเวร/กะเริ่มต้น</h3>
-          <p id="tplModalSub" class="text-[11px]" style="color: var(--muted);">กด “แก้ไข” ที่เวรที่ต้องการเพื่อปรับชื่อและเวลาเริ่มต้น</p>
-        </div>
-        <button onclick="closeModal('modal-templates')" class="w-8 h-8 rounded-full bg-black/5 text-xs font-bold">✕</button>
-      </div>
-      <div id="templateEditorList" class="space-y-2.5"></div>
-    </div>
-  </div>
-
-  <!-- 5B. Teacher Weekly Timetable Builder Modal -->
-  <div id="modal-timetable" onclick="closeModal('modal-timetable')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
-    <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 space-y-4 max-h-[90vh] overflow-y-auto" style="background: var(--surface);">
-      <div class="w-10 h-1 rounded-full bg-black/15 mx-auto"></div>
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 id="ttModalTitle" class="text-base font-extrabold">ตารางสอนของฉัน 📚</h3>
-          <p id="ttModalSub" class="text-[11px]" style="color: var(--muted);">สร้างคาบสอนประจำวันและส่งลงปฏิทินเดือนนี้ได้ในคลิกเดียว</p>
-        </div>
-        <button onclick="closeModal('modal-timetable')" class="w-8 h-8 rounded-full bg-black/5 text-xs font-bold">✕</button>
-      </div>
-
-      <!-- Day Selector Tabs (Mon - Fri + Sat/Sun) -->
-      <div id="ttDayTabs" class="grid grid-cols-7 gap-1 text-center text-xs font-bold"></div>
-
-      <!-- Add Class Period Form -->
-      <div class="p-3.5 rounded-2xl space-y-2.5" style="background: var(--surface-soft);">
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label id="ttSubjectLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">วิชา / กิจกรรม</label>
-            <input id="ttSubjectInput" type="text" placeholder="เช่น คณิตศาสตร์ ม.2/1" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs font-bold" />
-          </div>
-          <div>
-            <label id="ttRoomLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ห้องเรียน / หมายเหตุ</label>
-            <input id="ttRoomInput" type="text" placeholder="เช่น อาคาร 2 ห้อง 204" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label id="ttStartLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">เวลาเริ่มคาบ</label>
-            <input id="ttStartInput" type="time" value="08:30" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold" />
-          </div>
-          <div>
-            <label id="ttEndLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">เวลาจบคาบ</label>
-            <input id="ttEndInput" type="time" value="09:20" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold" />
-          </div>
-        </div>
-        <button id="ttAddPeriodBtn" type="button" onclick="addTimetablePeriod()" class="w-full py-2.5 rounded-full text-xs font-bold text-white" style="background: var(--primary);">
-          + เพิ่มคาบสอนวันนี้
-        </button>
-      </div>
-
-      <!-- Periods List for Selected Day -->
-      <div id="ttPeriodsList" class="space-y-2"></div>
-
-      <!-- Sync Selected Day or Entire Month to Calendar -->
-      <div class="pt-2 border-t border-black/10 grid grid-cols-2 gap-2">
-        <button id="ttApplyDayBtn" type="button" onclick="applyTimetableDayToSelectedDate()" class="py-2.5 px-3 rounded-full text-xs font-bold" style="background: var(--primary-light); color: var(--primary);">
-          ลงวันที่เลือก
-        </button>
-        <button id="ttApplyMonthBtn" type="button" onclick="applyTimetableToCurrentMonth()" class="py-2.5 px-3 rounded-full text-xs font-bold text-white shadow-xs" style="background: var(--primary);">
-          ⚡ ลงตารางสอนทั้งเดือน
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 6. Add To-Do Task Modal -->
-  <div id="modal-task" onclick="closeModal('modal-task')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
-    <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 space-y-4" style="background: var(--surface);">
-      <div class="w-10 h-1 rounded-full bg-black/15 mx-auto"></div>
-      <div class="flex items-center justify-between">
-        <h3 id="taskModalTitle" class="text-base font-extrabold">เพิ่ม To-Do / นัดหมายวันนี้</h3>
-        <button onclick="closeModal('modal-task')" class="w-8 h-8 rounded-full bg-black/5 text-xs font-bold">✕</button>
-      </div>
-      <div class="space-y-2.5">
-        <div>
-          <label id="taskNameLabel" class="block text-xs font-bold mb-1">รายการที่ต้องทำ</label>
-          <input id="taskTitleInput" type="text" placeholder="..." class="w-full px-3.5 py-2.5 rounded-xl border border-black/10 text-xs bg-transparent" />
-        </div>
-        <div>
-          <label id="taskTimeLabel" class="block text-xs font-bold mb-1">เวลา (ไม่บังคับ)</label>
-          <input id="taskTimeInput" type="time" class="w-full px-3.5 py-2.5 rounded-xl border border-black/10 font-num text-xs bg-transparent" />
-        </div>
-      </div>
-      <button id="taskAddBtn" onclick="addTodoTask()" class="w-full py-3 rounded-full text-xs font-bold text-white" style="background: var(--primary);">เพิ่มรายการ</button>
-    </div>
-  </div>
-
-  <!-- 7. Profile Editor Modal -->
-  <div id="modal-profile" onclick="closeModal('modal-profile')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
-    <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 space-y-4 max-h-[90vh] overflow-y-auto" style="background: var(--surface);">
-      <div class="w-10 h-1 rounded-full bg-black/15 mx-auto"></div>
-      <div class="flex items-center justify-between">
-        <h3 id="profileModalTitle" class="text-base font-extrabold">แก้ไขโปรไฟล์</h3>
-        <button onclick="closeModal('modal-profile')" class="w-8 h-8 rounded-full bg-black/5 text-xs font-bold">✕</button>
-      </div>
-
-      <div class="grid grid-cols-5 gap-2 max-w-[260px] mx-auto">
-        <button type="button" onclick="selectAvatar('🧑‍⚕️')" class="avatar-opt w-11 h-11 rounded-full text-xl bg-black/5 flex items-center justify-center mx-auto">🧑‍⚕️</button>
-        <button type="button" onclick="selectAvatar('👩‍⚕️')" class="avatar-opt w-11 h-11 rounded-full text-xl bg-black/5 flex items-center justify-center mx-auto">👩‍⚕️</button>
-        <button type="button" onclick="selectAvatar('👷‍♂️')" class="avatar-opt w-11 h-11 rounded-full text-xl bg-black/5 flex items-center justify-center mx-auto">👷‍♂️</button>
-        <button type="button" onclick="selectAvatar('👷‍♀️')" class="avatar-opt w-11 h-11 rounded-full text-xl bg-black/5 flex items-center justify-center mx-auto">👷‍♀️</button>
-        <button type="button" onclick="selectAvatar('🧑‍🍳')" class="avatar-opt w-11 h-11 rounded-full text-xl bg-black/5 flex items-center justify-center mx-auto">🧑‍🍳</button>
-        <button type="button" onclick="selectAvatar('👩‍🍳')" class="avatar-opt w-11 h-11 rounded-full text-xl bg-black/5 flex items-center justify-center mx-auto">👩‍🍳</button>
-        <button type="button" onclick="selectAvatar('🧑‍💼')" class="avatar-opt w-11 h-11 rounded-full text-xl bg-black/5 flex items-center justify-center mx-auto">🧑‍💼</button>
-        <button type="button" onclick="selectAvatar('👩‍💼')" class="avatar-opt w-11 h-11 rounded-full text-xl bg-black/5 flex items-center justify-center mx-auto">👩‍💼</button>
-        <button type="button" onclick="selectAvatar('🦊')" class="avatar-opt w-11 h-11 rounded-full text-xl bg-black/5 flex items-center justify-center mx-auto">🦊</button>
-        <button type="button" onclick="selectAvatar('🐱')" class="avatar-opt w-11 h-11 rounded-full text-xl bg-black/5 flex items-center justify-center mx-auto">🐱</button>
-      </div>
-
-      <div class="space-y-2.5">
-        <div>
-          <label id="profileNameLabel" class="block text-xs font-bold mb-1">ชื่อเล่น / ชื่อแสดงในทีม</label>
-          <input id="profileNameInput" type="text" value="กอล์ฟ" class="w-full px-3.5 py-2.5 rounded-xl border border-black/10 text-xs font-bold bg-transparent" />
-        </div>
-        <div>
-          <label id="profileDeptLabel" class="block text-xs font-bold mb-1">แผนก / สายงาน</label>
-          <input id="profileDeptInput" type="text" value="โรงพยาบาล / คลินิก" class="w-full px-3.5 py-2.5 rounded-xl border border-black/10 text-xs bg-transparent" />
-        </div>
-      </div>
-
-      <!-- Language Selector inside Edit Profile -->
-      <div class="p-3.5 rounded-2xl space-y-2" style="background: var(--surface-soft);">
-        <span id="langSectionTitle" class="text-xs font-extrabold block">ภาษา / Language</span>
-        <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
-          <button type="button" onclick="setLanguage('th')" data-lang="th" class="lang-btn py-2 px-2 rounded-xl border border-black/10 bg-white text-neutral-900">🇹🇭 ไทย</button>
-          <button type="button" onclick="setLanguage('en')" data-lang="en" class="lang-btn py-2 px-2 rounded-xl border border-black/10 bg-white text-neutral-900">🇬🇧 English</button>
-          <button type="button" onclick="setLanguage('my')" data-lang="my" class="lang-btn py-2 px-2 rounded-xl border border-black/10 bg-white text-neutral-900">🇲🇲 မြန်မာ</button>
-          <button type="button" onclick="setLanguage('lo')" data-lang="lo" class="lang-btn py-2 px-2 rounded-xl border border-black/10 bg-white text-neutral-900">🇱🇦 ລາວ</button>
-          <button type="button" onclick="setLanguage('zh')" data-lang="zh" class="lang-btn py-2 px-2 rounded-xl border border-black/10 bg-white text-neutral-900">🇨🇳 中文</button>
-        </div>
-      </div>
-
-      <!-- Theme & Pastel Color inside Edit Profile -->
-      <div class="p-3.5 rounded-2xl space-y-3" style="background: var(--surface-soft);">
-        <div>
-          <span id="themeSectionTitle" class="text-xs font-extrabold block">โหมดแสดงผล & โทนสีพาสเทล</span>
-          <span id="themeSectionSub" class="text-[10.5px]" style="color: var(--muted);">เลือกโหมดสว่าง/มืด และเฉดสีพาสเทลที่สบายตา</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-full bg-black/5">
-          <button type="button" id="btnLightMode" onclick="setDarkMode(false)" class="py-2 rounded-full text-xs font-bold bg-white shadow-xs text-neutral-900">☀️ โหมดสว่าง</button>
-          <button type="button" id="btnDarkMode" onclick="setDarkMode(true)" class="py-2 rounded-full text-xs font-bold text-neutral-500">🌙 โหมดมืด</button>
-        </div>
-        <div class="flex items-center justify-between pt-1">
-          <span id="pastelAccentLabel" class="text-xs font-bold">เฉดสีพาสเทลหลัก</span>
-          <div class="flex gap-2">
-            <button type="button" onclick="setAccentTheme('#2A5C55','#E3F1EE')" class="w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#2A5C55;"></button>
-            <button type="button" onclick="setAccentTheme('#4C3D8F','#EAE6FA')" class="w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#4C3D8F;"></button>
-            <button type="button" onclick="setAccentTheme('#A34828','#FDECE4')" class="w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#A34828;"></button>
-            <button type="button" onclick="setAccentTheme('#1E5B88','#E1F0FC')" class="w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#1E5B88;"></button>
-            <button type="button" onclick="setAccentTheme('#236647','#E2F5EC')" class="w-7 h-7 rounded-full border-2 border-white shadow-xs" style="background:#236647;"></button>
-          </div>
-        </div>
-      </div>
-
-      <button id="saveProfileBtn" onclick="saveProfile()" class="w-full py-3 rounded-full text-xs font-bold text-white" style="background: var(--primary);">บันทึกโปรไฟล์</button>
-
-      <!-- Account Actions Column: Logout & 2-Step Confirm Delete All Data -->
-      <div class="pt-3 border-t border-black/10 space-y-2">
-        <span id="accountSectionTitle" class="text-[11px] font-bold block" style="color: var(--muted);">จัดการบัญชีและข้อมูลในเครื่อง</span>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="logoutBtn" onclick="logoutAccount()" class="py-2.5 px-3 rounded-full text-xs font-bold border border-black/10" style="background: var(--surface-soft);">
-            🚪 ออกจากระบบ
-          </button>
-          <button type="button" id="deleteAllInitBtn" onclick="showDeleteConfirmStep()" class="py-2.5 px-3 rounded-full text-xs font-bold text-rose-600 bg-rose-50">
-            🗑️ ลบข้อมูลทั้งหมด
-          </button>
-        </div>
-
-        <div id="deleteConfirmBox" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
-          <p id="deleteConfirmText" class="text-[11px] font-bold text-rose-700 leading-relaxed">
-            ⚠️ ยืนยันการลบข้อมูลทั้งหมด? ตารางเวร โอที วันลา และโปรไฟล์ในเครื่องนี้จะถูกลบถาวรและกู้คืนไม่ได้
-          </p>
-          <div class="flex gap-2">
-            <button type="button" id="deleteCancelBtn" onclick="hideDeleteConfirmStep()" class="flex-1 py-2 rounded-full text-xs font-bold bg-white text-neutral-700 border border-black/10">
-              ยกเลิก
-            </button>
-            <button type="button" id="deleteConfirmBtn" onclick="confirmWipeAllData()" class="flex-1 py-2 rounded-full text-xs font-bold bg-rose-600 text-white shadow-xs">
-              ยืนยันลบข้อมูล
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 8. Support Developer Modal (PromptPay) -->
-  <div id="modal-support" onclick="closeModal('modal-support')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
-    <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 space-y-4 text-center" style="background: var(--surface);">
-      <div class="w-10 h-1 rounded-full bg-black/15 mx-auto"></div>
-      <div class="flex items-center justify-between text-left">
-        <div>
-          <h3 id="supportModalTitle" class="text-base font-extrabold">สนับสนุนผู้พัฒนา ☕</h3>
-          <p id="supportModalSub" class="text-[11px]" style="color: var(--muted);">สมทบทุนค่ากาแฟและพัฒนาฟีเจอร์ใหม่ให้ วันเวร · WanWern</p>
-        </div>
-        <button onclick="closeModal('modal-support')" class="w-8 h-8 rounded-full bg-black/5 text-xs font-bold">✕</button>
-      </div>
-      <div class="p-4 rounded-2xl space-y-2" style="background: var(--surface-soft);">
-        <p class="text-xs font-bold">พร้อมเพย์ (PromptPay)</p>
-        <p id="promptpayNumber" class="font-num text-xl font-extrabold tracking-wider" style="color: var(--primary);">089-999-9999</p>
-        <button id="copyPromptPayBtn" onclick="copyPromptPay()" class="px-4 py-2 rounded-full text-xs font-bold text-white" style="background: var(--primary);">คัดลอกรหัสพร้อมเพย์</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-xs font-bold text-white shadow-lg" style="background: #1F2421;">
-    บันทึกเรียบร้อย
-  </div>
-
   <script>
-    const STORAGE_KEY = 'wanwern_soft_pastel_v1';
-
-    // 5-LANGUAGE DICTIONARY (Thai, English, Burmese, Lao, Chinese)
-    const I18N = {
-      th: {
-        greetPrefix: 'คุณ',
-        greetMorning: 'สวัสดีตอนเช้า ☀️', greetAfternoon: 'สวัสดีตอนบ่าย 🌤️', greetEvening: 'สวัสดีตอนเย็น 🌙',
-        dailyQuote: '“จัดการเวลาได้ดี ชีวิตก็เบาลงไปครึ่งหนึ่งแล้ว”', statusReady: 'พร้อมลุย',
-        monthPrefix: 'เดือน', hoursUnit: 'ชม.', workWord: 'ทำงาน', offWord: 'หยุด', daysUnit: 'วัน',
-        otAccLabel: 'OT สะสม', viewMonthLink: 'ดูตารางเดือนนี้',
-        leaveQuotaTitle: 'โควตาวันลาคงเหลือ', leaveAddLink: '+ เพิ่มประเภทลา / บันทึก',
-        todayWord: 'วันนี้', todayEmptyTitle: 'ยังไม่ได้ลงเวร/กะวันนี้',
-        todayEmptySub: 'แตะเพื่อเลือกเวลาเข้า–ออก บันทึกโอที หรือตั้งวันหยุดได้ทันที',
-        todayEmptyBadge: 'ว่าง', todayNoNote: 'ไม่มีโน้ตเพิ่มเติม',
-        dayPassedFmt: (p) => `ผ่านไปแล้ว ${p}% ของวัน`,
-        dayLeftFmt: (h, m) => `เหลือเวลาวันนี้ ${h} ชม. ${m} น.`,
-        todoTitle: 'สิ่งที่ต้องทำวันนี้', todoItemsUnit: 'รายการ', todoAdd: '+ เพิ่มรายการ',
-        todoEmpty: 'ยังไม่มีรายการวันนี้ แตะ + เพิ่มรายการ เพื่อตั้งแจ้งเตือนนัดหมาย',
-        navHome: 'หน้าแรก', navCal: 'ตาราง', navTeam: 'ทีม', navMore: 'เพิ่มเติม',
-        calTitle: 'ตารางเวร & กะงาน', calSub: 'แตะวันที่เพื่อลงเวลาเข้า–ออกหรือบันทึกโอที',
-        calBulkBtn: '⚡ ลงเวรทั้งเดือน', editBtn: 'แก้ไข', saveBtn: 'บันทึก', cancelBtn: 'ยกเลิก',
-        calNoShift: 'ยังไม่มีข้อมูลเวร',
-        calSummaryFmt: (h, ot, off) => `ทำงาน ${h} ชม. · OT ${ot} ชม. · วันหยุด ${off} วัน`,
-        legendMorning: 'เวรเช้า', legendAfternoon: 'เวรบ่าย', legendNight: 'เวรดึก', legend12: 'เวร 12 ชม./พิเศษ', legendOff: 'วันหยุด',
-        teamTitle: 'ตารางทีม & เพื่อนร่วมงาน', teamSub: 'แชร์ตารางเวรและหาวันหยุดตรงกัน (ซ่อนโน้ตส่วนตัวอัตโนมัติ)',
-        teamInviteLabel: 'รหัสเชิญเข้าทีมของคุณ', teamCopy: 'คัดลอก', teamNewCode: 'สร้างรหัสใหม่',
-        teamJoinPlaceholder: 'กรอกรหัสทีมเพื่อน เช่น WW-1234', teamJoinBtn: 'เข้าร่วม',
-        teamMatchTitle: 'วันหยุดตรงกันในทีมเดือนนี้ 🎉', teamTodayHeading: 'ตารางทีมวันที่เลือก',
-        teamYouBadge: 'คุณ', teamOffStatus: 'หยุดพักผ่อน', teamNoCommonOff: 'ยังไม่มีวันหยุดตรงกันในเดือนนี้',
-        editProfile: 'แก้ไขโปรไฟล์',
-        toolOtTitle: 'บันทึกโอที (OT)', toolOtSub: 'ลงชั่วโมง OT เพิ่มรายวัน',
-        toolShiftTitle: 'รูปแบบเวร & เวลา', toolShiftSub: 'ตั้งเวลาเข้า–ออกเริ่มต้น',
-        toolLeaveTitle: 'วันลา & โควต้า', toolLeaveSub: 'เพิ่มประเภทลา / บันทึกลา',
-        toolSupportTitle: 'สนับสนุนผู้พัฒนา', toolSupportSub: 'PromptPay เลี้ยงกาแฟ',
-        otCardTitle: 'ค่าล่วงเวลา (OT) & เบี้ยเลี้ยงเวร', otCardSub: 'คำนวณจริงตามตารางเวรและชั่วโมง OT ที่ลงในเดือนนี้',
-        salaryLabel: 'เงินเดือน (บาท/เดือน)', hourlyLabel: 'ค่าแรง/ชม. (ว่าง=เงินเดือน÷30÷8)',
-        otFlatLabel: 'OT วันปกติ (บาท/ชม. หรือเว้นว่าง)', otFlatPlaceholder: 'ระบุจำนวนเงิน',
-        otWorkMultLabel: 'หรือตัวคูณ OT วันปกติ (เท่า)',
-        otHolidayMultLabel: 'OT วันหยุด / นักขัตฤกษ์ (กี่เท่าของค่าแรง/ชม. จากเงินเดือน)',
-        allowMorningLabel: 'เบี้ยเวรเช้า (บาท)', allowAfternoonLabel: 'เบี้ยเวรบ่าย (บาท)', allowNightLabel: 'เบี้ยเวรดึก (บาท)',
-        otSumTitle: 'ยอดสะสมเดือนนี้ (OT + เบี้ยเลี้ยง)',
-        otBreakdownFmt: (ot, c) => `OT ${ot} ชม. · เบี้ยเลี้ยง ${c} เวร`,
-        notifCardTitle: 'แจ้งเตือนก่อนเริ่มเวร & นัดหมาย', notifCardSub: 'แจ้งเตือนผ่านเบราว์เซอร์ขณะเปิดแอป และฝังเวลาเตือนอัตโนมัติในไฟล์ปฏิทิน .ics',
-        shiftRemindLabel: 'แจ้งเตือนเวรก่อนเริ่ม', taskRemindLabel: 'แจ้งเตือน To-Do ก่อนเริ่ม',
-        notifPermBtn: '🔔 เปิดสิทธิ์การแจ้งเตือนบนเบราว์เซอร์',
-        icsCardTitle: '📲 ส่งเวรเข้าปฏิทินมือถือ',
-        icsCardDesc: 'ดาวน์โหลดไฟล์ปฏิทิน <span class="font-num font-bold">.ics</span> (รวมตาราง 90 วันข้างหน้าพร้อมแจ้งเตือนล่วงหน้า) เพื่อนำไปเปิดใน Apple Calendar หรือ Google Calendar ได้ทันที',
-        icsExportBtn: 'ดาวน์โหลดไฟล์ปฏิทิน .ics',
-        pwaCardTitle: 'ติดตั้งเป็นแอปบนหน้าจอหลัก 📱',
-        pwaCardDesc: 'เพิ่มไว้ที่หน้าจอหลักเพื่อเปิดเต็มจอแบบไร้แถบเบราว์เซอร์และใช้ออฟไลน์ได้:<br>• <b>iPhone (Safari):</b> กดปุ่ม <b>แชร์ (Share)</b> แล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b><br>• <b>Android (Chrome):</b> กดเมนู <b>⋮</b> มุมขวาบน แล้วเลือก <b>ติดตั้งแอป / เพิ่มลงหน้าจอหลัก</b>',
-        nativePwaInstallBtn: '📲 ติดตั้งแอป วันเวร ลงมือถือทันที',
-        backupLabel: 'สำรอง / กู้คืนข้อมูลตาราง', backupBtn: 'ส่งออก JSON', importBtn: 'นำเข้า JSON',
-        guideCardTitle: '📖 วิธีการใช้งาน',
-        guideCardDesc: 'ดูคู่มือเริ่มต้นใช้งาน การลงตารางเวร บันทึกโอที การจัดการวันลา และการแชร์ตารางกับทีมบนเว็บไซต์ทางการ',
-        guideLinkBtn: 'เปิดคู่มือบนเว็บไซต์ วันเวร ↗',
-        profileModalTitle: 'แก้ไขโปรไฟล์', profileNameLabel: 'ชื่อเล่น / ชื่อแสดงในทีม', profileDeptLabel: 'แผนก / สายงาน',
-        langSectionTitle: 'ภาษา / Language',
-        themeSectionTitle: 'โหมดแสดงผล & โทนสีพาสเทล', themeSectionSub: 'เลือกโหมดสว่าง/มืด และเฉดสีพาสเทลที่สบายตา',
-        lightModeBtn: '☀️ โหมดสว่าง', darkModeBtn: '🌙 โหมดมืด', pastelAccentLabel: 'เฉดสีพาสเทลหลัก',
-        saveProfileBtn: 'บันทึกโปรไฟล์',
-        accountSectionTitle: 'จัดการบัญชีและข้อมูลในเครื่อง',
-        logoutBtn: '🚪 ออกจากระบบ', deleteAllInitBtn: '🗑️ ลบข้อมูลทั้งหมด',
-        deleteConfirmText: '⚠️ ยืนยันการลบข้อมูลทั้งหมด? ตารางเวร โอที วันลา และโปรไฟล์ในเครื่องนี้จะถูกลบถาวรและกู้คืนไม่ได้',
-        deleteCancelBtn: 'ยกเลิก', deleteConfirmBtn: 'ยืนยันลบข้อมูล',
-        quickModalTitle: 'เพิ่มด่วน',
-        quickShiftTitle: 'ลงเวร / แก้ไขวันนี้', quickShiftSub: 'เลือกกะหรือปรับเวลาเอง',
-        quickOtTitle: 'บันทึกโอที (OT)', quickOtSub: 'ลงชั่วโมง OT วันปกติ/วันหยุด',
-        quickBulkTitle: 'ลงเวรทั้งเดือน', quickBulkSub: 'เลือกวันในสัปดาห์ลงรวดเดียว',
-        quickLeaveTitle: 'บันทึกวันลา', quickLeaveSub: 'ลาป่วย / ลากิจ / พักร้อน / เพิ่มเอง',
-        otModalTitle: 'บันทึกโอที (OT) ⏱️', otModalSub: 'บันทึกชั่วโมงทำงานล่วงเวลาและคำนวณค่า OT อัตโนมัติ',
-        otModalDateLabel: 'วันที่ทำโอที', otModalHoursLabel: 'จำนวนชั่วโมง OT',
-        otModalTypeLabel: 'ประเภทเรต OT',
-        otOptWork: 'OT วันทำงานปกติ (ตามเรตบาท/ชม. หรือตัวคูณ)',
-        otOptHoliday: 'OT วันหยุด / นักขัตฤกษ์ (ตามตัวคูณเงินเดือน)',
-        otModalNoteLabel: 'หมายเหตุ (เช่น อยู่ต่อเวรบ่าย / เคลียร์เคส)', otModalSaveBtn: 'บันทึกชั่วโมง OT',
-        dayEditorSub: 'เลือกรูปแบบเวร/กะ กำหนดเวลาเอง หรือบันทึกโอทีได้ทันที',
-        dayCustomSectionTitle: 'กำหนดเวลาเข้า–ออก & โอที', dayAutoCalcHint: 'คำนวณชั่วโมงอัตโนมัติ',
-        dayStartLabel: 'เวลาเริ่ม', dayEndLabel: 'เวลาเลิก', dayNameLabel: 'ชื่อเวร/กะ',
-        dayOtLabel: 'โอที (ชม.)', dayOtRateLabel: 'เรต OT',
-        dayOptWork: 'วันทำงาน', dayOptHoliday: 'วันหยุด',
-        dayNoteLabel: 'โน้ตส่วนตัว (ไม่แสดงให้ทีมเห็น)',
-        dayClearBtn: 'ล้างวันนี้', daySaveBtn: 'บันทึกตารางวันนี้',
-        bulkSelectLabel: 'เลือกรูปแบบเวร/กะ', bulkTimeTitle: 'ปรับเวลาเข้า–ออก (แก้ได้ตามต้องการ)',
-        bulkStartLabel: 'เวลาเข้า', bulkEndLabel: 'เวลาออก', bulkDowLabel: 'เลือกวันในสัปดาห์ที่ต้องการลง',
-        bulkApplyBtn: 'ลงตารางทั้งเดือนที่เลือก',
-        bulkCopyPrevBtn: '📋 คัดลอกตารางเวรจากเดือนที่แล้วมาลงเดือนนี้',
-        leaveModalTitle: 'จัดการวันลา & ประเภทการลา', leaveModalSub: 'แก้ไขจำนวนโควต้า บันทึกวันลา หรือเพิ่มประเภทการลาใหม่',
-        leaveRecordHeading: 'บันทึกวันลาลงปฏิทิน', leaveTypeFieldLabel: 'ประเภทการลา',
-        leaveDateFieldLabel: 'วันที่ลา', leaveDurFieldLabel: 'ระยะเวลา',
-        leaveDurFull: 'เต็มวัน (1 วัน)', leaveDurHalf: 'ครึ่งวัน (0.5 วัน)',
-        leaveReasonFieldLabel: 'เหตุผลส่วนตัว', leaveSubmitBtn: 'บันทึกวันลา',
-        leaveAddCustomHeading: '+ เพิ่มประเภทการลาใหม่', leaveAddCustomBtn: 'เพิ่มประเภทการลา',
-        tplModalTitle: 'รูปแบบเวร/กะเริ่มต้น', tplModalSub: 'กด “แก้ไข” ที่เวรที่ต้องการเพื่อปรับชื่อและเวลาเริ่มต้น',
-        taskModalTitle: 'เพิ่ม To-Do / นัดหมายวันนี้', taskNameLabel: 'รายการที่ต้องทำ',
-        taskTimeLabel: 'เวลา (ไม่บังคับ)', taskAddBtn: 'เพิ่มรายการ',
-        supportModalTitle: 'สนับสนุนผู้พัฒนา ☕', supportModalSub: 'สมทบทุนค่ากาแฟและพัฒนาฟีเจอร์ใหม่ให้ วันเวร · WanWern',
-        copyPromptPayBtn: 'คัดลอกรหัสพร้อมเพย์',
-        months: ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'],
-        dows: ['อา','จ','อ','พ','พฤ','ศ','ส']
-      },
-      en: {
-        greetPrefix: '',
-        greetMorning: 'Good Morning ☀️', greetAfternoon: 'Good Afternoon 🌤️', greetEvening: 'Good Evening 🌙',
-        dailyQuote: '“Manage your time well, and life feels twice as light.”', statusReady: 'Ready',
-        monthPrefix: '', hoursUnit: 'hrs', workWord: 'Work', offWord: 'Off', daysUnit: 'd',
-        otAccLabel: 'OT Total', viewMonthLink: 'View Monthly Schedule',
-        leaveQuotaTitle: 'Leave Balance', leaveAddLink: '+ Add Leave / Record',
-        todayWord: 'Today', todayEmptyTitle: 'No shift scheduled today',
-        todayEmptySub: 'Tap to set shift times, record OT, or mark Day Off',
-        todayEmptyBadge: 'Free', todayNoNote: 'No notes',
-        dayPassedFmt: (p) => `${p}% of day passed`,
-        dayLeftFmt: (h, m) => `${h}h ${m}m left today`,
-        todoTitle: 'Today’s To-Do', todoItemsUnit: 'items', todoAdd: '+ Add Task',
-        todoEmpty: 'No tasks today. Tap + Add Task to set a reminder.',
-        navHome: 'Home', navCal: 'Schedule', navTeam: 'Team', navMore: 'More',
-        calTitle: 'Shift Calendar', calSub: 'Tap any date to log shift times or OT',
-        calBulkBtn: '⚡ Bulk Fill Month', editBtn: 'Edit', saveBtn: 'Save', cancelBtn: 'Cancel',
-        calNoShift: 'No shift logged',
-        calSummaryFmt: (h, ot, off) => `Work ${h}h · OT ${ot}h · Off ${off}d`,
-        legendMorning: 'Morning', legendAfternoon: 'Afternoon', legendNight: 'Night', legend12: '12h / Special', legendOff: 'Day Off',
-        teamTitle: 'Team Roster', teamSub: 'Share shifts & match days off (private notes hidden)',
-        teamInviteLabel: 'Your Team Invite Code', teamCopy: 'Copy', teamNewCode: 'New Code',
-        teamJoinPlaceholder: 'Enter friend’s code e.g. WW-1234', teamJoinBtn: 'Join',
-        teamMatchTitle: 'Matched Team Days Off 🎉', teamTodayHeading: 'Team Roster on Date',
-        teamYouBadge: 'You', teamOffStatus: 'Day Off', teamNoCommonOff: 'No matched team days off this month',
-        editProfile: 'Edit Profile',
-        toolOtTitle: 'Record OT', toolOtSub: 'Log daily overtime hours',
-        toolShiftTitle: 'Shift Presets', toolShiftSub: 'Default start & end times',
-        toolLeaveTitle: 'Leave & Quotas', toolLeaveSub: 'Manage leave balances',
-        toolSupportTitle: 'Support Dev', toolSupportSub: 'PromptPay Coffee Tip',
-        otCardTitle: 'Overtime (OT) & Shift Allowance', otCardSub: 'Calculated from logged shifts and OT hours this month',
-        salaryLabel: 'Monthly Salary', hourlyLabel: 'Hourly Rate (Blank=Salary÷30÷8)',
-        otFlatLabel: 'Workday OT (Flat/hr or blank)', otFlatPlaceholder: 'Flat amount',
-        otWorkMultLabel: 'Or Workday OT Multiplier (x)',
-        otHolidayMultLabel: 'Holiday / Off-Day OT Multiplier (x base hourly)',
-        allowMorningLabel: 'Morning Bonus', allowAfternoonLabel: 'Afternoon Bonus', allowNightLabel: 'Night Bonus',
-        otSumTitle: 'Monthly Extra Earnings (OT + Bonus)',
-        otBreakdownFmt: (ot, c) => `OT ${ot} hrs · Bonus ${c} shifts`,
-        notifCardTitle: 'Shift & Task Reminders', notifCardSub: 'Browser alerts while open & embedded alarms in .ics export',
-        shiftRemindLabel: 'Remind Before Shift', taskRemindLabel: 'Remind Before To-Do',
-        notifPermBtn: '🔔 Enable Browser Notifications',
-        icsCardTitle: '📲 Export to Mobile Calendar',
-        icsCardDesc: 'Download <span class="font-num font-bold">.ics</span> file (next 90 days with built-in alarms) for Apple Calendar or Google Calendar.',
-        icsExportBtn: 'Download .ics Calendar File',
-        pwaCardTitle: 'Install on Home Screen 📱',
-        pwaCardDesc: 'Add to Home Screen for full-screen offline access:<br>• <b>iPhone (Safari):</b> Tap <b>Share</b> → <b>Add to Home Screen</b><br>• <b>Android (Chrome):</b> Tap <b>⋮</b> → <b>Install App / Add to Home Screen</b>',
-        nativePwaInstallBtn: '📲 Install WanWern App Now',
-        backupLabel: 'Backup / Restore Data', backupBtn: 'Export JSON', importBtn: 'Import JSON',
-        guideCardTitle: '📖 User Guide',
-        guideCardDesc: 'Read the full guide for logging shifts, overtime, leave quotas, and team sharing on our official website.',
-        guideLinkBtn: 'Open Guide on WanWern Website ↗',
-        profileModalTitle: 'Edit Profile', profileNameLabel: 'Display Name', profileDeptLabel: 'Department / Role',
-        langSectionTitle: 'Language',
-        themeSectionTitle: 'Appearance & Pastel Theme', themeSectionSub: 'Choose light/dark mode and soft pastel accent',
-        lightModeBtn: '☀️ Light Mode', darkModeBtn: '🌙 Dark Mode', pastelAccentLabel: 'Primary Pastel Accent',
-        saveProfileBtn: 'Save Profile',
-        accountSectionTitle: 'Account & Local Data',
-        logoutBtn: '🚪 Log Out', deleteAllInitBtn: '🗑️ Delete All Data',
-        deleteConfirmText: '⚠️ Confirm deleting all data? All shifts, OT, leaves, and profile data on this device will be permanently erased.',
-        deleteCancelBtn: 'Cancel', deleteConfirmBtn: 'Confirm Delete',
-        quickModalTitle: 'Quick Add',
-        quickShiftTitle: 'Log / Edit Today', quickShiftSub: 'Choose preset or custom hours',
-        quickOtTitle: 'Record OT', quickOtSub: 'Log workday or holiday OT',
-        quickBulkTitle: 'Bulk Fill Month', quickBulkSub: 'Apply shifts by weekday',
-        quickLeaveTitle: 'Record Leave', quickLeaveSub: 'Sick / Personal / Vacation / Custom',
-        otModalTitle: 'Record Overtime (OT) ⏱️', otModalSub: 'Log overtime hours and auto-calculate OT pay',
-        otModalDateLabel: 'OT Date', otModalHoursLabel: 'OT Hours',
-        otModalTypeLabel: 'OT Rate Type',
-        otOptWork: 'Workday OT (Flat rate/hr or multiplier)',
-        otOptHoliday: 'Holiday / Off-day OT (Base hourly multiplier)',
-        otModalNoteLabel: 'Note (e.g., Stayed late / Extra coverage)', otModalSaveBtn: 'Save OT Hours',
-        dayEditorSub: 'Choose shift preset, custom time, or log OT',
-        dayCustomSectionTitle: 'Custom Start–End & OT', dayAutoCalcHint: 'Auto-calculates hours',
-        dayStartLabel: 'Start Time', dayEndLabel: 'End Time', dayNameLabel: 'Shift Name',
-        dayOtLabel: 'OT (hrs)', dayOtRateLabel: 'OT Rate',
-        dayOptWork: 'Workday', dayOptHoliday: 'Holiday',
-        dayNoteLabel: 'Private Note (Hidden from team)',
-        dayClearBtn: 'Clear Day', daySaveBtn: 'Save Day Schedule',
-        bulkSelectLabel: 'Choose Shift Preset', bulkTimeTitle: 'Adjust Start–End Time',
-        bulkStartLabel: 'Start Time', bulkEndLabel: 'End Time', bulkDowLabel: 'Select Weekdays to Fill',
-        bulkApplyBtn: 'Apply to Selected Month',
-        bulkCopyPrevBtn: '📋 Copy Schedule from Previous Month',
-        leaveModalTitle: 'Manage Leaves & Quotas', leaveModalSub: 'Edit quotas, record leave days, or add custom types',
-        leaveRecordHeading: 'Record Leave on Calendar', leaveTypeFieldLabel: 'Leave Type',
-        leaveDateFieldLabel: 'Leave Date', leaveDurFieldLabel: 'Duration',
-        leaveDurFull: 'Full Day (1 day)', leaveDurHalf: 'Half Day (0.5 day)',
-        leaveReasonFieldLabel: 'Private Reason', leaveSubmitBtn: 'Save Leave',
-        leaveAddCustomHeading: '+ Add Custom Leave Type', leaveAddCustomBtn: 'Add Leave Type',
-        tplModalTitle: 'Default Shift Presets', tplModalSub: 'Tap “Edit” on any shift to customize its name and default times',
-        taskModalTitle: 'Add Today’s To-Do / Reminder', taskNameLabel: 'Task Description',
-        taskTimeLabel: 'Time (Optional)', taskAddBtn: 'Add Task',
-        supportModalTitle: 'Support Developer ☕', supportModalSub: 'Buy me a coffee to support new features for WanWern',
-        copyPromptPayBtn: 'Copy PromptPay ID',
-        months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
-        dows: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
-      },
-      my: {
-        greetPrefix: '',
-        greetMorning: 'မင်္ဂလာနံနက်ခင်းပါ ☀️', greetAfternoon: 'မင်္ဂလာနေ့လယ်ခင်းပါ 🌤️', greetEvening: 'မင်္ဂလာညနေခင်းပါ 🌙',
-        dailyQuote: '“အချိန်ကို ကောင်းစွာစီမံနိုင်လျှင် ဘဝက ပိုမိုပေါ့ပါးလာပါမည်”', statusReady: 'အဆင်သင့်',
-        monthPrefix: '', hoursUnit: 'နာရီ', workWord: 'အလုပ်', offWord: 'နားရက်', daysUnit: 'ရက်',
-        otAccLabel: 'OT စုစုပေါင်း', viewMonthLink: 'ယခုလဇယားကြည့်ရန်',
-        leaveQuotaTitle: 'ခွင့်ရက်လက်ကျန်', leaveAddLink: '+ ခွင့်အမျိုးအစားထည့်ရန်',
-        todayWord: 'ယနေ့', todayEmptyTitle: 'ယနေ့ အလုပ်ချိန် မထည့်ရသေးပါ',
-        todayEmptySub: 'အလုပ်ချိန်၊ OT သို့မဟုတ် နားရက်သတ်မှတ်ရန် နှိပ်ပါ',
-        todayEmptyBadge: 'အားလပ်', todayNoNote: 'မှတ်စုမရှိပါ',
-        dayPassedFmt: (p) => `တစ်နေ့တာ၏ ${p}% ကုန်ဆုံးပြီး`,
-        dayLeftFmt: (h, m) => `ယနေ့ကျန်ချိန် ${h} နာရီ ${m} မိနစ်`,
-        todoTitle: 'ယနေ့လုပ်ဆောင်ရန်များ', todoItemsUnit: 'ခု', todoAdd: '+ အသစ်ထည့်ရန်',
-        todoEmpty: 'ယနေ့အတွက် လုပ်ဆောင်ရန်မရှိသေးပါ',
-        navHome: 'ပင်မ', navCal: 'ဇယား', navTeam: 'အဖွဲ့', navMore: 'နောက်ထပ်',
-        calTitle: 'အလုပ်ချိန်ဇယား', calSub: 'အချိန် သို့မဟုတ် OT ထည့်ရန် ရက်စွဲကိုနှိပ်ပါ',
-        calBulkBtn: '⚡ တစ်လစာထည့်ရန်', editBtn: 'ပြင်ဆင်ရန်', saveBtn: 'သိမ်းဆည်းရန်', cancelBtn: 'မလုပ်တော့ပါ',
-        calNoShift: 'အလုပ်ချိန်မရှိသေးပါ',
-        calSummaryFmt: (h, ot, off) => `အလုပ် ${h} နာရီ · OT ${ot} နာရီ · နားရက် ${off} ရက်`,
-        legendMorning: 'မနက်ဆိုင်း', legendAfternoon: 'နေ့လယ်ဆိုင်း', legendNight: 'ညဆိုင်း', legend12: '၁၂ နာရီ/အထူး', legendOff: 'နားရက်',
-        teamTitle: 'အဖွဲ့အလုပ်ချိန်ဇယား', teamSub: 'အလုပ်ချိန်မျှဝေပြီး နားရက်တူညီမှုရှာပါ',
-        teamInviteLabel: 'သင့်အဖွဲ့ဖိတ်ခေါ်ကုဒ်', teamCopy: 'ကူးယူရန်', teamNewCode: 'ကုဒ်အသစ်',
-        teamJoinPlaceholder: 'သူငယ်ချင်းကုဒ်ထည့်ပါ ဥပမာ WW-1234', teamJoinBtn: 'ဝင်ရောက်ရန်',
-        teamMatchTitle: 'ယခုလ အဖွဲ့နားရက်တူညီသောရက်များ 🎉', teamTodayHeading: 'ရွေးချယ်ထားသောနေ့ အဖွဲ့ဇယား',
-        teamYouBadge: 'သင်', teamOffStatus: 'နားရက်', teamNoCommonOff: 'ယခုလ နားရက်တူညီမှု မရှိသေးပါ',
-        editProfile: 'ပရိုဖိုင်ပြင်ရန်',
-        toolOtTitle: 'OT မှတ်တမ်းတင်ရန်', toolOtSub: 'နေ့စဉ် OT နာရီထည့်ရန်',
-        toolShiftTitle: 'အလုပ်ချိန်ပုံစံများ', toolShiftSub: 'ပုံသေအချိန်သတ်မှတ်ရန်',
-        toolLeaveTitle: 'ခွင့်ရက်နှင့် ခွဲတမ်း', toolLeaveSub: 'ခွင့်ရက်မှတ်တမ်းတင်ရန်',
-        toolSupportTitle: 'ပံ့ပိုးကူညီရန်', toolSupportSub: 'PromptPay ကော်ဖီဖိုး',
-        otCardTitle: 'အချိန်ပိုကြေး (OT) နှင့် ဆိုင်းဘောနပ်စ်', otCardSub: 'ယခုလ အလုပ်ချိန်နှင့် OT နာရီပေါ်မူတည်၍ တွက်ချက်သည်',
-        salaryLabel: 'လစာ (တစ်လ)', hourlyLabel: 'တစ်နာရီနှုန်း (လွတ်ထား=လစာ÷30÷8)',
-        otFlatLabel: 'ပုံမှန်ရက် OT (တစ်နာရီနှုန်း)', otFlatPlaceholder: 'ငွေပမာဏ',
-        otWorkMultLabel: 'သို့မဟုတ် ပုံမှန်ရက် OT အဆ',
-        otHolidayMultLabel: 'ပိတ်ရက် OT အဆ (လစာတစ်နာရီနှုန်း၏ အဆ)',
-        allowMorningLabel: 'မနက်ဆိုင်းကြေး', allowAfternoonLabel: 'နေ့လယ်ဆိုင်းကြေး', allowNightLabel: 'ညဆိုင်းကြေး',
-        otSumTitle: 'ယခုလ စုစုပေါင်းအပိုဝင်ငွေ (OT + ဆိုင်းကြေး)',
-        otBreakdownFmt: (ot, c) => `OT ${ot} နာရီ · ဆိုင်းကြေး ${c} ဆိုင်း`,
-        notifCardTitle: 'အလုပ်ချိန်နှင့် လုပ်ဆောင်ရန် သတိပေးချက်', notifCardSub: 'ဘရောက်ဆာနှင့် .ics ပြက္ခဒိန်ဖိုင်တွင် အလိုအလျောက်သတိပေးမည်',
-        shiftRemindLabel: 'အလုပ်မစမီ သတိပေးချိန်', taskRemindLabel: 'To-Do မစမီ သတိပေးချိန်',
-        notifPermBtn: '🔔 ဘရောက်ဆာ သတိပေးချက်ဖွင့်ရန်',
-        icsCardTitle: '📲 ဖုန်းပြက္ခဒိန်သို့ ပို့ရန်',
-        icsCardDesc: 'Apple Calendar သို့မဟုတ် Google Calendar တွင်ဖွင့်ရန် <span class="font-num font-bold">.ics</span> ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ',
-        icsExportBtn: '.ics ပြက္ခဒိန်ဖိုင် ဒေါင်းလုဒ်လုပ်ရန်',
-        pwaCardTitle: 'ပင်မမျက်နှာပြင်တွင် အက်ပ်အဖြစ်ထည့်ရန် 📱',
-        pwaCardDesc: 'အော့ဖ်လိုင်းသုံးနိုင်ရန် ပင်မမျက်နှာပြင်သို့ထည့်ပါ:<br>• <b>iPhone (Safari):</b> <b>Share</b> ကိုနှိပ်ပြီး <b>Add to Home Screen</b> ရွေးပါ<br>• <b>Android (Chrome):</b> <b>⋮</b> ကိုနှိပ်ပြီး <b>Install App</b> ရွေးပါ',
-        nativePwaInstallBtn: '📲 WanWern အက်ပ်ကို ချက်ချင်းထည့်သွင်းရန်',
-        backupLabel: 'ဒေတာ အရန်သိမ်းရန် / ပြန်ယူရန်', backupBtn: 'JSON ထုတ်ယူရန်', importBtn: 'JSON ပြန်သွင်းရန်',
-        guideCardTitle: '📖 အသုံးပြုနည်းလမ်းညွှန်',
-        guideCardDesc: 'တရားဝင်ဝဘ်ဆိုက်တွင် အလုပ်ချိန်ဇယားထည့်နည်း၊ OT တွက်နည်းနှင့် အဖွဲ့မျှဝေနည်းလမ်းညွှန်ကို ကြည့်ရှုပါ',
-        guideLinkBtn: 'WanWern ဝဘ်ဆိုက်တွင် လမ်းညွှန်ဖတ်ရန် ↗',
-        profileModalTitle: 'ပရိုဖိုင်ပြင်ဆင်ရန်', profileNameLabel: 'အမည်', profileDeptLabel: 'ဌာန / လုပ်ငန်း',
-        langSectionTitle: 'ဘာသာစကား / Language',
-        themeSectionTitle: 'အသွင်အပြင်နှင့် အရောင်', themeSectionSub: 'အလင်း/အမှောင် နှင့် အရောင်ရွေးချယ်ပါ',
-        lightModeBtn: '☀️ အလင်း', darkModeBtn: '🌙 အမှောင်', pastelAccentLabel: 'အဓိကအရောင်',
-        saveProfileBtn: 'ပရိုဖိုင်သိမ်းဆည်းရန်',
-        accountSectionTitle: 'အကောင့်နှင့် စက်တွင်းဒေတာစီမံခန့်ခွဲမှု',
-        logoutBtn: '🚪 အကောင့်ထွက်ရန်', deleteAllInitBtn: '🗑️ ဒေတာအားလုံးဖျက်ရန်',
-        deleteConfirmText: '⚠️ ဒေတာအားလုံးဖျက်ရန် သေချာပါသလား? အလုပ်ချိန်ဇယား၊ OT၊ ခွင့်ရက်နှင့် ပရိုဖိုင်အားလုံး အပြီးတိုင်ပျက်သွားပါမည်။',
-        deleteCancelBtn: 'မလုပ်တော့ပါ', deleteConfirmBtn: 'ဖျက်ရန်အတည်ပြုသည်',
-        quickModalTitle: 'အမြန်ထည့်ရန်',
-        quickShiftTitle: 'ယနေ့အလုပ်ချိန်ထည့်ရန်', quickShiftSub: 'ဆိုင်းရွေးပါ သို့မဟုတ် အချိန်သတ်မှတ်ပါ',
-        quickOtTitle: 'OT မှတ်တမ်းတင်ရန်', quickOtSub: 'ပုံမှန်ရက်/ပိတ်ရက် OT ထည့်ရန်',
-        quickBulkTitle: 'တစ်လစာထည့်ရန်', quickBulkSub: 'ရက်သတ္တပတ်အလိုက် တစ်ပြိုင်နက်ထည့်ရန်',
-        quickLeaveTitle: 'ခွင့်ရက်မှတ်တမ်းတင်ရန်', quickLeaveSub: 'ဆေးခွင့် / ကိုယ်ရေးခွင့် / နှစ်ပတ်လည်ခွင့်',
-        otModalTitle: 'အချိန်ပို (OT) မှတ်တမ်းတင်ရန် ⏱️', otModalSub: 'OT နာရီထည့်ပြီး OT ကြေး အလိုအလျောက်တွက်ချက်ပါ',
-        otModalDateLabel: 'OT လုပ်သည့်ရက်စွဲ', otModalHoursLabel: 'OT နာရီအရေအတွက်',
-        otModalTypeLabel: 'OT နှုန်းထားအမျိုးအစား',
-        otOptWork: 'ပုံမှန်အလုပ်ရက် OT',
-        otOptHoliday: 'ပိတ်ရက် / အများပြည်သူရုံးပိတ်ရက် OT',
-        otModalNoteLabel: 'မှတ်ချက်', otModalSaveBtn: 'OT နာရီသိမ်းဆည်းရန်',
-        dayEditorSub: 'အလုပ်ချိန်ပုံစံရွေးပါ သို့မဟုတ် OT ထည့်ပါ',
-        dayCustomSectionTitle: 'အဝင်–အထွက် အချိန်နှင့် OT သတ်မှတ်ရန်', dayAutoCalcHint: 'နာရီအလိုအလျောက်တွက်သည်',
-        dayStartLabel: 'စတင်ချိန်', dayEndLabel: 'ပြီးဆုံးချိန်', dayNameLabel: 'ဆိုင်းအမည်',
-        dayOtLabel: 'OT (နာရီ)', dayOtRateLabel: 'OT နှုန်း',
-        dayOptWork: 'အလုပ်ရက်', dayOptHoliday: 'ပိတ်ရက်',
-        dayNoteLabel: 'ကိုယ်ပိုင်မှတ်စု (အဖွဲ့မမြင်ရပါ)',
-        dayClearBtn: 'ယနေ့ဖျက်ရန်', daySaveBtn: 'ယနေ့ဇယားသိမ်းဆည်းရန်',
-        bulkSelectLabel: 'အလုပ်ချိန်ပုံစံရွေးပါ', bulkTimeTitle: 'အဝင်–အထွက် အချိန်ညှိရန်',
-        bulkStartLabel: 'ဝင်ချိန်', bulkEndLabel: 'ထွက်ချိန်', bulkDowLabel: 'ထည့်သွင်းလိုသော နေ့ရက်များရွေးပါ',
-        bulkApplyBtn: 'ရွေးချယ်ထားသောလတွင် ထည့်သွင်းရန်',
-        bulkCopyPrevBtn: '📋 ပြီးခဲ့သည့်လမှ အလုပ်ချိန်ဇယား ကူးယူရန်',
-        leaveModalTitle: 'ခွင့်ရက်နှင့် ခွင့်အမျိုးအစားစီမံရန်', leaveModalSub: 'ခွဲတမ်းပြင်ရန် သို့မဟုတ် ခွင့်အသစ်ထည့်ရန်',
-        leaveRecordHeading: 'ပြက္ခဒိန်တွင် ခွင့်ရက်မှတ်တမ်းတင်ရန်', leaveTypeFieldLabel: 'ခွင့်အမျိုးအစား',
-        leaveDateFieldLabel: 'ခွင့်ယူသည့်ရက်', leaveDurFieldLabel: 'ကြာချိန်',
-        leaveDurFull: 'တစ်နေ့လုံး (1 ရက်)', leaveDurHalf: 'နေ့တစ်ဝက် (0.5 ရက်)',
-        leaveReasonFieldLabel: 'အကြောင်းပြချက်', leaveSubmitBtn: 'ခွင့်ရက်သိမ်းဆည်းရန်',
-        leaveAddCustomHeading: '+ ခွင့်အမျိုးအစားအသစ်ထည့်ရန်', leaveAddCustomBtn: 'ခွင့်အမျိုးအစားထည့်ရန်',
-        tplModalTitle: 'ပုံသေအလုပ်ချိန်ပုံစံများ', tplModalSub: 'အမည်နှင့်အချိန်ပြင်ရန် “ပြင်ဆင်ရန်” ကိုနှိပ်ပါ',
-        taskModalTitle: 'ယနေ့လုပ်ဆောင်ရန် ထည့်ရန်', taskNameLabel: 'လုပ်ဆောင်ရမည့်အရာ',
-        taskTimeLabel: 'အချိန် (မထည့်လည်းရသည်)', taskAddBtn: 'ထည့်သွင်းရန်',
-        supportModalTitle: 'ပံ့ပိုးကူညီရန် ☕', supportModalSub: 'WanWern အတွက် ကော်ဖီတစ်ခွက် ပံ့ပိုးပေးပါ',
-        copyPromptPayBtn: 'PromptPay နံပါတ်ကူးယူရန်',
-        months: ['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','ဩဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ'],
-        dows: ['တနင်္ဂနွေ','တနင်္လာ','အင်္ဂါ','ဗုဒ္ဓဟူး','ကြာသပတေး','သောကြာ','စနေ']
-      },
-      lo: {
-        greetPrefix: 'ທ່ານ',
-        greetMorning: 'ສະບາຍດີຕອນເຊົ້າ ☀️', greetAfternoon: 'ສະບາຍດີຕອນບ່າຍ 🌤️', greetEvening: 'ສະບາຍດີຕອນແລງ 🌙',
-        dailyQuote: '“ຈັດການເວລາໄດ້ດີ ຊີວິດກໍເບົາລົງໄປເຄິ່ງໜຶ່ງແລ້ວ”', statusReady: 'ພ້ອມລຸຍ',
-        monthPrefix: 'ເດືອນ', hoursUnit: 'ຊມ.', workWord: 'ເຮັດວຽກ', offWord: 'ພັກ', daysUnit: 'ມື້',
-        otAccLabel: 'OT ສະສົມ', viewMonthLink: 'ເບິ່ງຕາຕະລາງເດືອນນີ້',
-        leaveQuotaTitle: 'ໂຄຕ້າວັນລາຄົງເຫຼືອ', leaveAddLink: '+ ເພີ່ມປະເພດລາ / ບັນທຶກ',
-        todayWord: 'ມື້ນີ້', todayEmptyTitle: 'ຍັງບໍ່ໄດ້ລົງເວນ/ກະມື້ນີ້',
-        todayEmptySub: 'ແຕະເພື່ອເລືອກເວລາເຂົ້າ–ອອກ ບັນທຶກໂອທີ ຫຼື ຕັ້ງວັນພັກ',
-        todayEmptyBadge: 'ວ່າງ', todayNoNote: 'ບໍ່ມີໂນ້ຕເພີ່ມເຕີມ',
-        dayPassedFmt: (p) => `ຜ່ານໄປແລ້ວ ${p}% ຂອງມື້`,
-        dayLeftFmt: (h, m) => `ເຫຼືອເວລາມື້ນີ້ ${h} ຊມ. ${m} ນ.`,
-        todoTitle: 'ສິ່ງທີ່ຕ້ອງເຮັດມື້ນີ້', todoItemsUnit: 'ລາຍການ', todoAdd: '+ ເພີ່ມລາຍການ',
-        todoEmpty: 'ຍັງບໍ່ມີລາຍການມື້ນີ້ ແຕະ + ເພີ່ມລາຍການ',
-        navHome: 'ໜ້າຫຼັກ', navCal: 'ຕາຕະລາງ', navTeam: 'ທີມ', navMore: 'ເພີ່ມເຕີມ',
-        calTitle: 'ຕາຕະລາງເວນ & ກະວຽກ', calSub: 'ແຕະວັນທີເພື່ອລົງເວລາເຂົ້າ–ອອກ ຫຼື ບັນທຶກໂອທີ',
-        calBulkBtn: '⚡ ລົງເວນທັງເດືອນ', editBtn: 'ແກ້ໄຂ', saveBtn: 'ບັນທຶກ', cancelBtn: 'ຍົກເລີກ',
-        calNoShift: 'ຍັງບໍ່ມີຂໍ້ມູນເວນ',
-        calSummaryFmt: (h, ot, off) => `ເຮັດວຽກ ${h} ຊມ. · OT ${ot} ຊມ. · ວັນພັກ ${off} ມື້`,
-        legendMorning: 'ເວນເຊົ້າ', legendAfternoon: 'ເວນບ່າຍ', legendNight: 'ເວນເດິກ', legend12: 'ເວນ 12 ຊມ./ພິເສດ', legendOff: 'ວັນພັກ',
-        teamTitle: 'ຕາຕະລາງທີມ & ເພື່ອນຮ່ວມງານ', teamSub: 'ແຊຣ໌ຕາຕະລາງເວນ ແລະ ຫາວັນພັກກົງກັນ',
-        teamInviteLabel: 'ລະຫັດເຊີນເຂົ້າທີມຂອງທ່ານ', teamCopy: 'ຄັດລອກ', teamNewCode: 'ສ້າງລະຫັດໃໝ່',
-        teamJoinPlaceholder: 'ໃສ່ລະຫັດທີມເພື່ອນ ເຊັ່ນ WW-1234', teamJoinBtn: 'ເຂົ້າຮ່ວມ',
-        teamMatchTitle: 'ວັນພັກກົງກັນໃນທີມເດືອນນີ້ 🎉', teamTodayHeading: 'ຕາຕະລາງທີມວັນທີເລືອກ',
-        teamYouBadge: 'ທ່ານ', teamOffStatus: 'ພັກຜ່ອນ', teamNoCommonOff: 'ຍັງບໍ່ມີວັນພັກກົງກັນໃນເດືອນນີ້',
-        editProfile: 'ແກ້ໄຂໂປຣໄຟລ໌',
-        toolOtTitle: 'ບັນທຶກໂອທີ (OT)', toolOtSub: 'ລົງຊົ່ວໂມງ OT ເພີ່ມລາຍວັນ',
-        toolShiftTitle: 'ຮູບແບບເວນ & ເວລາ', toolShiftSub: 'ຕັ້ງເວລາເຂົ້າ–ອອກເລີ່ມຕົ້ນ',
-        toolLeaveTitle: 'ວັນລາ & ໂຄຕ້າ', toolLeaveSub: 'ເພີ່ມປະເພດລາ / ບັນທຶກລາ',
-        toolSupportTitle: 'ສະໜັບສະໜູນຜູ້ພັດທະນາ', toolSupportSub: 'PromptPay ລ້ຽງກາເຟ',
-        otCardTitle: 'ຄ່າລ່ວງເວລາ (OT) & ເບ້ຍລ້ຽງເວນ', otCardSub: 'ຄຳນວນຈິງຕາມຕາຕະລາງເວນ ແລະ ຊົ່ວໂມງ OT ໃນເດືອນນີ້',
-        salaryLabel: 'ເງິນເດືອນ (ຕໍ່ເດືອນ)', hourlyLabel: 'ຄ່າແຮງ/ຊມ. (ວ່າງ=ເງິນເດືອນ÷30÷8)',
-        otFlatLabel: 'OT ວັນປົກກະຕິ (ບາດ/ຊມ.)', otFlatPlaceholder: 'ລະບຸຈຳນວນເງິນ',
-        otWorkMultLabel: 'ຫຼື ຕົວຄູນ OT ວັນປົກກະຕິ (ເທົ່າ)',
-        otHolidayMultLabel: 'OT ວັນພັກ / ນັກຂັດຕະລຶກ (ເທົ່າຂອງຄ່າແຮງ/ຊມ.)',
-        allowMorningLabel: 'ເບ້ຍເວນເຊົ້າ', allowAfternoonLabel: 'ເບ້ຍເວນບ່າຍ', allowNightLabel: 'ເບ້ຍເວນເດິກ',
-        otSumTitle: 'ຍອດສະສົມເດືອນນີ້ (OT + ເບ້ຍລ້ຽງ)',
-        otBreakdownFmt: (ot, c) => `OT ${ot} ຊມ. · ເບ້ຍລ້ຽງ ${c} ເວນ`,
-        notifCardTitle: 'ແຈ້ງເຕືອນກ່ອນເລີ່ມເວນ & ນັດໝາຍ', notifCardSub: 'ແຈ້ງເຕືອນຜ່ານບຣາວເຊີ ແລະ ໃນໄຟລ໌ປະຕິທິນ .ics',
-        shiftRemindLabel: 'ແຈ້ງເຕືອນເວນກ່ອນເລີ່ມ', taskRemindLabel: 'ແຈ້ງເຕືອນ To-Do ກ່ອນເລີ່ມ',
-        notifPermBtn: '🔔 ເປີດສິດການແຈ້ງເຕືອນເທິງບຣາວເຊີ',
-        icsCardTitle: '📲 ສົ່ງເວນເຂົ້າປະຕິທິນມືຖື',
-        icsCardDesc: 'ດາວໂຫຼດໄຟລ໌ປະຕິທິນ <span class="font-num font-bold">.ics</span> ເພື່ອເປີດໃນ Apple Calendar ຫຼື Google Calendar ໄດ້ທັນທີ',
-        icsExportBtn: 'ດາວໂຫຼດໄຟລ໌ປະຕິທິນ .ics',
-        pwaCardTitle: 'ຕິດຕັ້ງເປັນແອັບເທິງໜ້າຈໍຫຼັກ 📱',
-        pwaCardDesc: 'ເພີ່ມໄວ້ທີ່ໜ້າຈໍຫຼັກເພື່ອໃຊ້ແບບເຕັມຈໍ:<br>• <b>iPhone (Safari):</b> ກົດ <b>Share</b> ແລ້ວເລືອກ <b>Add to Home Screen</b><br>• <b>Android (Chrome):</b> ກົດ <b>⋮</b> ແລ້ວເລືອກ <b>Install App</b>',
-        nativePwaInstallBtn: '📲 ຕິດຕັ້ງແອັບ ວັນເວນ ລົງມືຖືທັນທີ',
-        backupLabel: 'ສຳຮອງ / ກູ້ຄືນຂໍ້ມູນຕາຕະລາງ', backupBtn: 'ສົ່ງອອກ JSON', importBtn: 'ນຳເຂົ້າ JSON',
-        guideCardTitle: '📖 ວິທີການໃຊ້ງານ',
-        guideCardDesc: 'ເບິ່ງຄູ່ມືເລີ່ມຕົ້ນໃຊ້ງານ ການລົງຕາຕະລາງເວນ ບັນທຶກໂອທີ ການຈັດການວັນລາ ແລະ ການແຊຣ໌ຕາຕະລາງກັບທີມ',
-        guideLinkBtn: 'ເປີດຄູ່ມືເທິງເວັບໄຊ ວັນເວນ ↗',
-        profileModalTitle: 'ແກ້ໄຂໂປຣໄຟລ໌', profileNameLabel: 'ຊື່ຫຼິ້ນ / ຊື່ສະແດງໃນທີມ', profileDeptLabel: 'ພະແນກ / ສາຍງານ',
-        langSectionTitle: 'ພາສາ / Language',
-        themeSectionTitle: 'ໂໝດສະແດງຜົນ & ໂທນສີພາສເທລ', themeSectionSub: 'ເລືອກໂໝດສະຫວ່າງ/ມືດ ແລະ ສີພາສເທລ',
-        lightModeBtn: '☀️ ໂໝດສະຫວ່າງ', darkModeBtn: '🌙 ໂໝດມືດ', pastelAccentLabel: 'ສີພາສເທລຫຼັກ',
-        saveProfileBtn: 'ບັນທຶກໂປຣໄຟລ໌',
-        accountSectionTitle: 'ຈັດການບັນຊີ ແລະ ຂໍ້ມູນໃນເຄື່ອງ',
-        logoutBtn: '🚪 ອອກຈາກລະບົບ', deleteAllInitBtn: '🗑️ ລຶບຂໍ້ມູນທັງໝົດ',
-        deleteConfirmText: '⚠️ ຢືນຢັນການລຶບຂໍ້ມູນທັງໝົດ? ຕາຕະລາງເວນ ໂອທີ ວັນລາ ແລະ ໂປຣໄຟລ໌ໃນເຄື່ອງນີ້ຈະຖືກລຶບຖາວອນ.',
-        deleteCancelBtn: 'ຍົກເລີກ', deleteConfirmBtn: 'ຢືນຢັນລຶບຂໍ້ມູນ',
-        quickModalTitle: 'ເພີ່ມດ່ວນ',
-        quickShiftTitle: 'ລົງເວນ / ແກ້ໄຂມື້ນີ້', quickShiftSub: 'ເລືອກກະ ຫຼື ປັບເວລາເອງ',
-        quickOtTitle: 'ບັນທຶກໂອທີ (OT)', quickOtSub: 'ລົງຊົ່ວໂມງ OT ວັນປົກກະຕິ/ວັນພັກ',
-        quickBulkTitle: 'ລົງເວນທັງເດືອນ', quickBulkSub: 'ເລືອກວັນໃນອາທິດລົງລວດດຽວ',
-        quickLeaveTitle: 'ບັນທຶກວັນລາ', quickLeaveSub: 'ລາປ່ວຍ / ລາກິດ / ພັກຮ້ອນ',
-        otModalTitle: 'ບັນທຶກໂອທີ (OT) ⏱️', otModalSub: 'ບັນທຶກຊົ່ວໂມງເຮັດວຽກລ່ວງເວລາ ແລະ ຄຳນວນຄ່າ OT ອັດຕະໂນມັດ',
-        otModalDateLabel: 'ວັນທີເຮັດໂອທີ', otModalHoursLabel: 'ຈຳນວນຊົ່ວໂມງ OT',
-        otModalTypeLabel: 'ປະເພດເຣດ OT',
-        otOptWork: 'OT ວັນເຮັດວຽກປົກກະຕິ',
-        otOptHoliday: 'OT ວັນພັກ / ນັກຂັດຕະລຶກ',
-        otModalNoteLabel: 'ໝາຍເຫດ', otModalSaveBtn: 'ບັນທຶກຊົ່ວໂມງ OT',
-        dayEditorSub: 'ເລືອກຮູບແບບເວນ/ກະ ກຳນົດເວລາເອງ ຫຼື ບັນທຶກໂອທີ',
-        dayCustomSectionTitle: 'ກຳນົດເວລາເຂົ້າ–ອອກ & ໂອທີ', dayAutoCalcHint: 'ຄຳນວນຊົ່ວໂມງອັດຕະໂນມັດ',
-        dayStartLabel: 'ເວລາເລີ່ມ', dayEndLabel: 'ເວລາເລີກ', dayNameLabel: 'ຊື່ເວນ/ກະ',
-        dayOtLabel: 'ໂອທີ (ຊມ.)', dayOtRateLabel: 'ເຣດ OT',
-        dayOptWork: 'ວັນເຮັດວຽກ', dayOptHoliday: 'ວັນພັກ',
-        dayNoteLabel: 'ໂນ້ຕສ່ວນຕົວ (ບໍ່ສະແດງໃຫ້ທີມເຫັນ)',
-        dayClearBtn: 'ລ້າງມື້ນີ້', daySaveBtn: 'ບັນທຶກຕາຕະລາງມື້ນີ້',
-        bulkSelectLabel: 'ເລືອກຮູບແບບເວນ/ກະ', bulkTimeTitle: 'ປັບເວລາເຂົ້າ–ອອກ',
-        bulkStartLabel: 'ເວລາເຂົ້າ', bulkEndLabel: 'ເວລາອອກ', bulkDowLabel: 'ເລືອກວັນໃນອາທິດທີ່ຕ້ອງການລົງ',
-        bulkApplyBtn: 'ລົງຕາຕະລາງທັງເດືອນທີ່ເລືອກ',
-        bulkCopyPrevBtn: '📋 ຄັດລອກຕາຕະລາງເວນຈາກເດືອນທີ່ແລ້ວ',
-        leaveModalTitle: 'ຈັດການວັນລາ & ປະເພດການລາ', leaveModalSub: 'ແກ້ໄຂໂຄຕ້າ ບັນທຶກວັນລາ ຫຼື ເພີ່ມປະເພດໃໝ່',
-        leaveRecordHeading: 'ບັນທຶກວັນລາລົງປະຕິທິນ', leaveTypeFieldLabel: 'ປະເພດການລາ',
-        leaveDateFieldLabel: 'ວັນທີລາ', leaveDurFieldLabel: 'ໄລຍະເວລາ',
-        leaveDurFull: 'ເຕັມມື້ (1 ມື້)', leaveDurHalf: 'ເຄິ່ງມື້ (0.5 ມື້)',
-        leaveReasonFieldLabel: 'ເຫດຜົນສ່ວນຕົວ', leaveSubmitBtn: 'ບັນທຶກວັນລາ',
-        leaveAddCustomHeading: '+ ເພີ່ມປະເພດການລາໃໝ່', leaveAddCustomBtn: 'ເພີ່ມປະເພດການລາ',
-        tplModalTitle: 'ຮູບແບບເວນ/ກະເລີ່ມຕົ້ນ', tplModalSub: 'ກົດ “ແກ້ໄຂ” ທີ່ເວນທີ່ຕ້ອງການເພື່ອປັບຊື່ ແລະ ເວລາ',
-        taskModalTitle: 'ເພີ່ມ To-Do / ນັດໝາຍມື້ນີ້', taskNameLabel: 'ລາຍການທີ່ຕ້ອງເຮັດ',
-        taskTimeLabel: 'ເວລາ (ບໍ່ບັງຄັບ)', taskAddBtn: 'ເພີ່ມລາຍການ',
-        supportModalTitle: 'ສະໜັບສະໜູນຜູ້ພັດທະນາ ☕', supportModalSub: 'ສົມທົບທຶນຄ່າກາເຟໃຫ້ ວັນເວນ · WanWern',
-        copyPromptPayBtn: 'ຄັດລອກລະຫັດ PromptPay',
-        months: ['ມັງກອນ','ກຸມພາ','ມີນາ','ເມສາ','ພຶດສະພາ','ມິຖຸນາ','ກໍລະກົດ','ສິງຫາ','ກັນຍາ','ຕຸລາ','ພະຈິກ','ທັນວາ'],
-        dows: ['ອາ','ຈ','ອ','ພ','ພຫ','ສ','ສ']
-      },
-      zh: {
-        greetPrefix: '',
-        greetMorning: '早上好 ☀️', greetAfternoon: '下午好 🌤️', greetEvening: '晚上好 🌙',
-        dailyQuote: '“管理好时间，生活就会轻松一半。”', statusReady: '准备就绪',
-        monthPrefix: '', hoursUnit: '小时', workWord: '工作', offWord: '休息', daysUnit: '天',
-        otAccLabel: '累计加班', viewMonthLink: '查看本月排班',
-        leaveQuotaTitle: '剩余假期额度', leaveAddLink: '+ 添加假期 / 记录',
-        todayWord: '今天', todayEmptyTitle: '今天尚未排班',
-        todayEmptySub: '点击设置上下班时间、记录加班或设为休息日',
-        todayEmptyBadge: '空闲', todayNoNote: '无备注',
-        dayPassedFmt: (p) => `今天已过去 ${p}%`,
-        dayLeftFmt: (h, m) => `今天剩余 ${h} 小时 ${m} 分钟`,
-        todoTitle: '今日待办', todoItemsUnit: '项', todoAdd: '+ 添加待办',
-        todoEmpty: '今日暂无待办，点击 + 添加待办 设置提醒',
-        navHome: '首页', navCal: '排班', navTeam: '团队', navMore: '更多',
-        calTitle: '排班日历', calSub: '点击日期记录上下班时间或加班',
-        calBulkBtn: '⚡ 批量排班', editBtn: '编辑', saveBtn: '保存', cancelBtn: '取消',
-        calNoShift: '暂无排班记录',
-        calSummaryFmt: (h, ot, off) => `工作 ${h}小时 · 加班 ${ot}小时 · 休息 ${off}天`,
-        legendMorning: '早班', legendAfternoon: '中班', legendNight: '夜班', legend12: '12小时/特殊班', legendOff: '休息日',
-        teamTitle: '团队排班表', teamSub: '共享班次并匹配共同休息日（自动隐藏私人备注）',
-        teamInviteLabel: '您的团队邀请码', teamCopy: '复制', teamNewCode: '生成新码',
-        teamJoinPlaceholder: '输入好友团队码 例如 WW-1234', teamJoinBtn: '加入',
-        teamMatchTitle: '本月团队共同休息日 🎉', teamTodayHeading: '选定日期团队排班',
-        teamYouBadge: '我', teamOffStatus: '休息中', teamNoCommonOff: '本月暂无团队共同休息日',
-        editProfile: '编辑资料',
-        toolOtTitle: '记录加班 (OT)', toolOtSub: '记录每日加班时长',
-        toolShiftTitle: '班次与时间模板', toolShiftSub: '设置默认上下班时间',
-        toolLeaveTitle: '请假与额度', toolLeaveSub: '添加假种 / 记录请假',
-        toolSupportTitle: '支持开发者', toolSupportSub: 'PromptPay 请喝咖啡',
-        otCardTitle: '加班费 (OT) & 班次津贴', otCardSub: '根据本月实际排班和加班时长自动计算',
-        salaryLabel: '月薪 (元/月)', hourlyLabel: '时薪 (留空=月薪÷30÷8)',
-        otFlatLabel: '工作日加班 (固定时薪或留空)', otFlatPlaceholder: '输入金额',
-        otWorkMultLabel: '或工作日加班倍数 (倍)',
-        otHolidayMultLabel: '节假日/休息日加班倍数 (按月薪时薪倍数)',
-        allowMorningLabel: '早班津贴', allowAfternoonLabel: '中班津贴', allowNightLabel: '夜班津贴',
-        otSumTitle: '本月额外收入总计 (OT + 津贴)',
-        otBreakdownFmt: (ot, c) => `加班 ${ot} 小时 · 津贴 ${c} 班次`,
-        notifCardTitle: '班前与待办提醒', notifCardSub: '打开应用时浏览器提醒，并在 .ics 日历文件中内置闹钟',
-        shiftRemindLabel: '班次开始前提醒', taskRemindLabel: '待办开始前提醒',
-        notifPermBtn: '🔔 开启浏览器通知权限',
-        icsCardTitle: '📲 导出到手机日历',
-        icsCardDesc: '下载 <span class="font-num font-bold">.ics</span> 日历文件（包含未来90天排班及提醒），可直接导入 Apple 或 Google 日历。',
-        icsExportBtn: '下载 .ics 日历文件',
-        pwaCardTitle: '添加到手机主屏幕 📱',
-        pwaCardDesc: '添加到主屏幕即可全屏离线使用：<br>• <b>iPhone (Safari):</b> 点击 <b>分享</b> → <b>添加到主屏幕</b><br>• <b>Android (Chrome):</b> 点击右上角 <b>⋮</b> → <b>安装应用</b>',
-        nativePwaInstallBtn: '📲 立即安装 WanWern 应用',
-        backupLabel: '备份 / 恢复排班数据', backupBtn: '导出 JSON', importBtn: '导入 JSON',
-        guideCardTitle: '📖 使用指南',
-        guideCardDesc: '在官方网站查看排班记录、加班计算、假期管理及团队共享的完整使用教程。',
-        guideLinkBtn: '前往 WanWern 官网查看教程 ↗',
-        profileModalTitle: '编辑个人资料', profileNameLabel: '昵称 / 团队显示名称', profileDeptLabel: '部门 / 行业',
-        langSectionTitle: '语言 / Language',
-        themeSectionTitle: '显示模式与柔和色调', themeSectionSub: '选择浅色/深色模式及主色调',
-        lightModeBtn: '☀️ 浅色模式', darkModeBtn: '🌙 深色模式', pastelAccentLabel: '主色调',
-        saveProfileBtn: '保存资料',
-        accountSectionTitle: '账户与本地数据管理',
-        logoutBtn: '🚪 退出登录', deleteAllInitBtn: '🗑️ 删除所有数据',
-        deleteConfirmText: '⚠️ 确认删除所有数据？此设备上的所有排班、加班、假期及个人资料将被永久清除且无法恢复。',
-        deleteCancelBtn: '取消', deleteConfirmBtn: '确认删除',
-        quickModalTitle: '快速添加',
-        quickShiftTitle: '记录 / 修改今日班次', quickShiftSub: '选择预设班次或自定义时间',
-        quickOtTitle: '记录加班 (OT)', quickOtSub: '记录工作日或节假日加班',
-        quickBulkTitle: '整月批量排班', quickBulkSub: '按星期批量应用班次',
-        quickLeaveTitle: '记录请假', quickLeaveSub: '病假 / 事假 / 年假 / 自定义',
-        otModalTitle: '记录加班 (OT) ⏱️', otModalSub: '记录加班小时数并自动计算加班费',
-        otModalDateLabel: '加班日期', otModalHoursLabel: '加班时长 (小时)',
-        otModalTypeLabel: '加班费率类型',
-        otOptWork: '工作日加班 (按固定时薪或倍数)',
-        otOptHoliday: '节假日 / 休息日加班 (按基础时薪倍数)',
-        otModalNoteLabel: '备注', otModalSaveBtn: '保存加班时长',
-        dayEditorSub: '选择预设班次、自定义时间或记录加班',
-        dayCustomSectionTitle: '自定义上下班时间 & 加班', dayAutoCalcHint: '自动计算工时',
-        dayStartLabel: '开始时间', dayEndLabel: '结束时间', dayNameLabel: '班次名称',
-        dayOtLabel: '加班 (小时)', dayOtRateLabel: '加班费率',
-        dayOptWork: '工作日', dayOptHoliday: '节假日',
-        dayNoteLabel: '私人备注（团队不可见）',
-        dayClearBtn: '清除当日', daySaveBtn: '保存当日排班',
-        bulkSelectLabel: '选择班次模板', bulkTimeTitle: '调整上下班时间',
-        bulkStartLabel: '上班时间', bulkEndLabel: '下班时间', bulkDowLabel: '选择需要排班的星期',
-        bulkApplyBtn: '应用到所选月份',
-        bulkCopyPrevBtn: '📋 复制上个月的排班表',
-        leaveModalTitle: '管理请假与假期类型', leaveModalSub: '修改假期额度、记录请假或添加自定义假种',
-        leaveRecordHeading: '在日历中记录请假', leaveTypeFieldLabel: '请假类型',
-        leaveDateFieldLabel: '请假日期', leaveDurFieldLabel: '请假时长',
-        leaveDurFull: '全天 (1 天)', leaveDurHalf: '半天 (0.5 天)',
-        leaveReasonFieldLabel: '私人原因', leaveSubmitBtn: '保存请假',
-        leaveAddCustomHeading: '+ 添加新请假类型', leaveAddCustomBtn: '添加假种',
-        tplModalTitle: '默认班次模板', tplModalSub: '点击对应班次的“编辑”以修改名称和默认时间',
-        taskModalTitle: '添加今日待办 / 提醒', taskNameLabel: '待办事项',
-        taskTimeLabel: '时间（可选）', taskAddBtn: '添加事项',
-        supportModalTitle: '支持开发者 ☕', supportModalSub: '请开发者喝杯咖啡，支持 WanWern 持续更新',
-        copyPromptPayBtn: '复制 PromptPay 号码',
-        months: ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'],
-        dows: ['日','一','二','三','四','五','六']
-      }
-    };
-
-    const DEFAULT_DATA = {
-      isRegistered: false,
-      industry: 'hospital',
-      lang: 'th',
-      profile: { name: 'กอล์ฟ', dept: 'โรงพยาบาล / คลินิก', avatar: '🧑‍⚕️' },
-      theme: { dark: false, primary: '#2A5C55', primaryLight: '#E3F1EE' },
-      teamCode: 'WW-8492',
-      templates: [
-        { id: 'morning', title: 'เวรเช้า', start: '08:00', end: '17:00', bg: '#CBE8DE', text: '#164A3B' },
-        { id: 'afternoon', title: 'เวรบ่าย', start: '13:00', end: '22:00', bg: '#FDE2D6', text: '#7C3219' },
-        { id: 'night', title: 'เวรดึก', start: '18:00', end: '06:00', bg: '#D9E8FC', text: '#1B4378' },
-        { id: 'shift12', title: 'เวร 12 ชม.', start: '08:00', end: '20:00', bg: '#F9ECCB', text: '#6D4D0B' },
-        { id: 'off', title: 'วันหยุด (Day Off)', start: '', end: '', bg: '#E8E5DF', text: '#4B4E4B', isOff: true }
-      ],
-      leaveTypes: [
-        { key: 'sick', name: 'ลาป่วย', total: 30, used: 0, color: '#D9534F' },
-        { key: 'personal', name: 'ลากิจ', total: 6, used: 0, color: '#E07A38' },
-        { key: 'vacation', name: 'พักร้อน', total: 6, used: 0, color: '#2A7B5C' }
-      ],
-      finance: {
-        salary: 0,
-        hourlyRate: 0,
-        otFlatRate: 0,
-        otWorkMult: 1.5,
-        otHolidayMult: 2,
-        allowMorning: 0,
-        allowAfternoon: 0,
-        allowNight: 0
-      },
-      reminders: { shiftMins: 60, taskMins: 30 },
-      entries: {},
-      tasks: {},
-      timetable: { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 0: [] },
-      teamMembers: [
-        { id: 'm1', name: 'เมย์ (May)', dept: 'พยาบาลเวรเช้า-บ่าย', avatar: '👩‍⚕️', pattern: ['morning', 'morning', 'afternoon', 'off', 'night', 'off', 'morning'] },
-        { id: 'm2', name: 'ต้น (Ton)', dept: 'ทีมกะหมุนเวียน', avatar: '🧑‍🔧', pattern: ['afternoon', 'night', 'off', 'off', 'morning', 'morning', 'afternoon'] }
-      ]
-    };
-
-    const INDUSTRY_PRESETS = {
-      hospital: {
-        dept: 'โรงพยาบาล / คลินิก',
-        avatar: '🧑‍⚕️',
-        templates: [
-          { id: 'morning', title: 'เวรเช้า', start: '08:00', end: '16:00', bg: '#CBE8DE', text: '#164A3B' },
-          { id: 'afternoon', title: 'เวรบ่าย', start: '16:00', end: '00:00', bg: '#FDE2D6', text: '#7C3219' },
-          { id: 'night', title: 'เวรดึก', start: '00:00', end: '08:00', bg: '#D9E8FC', text: '#1B4378' },
-          { id: 'shift12', title: 'เวร 12 ชม.', start: '08:00', end: '20:00', bg: '#F9ECCB', text: '#6D4D0B' },
-          { id: 'off', title: 'วันหยุด (Day Off)', start: '', end: '', bg: '#E8E5DF', text: '#4B4E4B', isOff: true }
-        ]
-      },
-      factory: {
-        dept: 'โรงงาน / สายการผลิต',
-        avatar: '👷‍♂️',
-        templates: [
-          { id: 'morning', title: 'กะเช้า', start: '08:00', end: '17:00', bg: '#CBE8DE', text: '#164A3B' },
-          { id: 'afternoon', title: 'กะบ่าย', start: '16:00', end: '01:00', bg: '#FDE2D6', text: '#7C3219' },
-          { id: 'night', title: 'กะดึก', start: '20:00', end: '05:00', bg: '#D9E8FC', text: '#1B4378' },
-          { id: 'shift12', title: 'กะ 12 ชม.', start: '08:00', end: '20:00', bg: '#F9ECCB', text: '#6D4D0B' },
-          { id: 'off', title: 'วันหยุด (Day Off)', start: '', end: '', bg: '#E8E5DF', text: '#4B4E4B', isOff: true }
-        ]
-      },
-      retail: {
-        dept: 'ร้านค้า / บริการ',
-        avatar: '🧑‍🍳',
-        templates: [
-          { id: 'morning', title: 'กะเปิดร้าน', start: '09:00', end: '18:00', bg: '#CBE8DE', text: '#164A3B' },
-          { id: 'afternoon', title: 'กะกลางวัน', start: '11:00', end: '20:00', bg: '#FDE2D6', text: '#7C3219' },
-          { id: 'night', title: 'กะปิดร้าน', start: '13:00', end: '22:00', bg: '#D9E8FC', text: '#1B4378' },
-          { id: 'shift12', title: 'กะเต็มวัน', start: '10:00', end: '22:00', bg: '#F9ECCB', text: '#6D4D0B' },
-          { id: 'off', title: 'วันหยุด (Day Off)', start: '', end: '', bg: '#E8E5DF', text: '#4B4E4B', isOff: true }
-        ]
-      },
-      office: {
-        dept: 'ออฟฟิศ / ทั่วไป',
-        avatar: '🧑‍💼',
-        templates: [
-          { id: 'morning', title: 'งานปกติ', start: '09:00', end: '18:00', bg: '#CBE8DE', text: '#164A3B' },
-          { id: 'afternoon', title: 'เข้าสาย-เลิกค่ำ', start: '10:00', end: '19:00', bg: '#FDE2D6', text: '#7C3219' },
-          { id: 'night', title: 'สแตนด์บายค่ำ', start: '14:00', end: '23:00', bg: '#D9E8FC', text: '#1B4378' },
-          { id: 'shift12', title: 'Work From Home', start: '09:00', end: '18:00', bg: '#F9ECCB', text: '#6D4D0B' },
-          { id: 'off', title: 'วันหยุด (Day Off)', start: '', end: '', bg: '#E8E5DF', text: '#4B4E4B', isOff: true }
-        ]
-      },
-      teacher: {
-        dept: 'ครู / อาจารย์',
-        avatar: '👩‍🏫',
-        templates: [
-          { id: 'morning', title: 'สอนคาบเช้า', start: '08:30', end: '12:00', bg: '#CBE8DE', text: '#164A3B' },
-          { id: 'afternoon', title: 'สอนคาบบ่าย', start: '13:00', end: '16:30', bg: '#FDE2D6', text: '#7C3219' },
-          { id: 'night', title: 'เตรียมการสอน / ตรวจงาน', start: '16:30', end: '18:00', bg: '#D9E8FC', text: '#1B4378' },
-          { id: 'shift12', title: 'เวรประจำวัน / กิจกรรมพิเศษ', start: '07:30', end: '16:30', bg: '#F9ECCB', text: '#6D4D0B' },
-          { id: 'off', title: 'วันหยุด (Day Off)', start: '', end: '', bg: '#E8E5DF', text: '#4B4E4B', isOff: true }
-        ]
-      }
-    };
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('wernnai_soft_pastel_v1');
-        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
-        const parsed = JSON.parse(raw);
-        return {
-          ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
-          ...parsed,
-          isRegistered: parsed.isRegistered !== undefined ? parsed.isRegistered : true,
-          profile: { ...DEFAULT_DATA.profile, ...(parsed.profile || {}) },
-          theme: { ...DEFAULT_DATA.theme, ...(parsed.theme || {}) },
-          finance: { ...DEFAULT_DATA.finance, ...(parsed.finance || {}) },
-          reminders: { ...DEFAULT_DATA.reminders, ...(parsed.reminders || {}) },
-          timetable: { ...DEFAULT_DATA.timetable, ...(parsed.timetable || {}) }
-        };
-      } catch (e) {
-        return JSON.parse(JSON.stringify(DEFAULT_DATA));
-      }
-    }
-
-    let state = loadState();
-    let currentTab = 'home';
-    const _now = new Date();
-    let calYear = _now.getFullYear();
-    let calMonth = _now.getMonth();
-    let selectedDateKey = todayKey();
-    let editingDateKey = todayKey();
-    let bulkSelectedTemplateId = 'morning';
-    let editingTemplateId = null;
-    let obSelectedAvatar = state.profile.avatar || '🧑‍⚕️';
-    let obSelectedIndustry = state.industry || 'hospital';
-    let tempAvatar = state.profile.avatar;
-    let activeTimetableDow = 1;
-
-    function tDict() {
-      return I18N[state.lang] || I18N.th;
-    }
-
-    function checkOnboardingVisibility() {
-      const obEl = document.getElementById('onboardingScreen');
-      if (!obEl) return;
-      if (!state.isRegistered) {
-        obEl.classList.remove('hidden');
-        document.getElementById('obNameInput').value = state.profile.name === 'กอล์ฟ' ? '' : state.profile.name;
-        updateOnboardingLangStyles();
-      } else {
-        obEl.classList.add('hidden');
-      }
-    }
-
-    function setOnboardingLang(lang) {
-      state.lang = lang;
-      applyLanguageTexts();
-      updateOnboardingLangStyles();
-    }
-
-    function updateOnboardingLangStyles() {
-      const obTexts = {
-        th: {
-          title: 'ยินดีต้อนรับสู่ วันเวร · WanWern',
-          sub: 'ตั้งค่าโปรไฟล์และเลือกรูปแบบสายงานของคุณก่อนเริ่มใช้งาน',
-          avatar: 'เลือกรูปประจำตัว',
-          nameLabel: 'ชื่อเล่น / ชื่อแสดงในทีม',
-          namePh: 'กรอกชื่อของคุณ',
-          ind: 'เลือกรูปแบบสายงาน (ปรับชุดกะและคำเรียกอัตโนมัติ)',
-          hT: 'โรงพยาบาล / คลินิก', hS: 'เวรเช้า · เวรบ่าย · เวรดึก',
-          fT: 'โรงงาน / สายการผลิต', fS: 'กะเช้า · กะบ่าย · กะดึก',
-          rT: 'ร้านค้า / บริการ', rS: 'กะเปิดร้าน · กลางวัน · ปิดร้าน',
-          oT: 'ออฟฟิศ / ทั่วไป', oS: 'งานปกติ · กะยืดหยุ่น',
-          tcT: 'ครู / อาจารย์', tcS: 'คาบเช้า · คาบบ่าย · ตารางสอนรายสัปดาห์',
-          btn: 'เริ่มต้นใช้งาน วันเวร →'
-        },
-        en: {
-          title: 'Welcome to WanWern',
-          sub: 'Set up your profile and work type before getting started',
-          avatar: 'Choose Your Avatar',
-          nameLabel: 'Nickname / Team Display Name',
-          namePh: 'Enter your name',
-          ind: 'Select Work Industry (Auto-configures shift presets)',
-          hT: 'Hospital / Clinic', hS: 'Morning · Afternoon · Night',
-          fT: 'Factory / Manufacturing', fS: 'Shift A · Shift B · Night Shift',
-          rT: 'Retail / Hospitality', rS: 'Opening · Mid · Closing',
-          oT: 'Office / General', oS: 'Regular · Flexible Hours',
-          tcT: 'Teacher / Instructor', tcS: 'Morning · Afternoon · Weekly Timetable',
-          btn: 'Start Using WanWern →'
-        },
-        my: {
-          title: 'WanWern မှ ကြိုဆိုပါသည်',
-          sub: 'စတင်အသုံးမပြုမီ ပရိုဖိုင်နှင့် လုပ်ငန်းအမျိုးအစား သတ်မှတ်ပါ',
-          avatar: 'ပရိုဖိုင်ပုံ ရွေးချယ်ပါ',
-          nameLabel: 'အမည် / အဖွဲ့တွင်းပြသမည့်အမည်',
-          namePh: 'သင့်အမည်ကို ထည့်ပါ',
-          ind: 'လုပ်ငန်းအမျိုးအစား ရွေးချယ်ပါ',
-          hT: 'ဆေးရုံ / ဆေးခန်း', hS: 'မနက်ဆိုင်း · နေ့လယ်ဆိုင်း · ညဆိုင်း',
-          fT: 'စက်ရုံ / အလုပ်ရုံ', fS: 'မနက်ဂျူတီ · ညနေဂျူတီ · ညဂျူတီ',
-          rT: 'ဆိုင် / ဝန်ဆောင်မှု', rS: 'ဆိုင်ဖွင့် · နေ့လယ် · ဆိုင်ပိတ်',
-          oT: 'ရုံး / အထွေထွေ', oS: 'ပုံမှန်ချိန် · အချိန်ညှိနှိုင်း',
-          tcT: 'ဆရာ / ဆရာမ', tcS: 'မနက်ချိန် · နေ့လယ်ချိန် · အပတ်စဉ်သင်ခန်းစာဇယား',
-          btn: 'WanWern စတင်အသုံးပြုမည် →'
-        },
-        lo: {
-          title: 'ຍິນດີຕ້ອນຮັບສູ່ ວັນເວນ · WanWern',
-          sub: 'ຕັ້ງຄ່າໂປຣໄຟລ໌ ແລະ ເລືອກຮູບແບບສາຍງານກ່ອນເລີ່ມໃຊ້ງານ',
-          avatar: 'ເລືອກຮູບປະຈຳຕົວ',
-          nameLabel: 'ຊື່ຫຼິ້ນ / ຊື່ສະແດງໃນທີມ',
-          namePh: 'ປ້ອນຊື່ຂອງທ່ານ',
-          ind: 'ເລືອກຮູບແບບສາຍງານ',
-          hT: 'ໂຮງໝໍ / ຄລີນິກ', hS: 'ເວນເຊົ້າ · ເວນບ່າຍ · ເວນເດິກ',
-          fT: 'ໂຮງງານ / ສາຍການຜະລິດ', fS: 'ກະເຊົ້າ · ກະບ່າຍ · ກະເດິກ',
-          rT: 'ຮ້ານຄ້າ / ບໍລິການ', rS: 'ກະເປີດຮ້ານ · ກາງວັນ · ປິດຮ້ານ',
-          oT: 'ອອບຟິດ / ທົ່ວໄປ', oS: 'ວຽກປົກກະຕິ · ກະຍືດຫຍຸ່ນ',
-          tcT: 'ຄູ / ອາຈານ', tcS: 'ຄາບເຊົ້າ · ຄາບບ່າຍ · ຕາຕະລາງສອນປະຈຳອາທິດ',
-          btn: 'ເລີ່ມຕົ້ນໃຊ້ງານ ວັນເວນ →'
-        },
-        zh: {
-          title: '欢迎使用 WanWern · วันเวร',
-          sub: '开始前请设置个人资料并选择工作行业类型',
-          avatar: '选择头像',
-          nameLabel: '昵称 / 团队显示名称',
-          namePh: '请输入您的名称',
-          ind: '选择工作行业（自动匹配班次预设）',
-          hT: '医院 / 诊所', hS: '早班 · 中班 · 夜班',
-          fT: '工厂 / 制造业', fS: '白班 · 中班 · 夜班',
-          rT: '零售 / 服务业', rS: '早班 · 中班 · 晚班',
-          oT: '办公室 / 通用', oS: '常规班 · 弹性班次',
-          tcT: '教师 / 讲师', tcS: '上午课 · 下午课 · 每周课程表',
-          btn: '开始使用 WanWern →'
-        }
-      }[state.lang || 'th'];
-
-      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      setT('obTitle', obTexts.title);
-      setT('obSub', obTexts.sub);
-      setT('obAvatarLabel', obTexts.avatar);
-      setT('obNameLabel', obTexts.nameLabel);
-      const nameIn = document.getElementById('obNameInput');
-      if (nameIn) nameIn.placeholder = obTexts.namePh;
-      setT('obIndustryLabel', obTexts.ind);
-      setT('obIndHospTitle', obTexts.hT); setT('obIndHospSub', obTexts.hS);
-      setT('obIndFactTitle', obTexts.fT); setT('obIndFactSub', obTexts.fS);
-      setT('obIndRetTitle', obTexts.rT); setT('obIndRetSub', obTexts.rS);
-      setT('obIndOffTitle', obTexts.oT); setT('obIndOffSub', obTexts.oS);
-      setT('obIndTeachTitle', obTexts.tcT); setT('obIndTeachSub', obTexts.tcS);
-      setT('obStartBtn', obTexts.btn);
-
-      document.querySelectorAll('.ob-lang-btn').forEach(btn => {
-        if (btn.dataset.lang === (state.lang || 'th')) {
-          btn.style.background = 'var(--primary)';
-          btn.style.color = '#FFFFFF';
-        } else {
-          btn.style.background = 'var(--surface)';
-          btn.style.color = 'var(--ink)';
-        }
-      });
-    }
-
-    function selectObAvatar(emoji, btnEl) {
-      obSelectedAvatar = emoji;
-      document.querySelectorAll('.ob-avatar-opt').forEach(b => {
-        b.style.background = 'rgba(0,0,0,0.05)';
-        b.style.borderColor = 'transparent';
-      });
-      if (btnEl) {
-        btnEl.style.background = 'var(--primary-light)';
-        btnEl.style.borderColor = 'var(--primary)';
-      }
-    }
-
-    function selectObIndustry(indKey, cardEl) {
-      obSelectedIndustry = indKey;
-      document.querySelectorAll('.ob-ind-card').forEach(c => {
-        c.style.background = 'var(--surface-soft)';
-        c.style.borderColor = 'transparent';
-      });
-      if (cardEl) {
-        cardEl.style.background = 'var(--primary-light)';
-        cardEl.style.borderColor = 'var(--primary)';
-      }
-      const preset = INDUSTRY_PRESETS[indKey];
-      if (preset) {
-        obSelectedAvatar = preset.avatar;
-        document.querySelectorAll('.ob-avatar-opt').forEach(b => {
-          const match = b.textContent.trim() === preset.avatar;
-          b.style.background = match ? 'var(--primary-light)' : 'rgba(0,0,0,0.05)';
-          b.style.borderColor = match ? 'var(--primary)' : 'transparent';
-        });
-      }
-    }
-
-    function completeOnboarding() {
-      const nameVal = document.getElementById('obNameInput').value.trim();
-      const preset = INDUSTRY_PRESETS[obSelectedIndustry] || INDUSTRY_PRESETS.hospital;
-      const defaultNames = {
-        th: 'ผู้ใช้งาน',
-        en: 'Member',
-        my: 'အသုံးပြုသူ',
-        lo: 'ຜູ້ໃຊ້ງານ',
-        zh: '用户'
-      };
-      state.isRegistered = true;
-      state.industry = obSelectedIndustry;
-      state.profile.name = nameVal || (defaultNames[state.lang] || 'ผู้ใช้งาน');
-      state.profile.dept = preset.dept;
-      state.profile.avatar = obSelectedAvatar;
-      state.templates = JSON.parse(JSON.stringify(preset.templates));
-      document.getElementById('onboardingScreen').classList.add('hidden');
-      saveState();
-      showToast(`${state.profile.name} ✓`);
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-    }
-
-    function todayKey() {
-      const d = new Date();
-      return formatDateKey(d.getFullYear(), d.getMonth(), d.getDate());
-    }
-
-    function formatDateKey(y, m, d) {
-      return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    }
-
-    function parseDateKey(key) {
-      const [y, m, d] = key.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function formatFriendlyDate(key) {
-      const dict = tDict();
-      const dt = parseDateKey(key);
-      return `${dict.dows[dt.getDay()]}. ${dt.getDate()} ${dict.months[dt.getMonth()]}`;
-    }
-
-    function calcDurationHours(start, end) {
-      if (!start || !end) return 0;
-      const [sh, sm] = start.split(':').map(Number);
-      const [eh, em] = end.split(':').map(Number);
-      let diff = (eh * 60 + em) - (sh * 60 + sm);
-      if (diff <= 0) diff += 24 * 60;
-      return Math.round((diff / 60) * 10) / 10;
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      ['home', 'calendar', 'team', 'more'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-        const navBtn = document.getElementById(`nav-${t}`);
-        if (t === tab) {
-          navBtn.style.color = 'var(--primary)';
-          navBtn.classList.add('font-bold');
-        } else {
-          navBtn.style.color = 'var(--muted)';
-          navBtn.classList.remove('font-bold');
-        }
-      });
-      if (tab === 'calendar') renderCalendar();
-      if (tab === 'team') renderTeam();
-    }
-
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-    function openQuickAddMenu() { openModal('modal-quick'); }
-
-    function applyLanguageTexts() {
-      const d = tDict();
-      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
-
-      setTxt('greetingPrefix', d.greetPrefix);
-      setTxt('dailyQuote', d.dailyQuote);
-      setHtml('statusReadyText', `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> ${d.statusReady}`);
-
-      setTxt('homeHoursUnit', d.hoursUnit);
-      setTxt('homeWorkWord', d.workWord);
-      setTxt('homeOffWord', d.offWord);
-      setTxt('homeDayUnit1', d.daysUnit);
-      setTxt('homeDayUnit2', d.daysUnit);
-      setTxt('homeOtAccLabel', d.otAccLabel);
-      setTxt('homeOtUnit', d.hoursUnit);
-      setTxt('homeViewMonthLink', d.viewMonthLink);
-
-      setTxt('leaveQuotaTitle', d.leaveQuotaTitle);
-      setTxt('leaveAddLink', d.leaveAddLink);
-      setTxt('todoSectionTitle', d.todoTitle);
-      setTxt('todoAddBtn', d.todoAdd);
-
-      setTxt('navHomeLabel', d.navHome);
-      setTxt('navCalLabel', d.navCal);
-      setTxt('navTeamLabel', d.navTeam);
-      setTxt('navMoreLabel', d.navMore);
-
-      setTxt('calHeaderTitle', d.calTitle);
-      setTxt('calHeaderSub', d.calSub);
-      setTxt('calBulkBtn', d.calBulkBtn);
-      setTxt('calEditBtnLabel', d.editBtn);
-
-      const dowRow = document.getElementById('calDowRow');
-      if (dowRow) dowRow.innerHTML = d.dows.map(w => `<span>${w}</span>`).join('');
-
-      const legendRow = document.getElementById('calLegendRow');
-      if (legendRow) {
-        legendRow.innerHTML = `
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#CBE8DE;"></i> ${d.legendMorning}</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#FDE2D6;"></i> ${d.legendAfternoon}</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#D9E8FC;"></i> ${d.legendNight}</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#F9ECCB;"></i> ${d.legend12}</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#E8E5DF;"></i> ${d.legendOff}</span>
-        `;
-      }
-
-      setTxt('teamHeaderTitle', d.teamTitle);
-      setTxt('teamHeaderSub', d.teamSub);
-      setTxt('teamInviteLabel', d.teamInviteLabel);
-      setTxt('teamCopyBtn', d.teamCopy);
-      setTxt('teamNewCodeBtn', d.teamNewCode);
-      const joinIn = document.getElementById('joinCodeInput');
-      if (joinIn) joinIn.placeholder = d.teamJoinPlaceholder;
-      setTxt('teamJoinBtn', d.teamJoinBtn);
-      setTxt('teamMatchTitle', d.teamMatchTitle);
-      setTxt('teamTodayHeading', d.teamTodayHeading);
-
-      setTxt('editProfileBtn', d.editProfile);
-      setTxt('toolOtTitle', d.toolOtTitle);
-      setTxt('toolOtSub', d.toolOtSub);
-      setTxt('toolShiftTitle', d.toolShiftTitle);
-      setTxt('toolShiftSub', d.toolShiftSub);
-      setTxt('toolLeaveTitle', d.toolLeaveTitle);
-      setTxt('toolLeaveSub', d.toolLeaveSub);
-      setTxt('toolSupportTitle', d.toolSupportTitle);
-      setTxt('toolSupportSub', d.toolSupportSub);
-
-      setTxt('otCardTitle', d.otCardTitle);
-      setTxt('otCardSub', d.otCardSub);
-      setTxt('salaryLabel', d.salaryLabel);
-      setTxt('hourlyLabel', d.hourlyLabel);
-      setTxt('otFlatLabel', d.otFlatLabel);
-      const otFlatIn = document.getElementById('otFlatRateInput');
-      if (otFlatIn) otFlatIn.placeholder = d.otFlatPlaceholder;
-      setTxt('otWorkMultLabel', d.otWorkMultLabel);
-      setTxt('otHolidayMultLabel', d.otHolidayMultLabel);
-      setTxt('allowMorningLabel', d.allowMorningLabel);
-      setTxt('allowAfternoonLabel', d.allowAfternoonLabel);
-      setTxt('allowNightLabel', d.allowNightLabel);
-      setTxt('otSumTitle', d.otSumTitle);
-
-      setTxt('notifCardTitle', d.notifCardTitle);
-      setTxt('notifCardSub', d.notifCardSub);
-      setTxt('shiftRemindLabel', d.shiftRemindLabel);
-      setTxt('taskRemindLabel', d.taskRemindLabel);
-      setTxt('notifPermBtn', d.notifPermBtn);
-
-      setTxt('icsCardTitle', d.icsCardTitle);
-      setHtml('icsCardDesc', d.icsCardDesc);
-      setTxt('icsExportBtn', d.icsExportBtn);
-
-      setTxt('pwaCardTitle', d.pwaCardTitle);
-      setHtml('pwaCardDesc', d.pwaCardDesc);
-      setTxt('nativePwaInstallBtn', d.nativePwaInstallBtn);
-      setTxt('backupLabel', d.backupLabel);
-      setTxt('backupBtn', d.backupBtn);
-      setTxt('importBackupBtn', d.importBtn);
-      setTxt('guideCardTitle', d.guideCardTitle);
-      setTxt('guideCardDesc', d.guideCardDesc);
-      setTxt('guideLinkBtn', d.guideLinkBtn);
-
-      setTxt('profileModalTitle', d.profileModalTitle);
-      setTxt('profileNameLabel', d.profileNameLabel);
-      setTxt('profileDeptLabel', d.profileDeptLabel);
-      setTxt('langSectionTitle', d.langSectionTitle);
-      setTxt('themeSectionTitle', d.themeSectionTitle);
-      setTxt('themeSectionSub', d.themeSectionSub);
-      setTxt('btnLightMode', d.lightModeBtn);
-      setTxt('btnDarkMode', d.darkModeBtn);
-      setTxt('pastelAccentLabel', d.pastelAccentLabel);
-      setTxt('saveProfileBtn', d.saveProfileBtn);
-      setTxt('accountSectionTitle', d.accountSectionTitle);
-      setTxt('logoutBtn', d.logoutBtn);
-      setTxt('deleteAllInitBtn', d.deleteAllInitBtn);
-      setTxt('deleteConfirmText', d.deleteConfirmText);
-      setTxt('deleteCancelBtn', d.deleteCancelBtn);
-      setTxt('deleteConfirmBtn', d.deleteConfirmBtn);
-
-      setTxt('quickModalTitle', d.quickModalTitle);
-      setTxt('quickShiftTitle', d.quickShiftTitle);
-      setTxt('quickShiftSub', d.quickShiftSub);
-      setTxt('quickOtTitle', d.quickOtTitle);
-      setTxt('quickOtSub', d.quickOtSub);
-      setTxt('quickBulkTitle', d.quickBulkTitle);
-      setTxt('quickBulkSub', d.quickBulkSub);
-      setTxt('quickLeaveTitle', d.quickLeaveTitle);
-      setTxt('quickLeaveSub', d.quickLeaveSub);
-
-      setTxt('otModalTitle', d.otModalTitle);
-      setTxt('otModalSub', d.otModalSub);
-      setTxt('otModalDateLabel', d.otModalDateLabel);
-      setTxt('otModalHoursLabel', d.otModalHoursLabel);
-      setTxt('otModalTypeLabel', d.otModalTypeLabel);
-      setTxt('otOptWork', d.otOptWork);
-      setTxt('otOptHoliday', d.otOptHoliday);
-      setTxt('otModalNoteLabel', d.otModalNoteLabel);
-      setTxt('otModalSaveBtn', d.otModalSaveBtn);
-
-      setTxt('dayEditorSub', d.dayEditorSub);
-      setTxt('dayCustomSectionTitle', d.dayCustomSectionTitle);
-      setTxt('dayAutoCalcHint', d.dayAutoCalcHint);
-      setTxt('dayStartLabel', d.dayStartLabel);
-      setTxt('dayEndLabel', d.dayEndLabel);
-      setTxt('dayNameLabel', d.dayNameLabel);
-      setTxt('dayOtLabel', d.dayOtLabel);
-      setTxt('dayOtRateLabel', d.dayOtRateLabel);
-      setTxt('dayOptWork', d.dayOptWork);
-      setTxt('dayOptHoliday', d.dayOptHoliday);
-      setTxt('dayNoteLabel', d.dayNoteLabel);
-      setTxt('dayClearBtn', d.dayClearBtn);
-      setTxt('daySaveBtn', d.daySaveBtn);
-
-      setTxt('bulkSelectLabel', d.bulkSelectLabel);
-      setTxt('bulkTimeTitle', d.bulkTimeTitle);
-      setTxt('bulkStartLabel', d.bulkStartLabel);
-      setTxt('bulkEndLabel', d.bulkEndLabel);
-      setTxt('bulkDowLabel', d.bulkDowLabel);
-      setTxt('bulkApplyBtn', d.bulkApplyBtn);
-      setTxt('bulkCopyPrevBtn', d.bulkCopyPrevBtn);
-
-      setTxt('leaveModalTitle', d.leaveModalTitle);
-      setTxt('leaveModalSub', d.leaveModalSub);
-      setTxt('leaveRecordHeading', d.leaveRecordHeading);
-      setTxt('leaveTypeFieldLabel', d.leaveTypeFieldLabel);
-      setTxt('leaveDateFieldLabel', d.leaveDateFieldLabel);
-      setTxt('leaveDurFieldLabel', d.leaveDurFieldLabel);
-      setTxt('leaveDurFull', d.leaveDurFull);
-      setTxt('leaveDurHalf', d.leaveDurHalf);
-      setTxt('leaveReasonFieldLabel', d.leaveReasonFieldLabel);
-      setTxt('leaveSubmitBtn', d.leaveSubmitBtn);
-      setTxt('leaveAddCustomHeading', d.leaveAddCustomHeading);
-      setTxt('leaveAddCustomBtn', d.leaveAddCustomBtn);
-
-      setTxt('tplModalTitle', d.tplModalTitle);
-      setTxt('tplModalSub', d.tplModalSub);
-
-      setTxt('taskModalTitle', d.taskModalTitle);
-      setTxt('taskNameLabel', d.taskNameLabel);
-      setTxt('taskTimeLabel', d.taskTimeLabel);
-      setTxt('taskAddBtn', d.taskAddBtn);
-
-      setTxt('supportModalTitle', d.supportModalTitle);
-      setTxt('supportModalSub', d.supportModalSub);
-      setTxt('copyPromptPayBtn', d.copyPromptPayBtn);
-
-      document.querySelectorAll('.lang-btn').forEach(btn => {
-        if (btn.dataset.lang === state.lang) {
-          btn.style.background = 'var(--primary)';
-          btn.style.color = '#FFFFFF';
-        } else {
-          btn.style.background = '#FFFFFF';
-          btn.style.color = '#1F2421';
-        }
-      });
-    }
-
-    function setLanguage(lang) {
-      state.lang = lang;
-      saveState();
-      showToast('✓');
-    }
-
-    function applyTheme() {
-      document.body.classList.toggle('dark-mode', !!state.theme.dark);
-      document.documentElement.style.setProperty('--primary', state.theme.primary || '#2A5C55');
-      document.documentElement.style.setProperty('--primary-light', state.theme.primaryLight || '#E3F1EE');
-
-      const btnLight = document.getElementById('btnLightMode');
-      const btnDark = document.getElementById('btnDarkMode');
-      if (state.theme.dark) {
-        btnDark.classList.add('bg-neutral-800', 'text-white', 'shadow-xs');
-        btnLight.classList.remove('bg-white', 'shadow-xs', 'text-neutral-900');
-        btnLight.classList.add('text-neutral-400');
-      } else {
-        btnLight.classList.add('bg-white', 'shadow-xs', 'text-neutral-900');
-        btnDark.classList.remove('bg-neutral-800', 'text-white', 'shadow-xs');
-        btnDark.classList.add('text-neutral-500');
-      }
-    }
-
-    function setDarkMode(isDark) {
-      state.theme.dark = isDark;
-      applyTheme();
-      saveState();
-    }
-
-    function setAccentTheme(primary, primaryLight) {
-      state.theme.primary = primary;
-      state.theme.primaryLight = primaryLight;
-      applyTheme();
-      saveState();
-    }
-
-    function renderHome() {
-      const dict = tDict();
-      const now = new Date();
-      const hr = now.getHours();
-      document.getElementById('greetingSub').textContent =
-        hr < 12 ? dict.greetMorning : hr < 18 ? dict.greetAfternoon : dict.greetEvening;
-
-      document.getElementById('homeUserName').textContent = state.profile.name;
-      document.getElementById('homeAvatar').textContent = state.profile.avatar;
-      document.getElementById('moreUserName').textContent = state.profile.name;
-      document.getElementById('moreUserRole').textContent = state.profile.dept;
-      document.getElementById('moreAvatar').textContent = state.profile.avatar;
-
-      const y = now.getFullYear(), m = now.getMonth();
-      document.getElementById('homeMonthBadge').textContent = `${dict.monthPrefix}${dict.months[m]}`;
-      const stats = calcMonthStats(y, m);
-      document.getElementById('homeTotalHours').textContent = stats.totalHours;
-      document.getElementById('homeWorkDays').textContent = stats.workDays;
-      document.getElementById('homeOffDays').textContent = stats.offDays;
-      document.getElementById('homeOtHours').textContent = stats.otHours;
-
-      const leaveEl = document.getElementById('homeLeaveList');
-      leaveEl.innerHTML = state.leaveTypes.slice(0, 4).map(lt => {
-        const rem = Math.max(0, lt.total - lt.used);
-        return `
-          <div class="flex items-center justify-between">
-            <span class="font-semibold truncate max-w-[95px]" style="color:${lt.color};">${lt.name}</span>
-            <span class="font-num font-bold">${rem}/${lt.total}</span>
-          </div>
-        `;
-      }).join('');
-
-      const tKey = todayKey();
-      document.getElementById('todayDateLabel').textContent = `${dict.todayWord} · ${formatFriendlyDate(tKey)}`;
-      const todayEntry = state.entries[tKey];
-      const titleEl = document.getElementById('todayShiftTitle');
-      const subEl = document.getElementById('todayShiftSub');
-      const badgeEl = document.getElementById('todayShiftBadge');
-
-      if (!todayEntry) {
-        titleEl.textContent = dict.todayEmptyTitle;
-        subEl.textContent = dict.todayEmptySub;
-        badgeEl.textContent = dict.todayEmptyBadge;
-      } else if (todayEntry.leaveKey) {
-        const lt = state.leaveTypes.find(x => x.key === todayEntry.leaveKey);
-        titleEl.textContent = lt ? lt.name : 'Leave';
-        subEl.textContent = todayEntry.note || dict.todayNoNote;
-        badgeEl.textContent = `${todayEntry.leaveDuration || 1} ${dict.daysUnit}`;
-      } else if (todayEntry.isOff) {
-        titleEl.textContent = dict.legendOff;
-        subEl.textContent = todayEntry.note || dict.todayNoNote;
-        badgeEl.textContent = 'OFF';
-      } else {
-        const hrs = calcDurationHours(todayEntry.start, todayEntry.end);
-        titleEl.textContent = `${todayEntry.title} (${todayEntry.start}–${todayEntry.end})`;
-        subEl.textContent = todayEntry.ot > 0
-          ? `${hrs} ${dict.hoursUnit} + OT ${todayEntry.ot} ${dict.hoursUnit}${todayEntry.note ? ' · ' + todayEntry.note : ''}`
-          : `${hrs} ${dict.hoursUnit}${todayEntry.note ? ' · ' + todayEntry.note : ''}`;
-        badgeEl.textContent = `${hrs} ${dict.hoursUnit}`;
-      }
-
-      const minsPassed = now.getHours() * 60 + now.getMinutes();
-      const pct = Math.min(100, Math.round((minsPassed / 1440) * 100));
-      const remMins = 1440 - minsPassed;
-      document.getElementById('todayProgressBar').style.width = `${pct}%`;
-      document.getElementById('todayProgressLeft').textContent = dict.dayPassedFmt(pct);
-      document.getElementById('todayProgressRight').textContent = dict.dayLeftFmt(Math.floor(remMins / 60), remMins % 60);
-
-      const tasks = state.tasks[tKey] || [];
-      document.getElementById('todoCountPill').textContent = `${tasks.length} ${dict.todoItemsUnit}`;
-      const todoContainer = document.getElementById('homeTodoList');
-      if (tasks.length === 0) {
-        todoContainer.innerHTML = `<div class="p-3 rounded-2xl text-center text-[11.5px]" style="background: var(--surface-soft); color: var(--muted);">${dict.todoEmpty}</div>`;
-      } else {
-        todoContainer.innerHTML = tasks.map((task, idx) => `
-          <div class="flex items-center justify-between p-2.5 rounded-2xl" style="background: var(--surface-soft);">
-            <button onclick="toggleTodo(${idx})" class="flex items-center gap-2.5 text-left flex-1">
-              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${task.done ? 'text-white' : 'border border-black/20 bg-white text-neutral-900'}" style="${task.done ? 'background:var(--primary);' : ''}">
-                ${task.done ? '✓' : ''}
-              </span>
-              <span class="text-xs font-semibold ${task.done ? 'line-through opacity-50' : ''}">${task.title}</span>
-            </button>
-            <div class="flex items-center gap-2">
-              ${task.time ? `<span class="font-num text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-white/80 text-neutral-900">${task.time}</span>` : ''}
-              <button onclick="deleteTodo(${idx})" class="text-xs opacity-40 hover:opacity-100">✕</button>
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-
-    function openTaskModal() {
-      document.getElementById('taskTitleInput').value = '';
-      document.getElementById('taskTimeInput').value = '';
-      openModal('modal-task');
-    }
-
-    function addTodoTask() {
-      const title = document.getElementById('taskTitleInput').value.trim();
-      const time = document.getElementById('taskTimeInput').value;
-      if (!title) return;
-      const tKey = todayKey();
-      if (!state.tasks[tKey]) state.tasks[tKey] = [];
-      state.tasks[tKey].push({ title, time, done: false });
-      closeModal('modal-task');
-      saveState();
-      showToast('✓');
-    }
-
-    function toggleTodo(idx) {
-      const tKey = todayKey();
-      if (!state.tasks[tKey]?.[idx]) return;
-      state.tasks[tKey][idx].done = !state.tasks[tKey][idx].done;
-      saveState();
-    }
-
-    function deleteTodo(idx) {
-      const tKey = todayKey();
-      state.tasks[tKey].splice(idx, 1);
-      saveState();
-    }
-
-    function calcMonthStats(y, m) {
-      const daysInMonth = new Date(y, m + 1, 0).getDate();
-      let totalHours = 0, workDays = 0, offDays = 0, otHours = 0;
-      let totalOtPay = 0, totalAllowPay = 0, allowCount = 0;
-
-      const salary = Number(state.finance.salary) || 0;
-      const baseHourlyFromSalary = salary > 0 ? salary / 30 / 8 : 0;
-      const customHourly = Number(state.finance.hourlyRate) > 0 ? Number(state.finance.hourlyRate) : baseHourlyFromSalary;
-      const otFlatRate = Number(state.finance.otFlatRate) || 0;
-      const otWorkMult = Number(state.finance.otWorkMult) || 1.5;
-      const otHolidayMult = Number(state.finance.otHolidayMult) || 2;
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const entry = state.entries[formatDateKey(y, m, d)];
-        if (!entry) continue;
-
-        const ot = Number(entry.ot) || 0;
-        if (ot > 0) {
-          otHours += ot;
-          if (entry.otType === 'holiday') {
-            const holidayHourly = baseHourlyFromSalary > 0 ? baseHourlyFromSalary : customHourly;
-            totalOtPay += ot * holidayHourly * otHolidayMult;
-          } else {
-            if (otFlatRate > 0) {
-              totalOtPay += ot * otFlatRate;
-            } else {
-              totalOtPay += ot * customHourly * otWorkMult;
-            }
-          }
-        }
-
-        if (entry.isOff || entry.leaveKey) {
-          offDays++;
-        } else {
-          workDays++;
-          totalHours += calcDurationHours(entry.start, entry.end);
-          if (entry.templateId === 'morning' && Number(state.finance.allowMorning) > 0) {
-            totalAllowPay += Number(state.finance.allowMorning); allowCount++;
-          } else if (entry.templateId === 'afternoon' && Number(state.finance.allowAfternoon) > 0) {
-            totalAllowPay += Number(state.finance.allowAfternoon); allowCount++;
-          } else if (entry.templateId === 'night' && Number(state.finance.allowNight) > 0) {
-            totalAllowPay += Number(state.finance.allowNight); allowCount++;
-          }
-        }
-      }
-
-      return {
-        totalHours: Math.round(totalHours * 10) / 10,
-        workDays,
-        offDays,
-        otHours: Math.round(otHours * 10) / 10,
-        totalExtraPay: Math.round(totalOtPay + totalAllowPay),
-        allowCount
-      };
-    }
-
-    function changeMonth(delta) {
-      calMonth += delta;
-      if (calMonth < 0) { calMonth = 11; calYear--; }
-      if (calMonth > 11) { calMonth = 0; calYear++; }
-      renderCalendar();
-    }
-
-    function renderCalendar() {
-      const dict = tDict();
-      const displayYear = state.lang === 'th' ? calYear + 543 : calYear;
-      document.getElementById('calMonthTitle').textContent = `${dict.months[calMonth]} ${displayYear}`;
-      const stats = calcMonthStats(calYear, calMonth);
-      document.getElementById('calMonthSummary').textContent = dict.calSummaryFmt(stats.totalHours, stats.otHours, stats.offDays);
-
-      const firstDow = new Date(calYear, calMonth, 1).getDay();
-      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      const grid = document.getElementById('calendarGrid');
-      const tKey = todayKey();
-      let html = '';
-
-      for (let i = 0; i < firstDow; i++) html += `<div></div>`;
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const key = formatDateKey(calYear, calMonth, d);
-        const entry = state.entries[key];
-        const isToday = key === tKey;
-        const isSelected = key === selectedDateKey;
-
-        let bg = 'var(--surface-soft)';
-        let color = 'var(--ink)';
-        let shortLabel = '';
-
-        if (entry) {
-          if (entry.leaveKey) {
-            bg = '#FDECE4'; color = '#9C3D1E';
-            const lt = state.leaveTypes.find(x => x.key === entry.leaveKey);
-            shortLabel = lt ? lt.name.slice(0, 4) : 'Leave';
-          } else if (entry.isOff) {
-            bg = '#E8E5DF'; color = '#4B4E4B'; shortLabel = 'OFF';
-          } else {
-            bg = entry.bg || '#CBE8DE';
-            color = entry.text || '#164A3B';
-            shortLabel = entry.title.replace(/^(เวร|กะ)/, '').slice(0, 5);
-          }
-        }
-
-        html += `
-          <button onclick="selectCalendarDay('${key}')"
-            class="cal-cell flex flex-col items-center justify-between p-1.5 relative ${isSelected ? 'ring-2 ring-offset-1' : ''}"
-            style="background:${bg}; color:${color}; ${isSelected ? '--tw-ring-color:var(--primary);' : ''}">
-            <span class="font-num text-xs font-extrabold ${isToday ? 'underline' : ''}">${d}</span>
-            <span class="text-[9.5px] font-bold truncate max-w-full leading-tight">${shortLabel}</span>
-            ${entry?.ot > 0 ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500"></span>` : ''}
-          </button>
-        `;
-      }
-      grid.innerHTML = html;
-      updateSelectedDayPreview();
-    }
-
-    function selectCalendarDay(key) {
-      selectedDateKey = key;
-      renderCalendar();
-    }
-
-    function updateSelectedDayPreview() {
-      const dict = tDict();
-      document.getElementById('calSelDateText').textContent = formatFriendlyDate(selectedDateKey);
-      const entry = state.entries[selectedDateKey];
-      if (!entry) {
-        document.getElementById('calSelDetailText').textContent = dict.calNoShift;
-        document.getElementById('calSelNoteText').textContent = dict.todayNoNote;
-      } else if (entry.leaveKey) {
-        const lt = state.leaveTypes.find(x => x.key === entry.leaveKey);
-        document.getElementById('calSelDetailText').textContent = `${lt ? lt.name : 'Leave'} (${entry.leaveDuration || 1} ${dict.daysUnit})`;
-        document.getElementById('calSelNoteText').textContent = entry.note || dict.todayNoNote;
-      } else if (entry.isOff) {
-        document.getElementById('calSelDetailText').textContent = dict.legendOff;
-        document.getElementById('calSelNoteText').textContent = entry.note || dict.todayNoNote;
-      } else {
-        const hrs = calcDurationHours(entry.start, entry.end);
-        document.getElementById('calSelDetailText').textContent = `${entry.title} · ${entry.start}–${entry.end} (${hrs} ${dict.hoursUnit})`;
-        document.getElementById('calSelNoteText').textContent = entry.ot > 0
-          ? `OT ${entry.ot} ${dict.hoursUnit}${entry.note ? ' · ' + entry.note : ''}`
-          : (entry.note || dict.todayNoNote);
-      }
-    }
-
-    let activeDayTemplate = null;
-
-    function openDayEditor(key) {
-      editingDateKey = key;
-      document.getElementById('dayEditorTitle').textContent = formatFriendlyDate(key);
-
-      const pillsEl = document.getElementById('dayPresetPills');
-      pillsEl.innerHTML = state.templates.map(tpl => `
-        <button type="button" onclick="applyPresetToDayForm('${tpl.id}')"
-          class="px-3 py-1.5 rounded-full text-xs font-bold transition active:scale-95"
-          style="background:${tpl.bg}; color:${tpl.text};">
-          ${tpl.title} ${tpl.isOff ? '' : `(${tpl.start}–${tpl.end})`}
-        </button>
-      `).join('');
-
-      const existing = state.entries[key];
-      if (existing && !existing.leaveKey) {
-        activeDayTemplate = state.templates.find(t => t.id === existing.templateId) || state.templates[0];
-        document.getElementById('dayTitleInput').value = existing.title || '';
-        document.getElementById('dayStartInput').value = existing.start || '08:00';
-        document.getElementById('dayEndInput').value = existing.end || '17:00';
-        document.getElementById('dayOtInput').value = existing.ot || 0;
-        document.getElementById('dayOtTypeSelect').value = existing.otType || 'work';
-        document.getElementById('dayNoteInput').value = existing.note || '';
-      } else {
-        applyPresetToDayForm('morning');
-        document.getElementById('dayOtInput').value = 0;
-        document.getElementById('dayOtTypeSelect').value = 'work';
-        document.getElementById('dayNoteInput').value = existing?.note || '';
-      }
-      openModal('modal-day');
-    }
-
-    function applyPresetToDayForm(tplId) {
-      const tpl = state.templates.find(t => t.id === tplId);
-      if (!tpl) return;
-      activeDayTemplate = tpl;
-      document.getElementById('dayTitleInput').value = tpl.title;
-      document.getElementById('dayStartInput').value = tpl.start || '08:00';
-      document.getElementById('dayEndInput').value = tpl.end || '17:00';
-    }
-
-    function saveDayEntry() {
-      const title = document.getElementById('dayTitleInput').value.trim() || 'เวรเช้า';
-      const isOff = activeDayTemplate?.isOff && title.includes('หยุด');
-      const start = document.getElementById('dayStartInput').value;
-      const end = document.getElementById('dayEndInput').value;
-      const ot = Number(document.getElementById('dayOtInput').value) || 0;
-      const otType = document.getElementById('dayOtTypeSelect').value;
-      const note = document.getElementById('dayNoteInput').value.trim();
-
-      state.entries[editingDateKey] = {
-        templateId: activeDayTemplate?.id || 'custom',
-        title,
-        start: isOff ? '' : start,
-        end: isOff ? '' : end,
-        isOff: !!isOff,
-        bg: activeDayTemplate?.bg || '#CBE8DE',
-        text: activeDayTemplate?.text || '#164A3B',
-        ot,
-        otType,
-        note
-      };
-      closeModal('modal-day');
-      saveState();
-      showToast('✓');
-    }
-
-    function clearDayEntry() {
-      delete state.entries[editingDateKey];
-      closeModal('modal-day');
-      saveState();
-      showToast('✓');
-    }
-
-    function openOtModal() {
-      document.getElementById('otQuickDateInput').value = selectedDateKey || todayKey();
-      const existing = state.entries[document.getElementById('otQuickDateInput').value];
-      document.getElementById('otQuickHoursInput').value = existing?.ot > 0 ? existing.ot : 2;
-      document.getElementById('otQuickRateType').value = existing?.otType || 'work';
-      document.getElementById('otQuickNoteInput').value = existing?.note || '';
-      openModal('modal-ot');
-    }
-
-    function saveQuickOt() {
-      const dKey = document.getElementById('otQuickDateInput').value || todayKey();
-      const otHours = Number(document.getElementById('otQuickHoursInput').value) || 0;
-      const otType = document.getElementById('otQuickRateType').value;
-      const note = document.getElementById('otQuickNoteInput').value.trim();
-
-      const existing = state.entries[dKey];
-      if (existing) {
-        existing.ot = otHours;
-        existing.otType = otType;
-        if (note) existing.note = note;
-      } else {
-        const morning = state.templates[0];
-        state.entries[dKey] = {
-          templateId: morning.id,
-          title: morning.title,
-          start: morning.start,
-          end: morning.end,
-          isOff: false,
-          bg: morning.bg,
-          text: morning.text,
-          ot: otHours,
-          otType,
-          note
-        };
-      }
-      closeModal('modal-ot');
-      saveState();
-      showToast(`OT ${otHours}h ✓`);
-    }
-
-    function openBulkModal() {
-      const dict = tDict();
-      const displayYear = state.lang === 'th' ? calYear + 543 : calYear;
-      document.getElementById('bulkModalTitle').textContent = `${dict.calBulkBtn.replace('⚡ ', '')} (${dict.months[calMonth]} ${displayYear})`;
-      const dowBtns = document.querySelectorAll('.bulk-dow');
-      dowBtns.forEach((btn, idx) => { btn.textContent = dict.dows[idx]; });
-      renderBulkPills();
-      selectBulkTemplate(bulkSelectedTemplateId);
-      openModal('modal-bulk');
-    }
-
-    function renderBulkPills() {
-      const container = document.getElementById('bulkShiftPills');
-      container.innerHTML = state.templates.map(tpl => `
-        <button type="button" onclick="selectBulkTemplate('${tpl.id}')"
-          class="px-3 py-1.5 rounded-full text-xs font-bold border-2 transition"
-          style="background:${tpl.bg}; color:${tpl.text}; border-color:${bulkSelectedTemplateId === tpl.id ? 'var(--primary)' : 'transparent'};">
-          ${tpl.title}
-        </button>
-      `).join('');
-    }
-
-    function selectBulkTemplate(id) {
-      bulkSelectedTemplateId = id;
-      const tpl = state.templates.find(t => t.id === id);
-      if (tpl) {
-        document.getElementById('bulkStartInput').value = tpl.start || '08:00';
-        document.getElementById('bulkEndInput').value = tpl.end || '17:00';
-      }
-      renderBulkPills();
-    }
-
-    function toggleBulkDow(btn) {
-      const active = btn.classList.contains('text-white');
-      if (active) {
-        btn.style.background = 'rgba(0,0,0,0.05)';
-        btn.classList.remove('text-white');
-      } else {
-        btn.style.background = 'var(--primary)';
-        btn.classList.add('text-white');
-      }
-    }
-
-    function applyBulkSchedule() {
-      const selectedDows = new Set();
-      document.querySelectorAll('.bulk-dow').forEach(btn => {
-        if (btn.classList.contains('text-white')) selectedDows.add(Number(btn.dataset.dow));
-      });
-      const tpl = state.templates.find(t => t.id === bulkSelectedTemplateId) || state.templates[0];
-      const start = document.getElementById('bulkStartInput').value;
-      const end = document.getElementById('bulkEndInput').value;
-      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dt = new Date(calYear, calMonth, d);
-        if (!selectedDows.has(dt.getDay())) continue;
-        const key = formatDateKey(calYear, calMonth, d);
-        state.entries[key] = {
-          templateId: tpl.id,
-          title: tpl.title,
-          start: tpl.isOff ? '' : start,
-          end: tpl.isOff ? '' : end,
-          isOff: !!tpl.isOff,
-          bg: tpl.bg,
-          text: tpl.text,
-          ot: state.entries[key]?.ot || 0,
-          otType: state.entries[key]?.otType || 'work',
-          note: state.entries[key]?.note || ''
-        };
-      }
-      closeModal('modal-bulk');
-      saveState();
-      showToast('✓');
-    }
-
-    function copyPreviousMonthSchedule() {
-      let prevMonth = calMonth - 1;
-      let prevYear = calYear;
-      if (prevMonth < 0) {
-        prevMonth = 11;
-        prevYear--;
-      }
-      const prevDays = new Date(prevYear, prevMonth + 1, 0).getDate();
-      const curDays = new Date(calYear, calMonth + 1, 0).getDate();
-      const maxCopy = Math.min(prevDays, curDays);
-      let copiedCount = 0;
-
-      for (let d = 1; d <= maxCopy; d++) {
-        const prevEntry = state.entries[formatDateKey(prevYear, prevMonth, d)];
-        if (!prevEntry) continue;
-        const targetKey = formatDateKey(calYear, calMonth, d);
-        state.entries[targetKey] = {
-          ...prevEntry,
-          ot: 0,
-          note: ''
-        };
-        copiedCount++;
-      }
-
-      closeModal('modal-bulk');
-      saveState();
-      showToast(copiedCount > 0 ? `📋 +${copiedCount} ✓` : '0');
-    }
-
-    function openTemplateModal() {
-      editingTemplateId = null;
-      renderTemplateList();
-      openModal('modal-templates');
-    }
-
-    function startEditTemplate(id) {
-      editingTemplateId = id;
-      renderTemplateList();
-    }
-
-    function cancelEditTemplate() {
-      editingTemplateId = null;
-      renderTemplateList();
-    }
-
-    function saveSingleTemplate(id) {
-      const tpl = state.templates.find(t => t.id === id);
-      if (!tpl) return;
-      const newTitle = document.getElementById(`tpl_title_${id}`).value.trim();
-      const newStart = document.getElementById(`tpl_start_${id}`).value;
-      const newEnd = document.getElementById(`tpl_end_${id}`).value;
-      if (newTitle) tpl.title = newTitle;
-      tpl.start = newStart;
-      tpl.end = newEnd;
-      editingTemplateId = null;
-      saveState();
-      renderTemplateList();
-      showToast(`${tpl.title} ✓`);
-    }
-
-    function renderTemplateList() {
-      const dict = tDict();
-      const container = document.getElementById('templateEditorList');
-      container.innerHTML = state.templates.map(tpl => {
-        if (tpl.isOff) {
-          return `
-            <div class="p-4 rounded-2xl flex items-center justify-between" style="background:${tpl.bg}; color:${tpl.text};">
-              <div>
-                <p class="text-sm font-extrabold">${tpl.title}</p>
-                <p class="text-[11px] opacity-75">${dict.legendOff}</p>
-              </div>
-              <span class="px-3.5 py-1.5 rounded-full bg-white text-neutral-900 text-xs font-bold shadow-2xs">OFF</span>
-            </div>
-          `;
-        }
-
-        const isEditing = editingTemplateId === tpl.id;
-        if (!isEditing) {
-          return `
-            <div class="p-4 rounded-2xl flex items-center justify-between transition" style="background:${tpl.bg}; color:${tpl.text};">
-              <div>
-                <p class="text-sm font-extrabold">${tpl.title} (${tpl.start}–${tpl.end})</p>
-                <p class="text-[11px] opacity-80 font-num">${tpl.start} – ${tpl.end}</p>
-              </div>
-              <button type="button" onclick="startEditTemplate('${tpl.id}')"
-                class="px-4 py-1.5 rounded-full bg-white text-xs font-extrabold shadow-2xs active:scale-95 transition"
-                style="color:${tpl.text};">
-                ${dict.editBtn}
-              </button>
-            </div>
-          `;
-        }
-
-        return `
-          <div class="p-4 rounded-2xl space-y-3 ring-2" style="background:${tpl.bg}; color:${tpl.text}; --tw-ring-color:var(--primary);">
-            <div class="flex items-center justify-between gap-2">
-              <input id="tpl_title_${tpl.id}" type="text" value="${tpl.title}"
-                class="flex-1 px-3 py-1.5 rounded-xl bg-white/95 text-xs font-extrabold border border-black/10"
-                style="color:${tpl.text};" />
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="cancelEditTemplate()"
-                  class="px-3 py-1.5 rounded-full bg-white/75 text-neutral-900 text-xs font-bold">
-                  ${dict.cancelBtn}
-                </button>
-                <button type="button" onclick="saveSingleTemplate('${tpl.id}')"
-                  class="px-3.5 py-1.5 rounded-full text-xs font-extrabold text-white shadow-xs"
-                  style="background:var(--primary);">
-                  ${dict.saveBtn}
-                </button>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 text-xs">
-              <div>
-                <label class="block text-[10.5px] font-bold opacity-80 mb-1">${dict.dayStartLabel}</label>
-                <input id="tpl_start_${tpl.id}" type="time" value="${tpl.start}"
-                  class="w-full px-3 py-2 rounded-xl bg-white font-num font-bold text-neutral-900 border border-black/10" />
-              </div>
-              <div>
-                <label class="block text-[10.5px] font-bold opacity-80 mb-1">${dict.dayEndLabel}</label>
-                <input id="tpl_end_${tpl.id}" type="time" value="${tpl.end}"
-                  class="w-full px-3 py-2 rounded-xl bg-white font-num font-bold text-neutral-900 border border-black/10" />
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // ==================== TEACHER TIMETABLE BUILDER ====================
-    function openTeacherTimetableModal() {
-      const todayDow = new Date().getDay();
-      activeTimetableDow = (todayDow >= 1 && todayDow <= 5) ? todayDow : 1;
-      renderTimetableDayTabs();
-      renderTimetablePeriodsList();
-      openModal('modal-timetable');
-    }
-
-    function renderTimetableDayTabs() {
-      const dict = tDict();
-      const order = [1, 2, 3, 4, 5, 6, 0];
-      const tabsEl = document.getElementById('ttDayTabs');
-      tabsEl.innerHTML = order.map(dow => {
-        const isActive = activeTimetableDow === dow;
-        const count = (state.timetable?.[dow] || []).length;
-        return `
-          <button type="button" onclick="selectTimetableDow(${dow})"
-            class="py-2 px-1 rounded-xl flex flex-col items-center gap-0.5 transition"
-            style="background:${isActive ? 'var(--primary)' : 'var(--surface-soft)'}; color:${isActive ? '#FFFFFF' : 'var(--ink)'};">
-            <span>${dict.dows[dow]}</span>
-            <span class="font-num text-[9.5px] opacity-80">${count}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectTimetableDow(dow) {
-      activeTimetableDow = dow;
-      renderTimetableDayTabs();
-      renderTimetablePeriodsList();
-    }
-
-    function addTimetablePeriod() {
-      const subject = document.getElementById('ttSubjectInput').value.trim();
-      const room = document.getElementById('ttRoomInput').value.trim();
-      const start = document.getElementById('ttStartInput').value;
-      const end = document.getElementById('ttEndInput').value;
-      if (!subject || !start || !end) return;
-
-      if (!state.timetable) state.timetable = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 0: [] };
-      if (!state.timetable[activeTimetableDow]) state.timetable[activeTimetableDow] = [];
-
-      state.timetable[activeTimetableDow].push({ subject, room, start, end });
-      state.timetable[activeTimetableDow].sort((a, b) => a.start.localeCompare(b.start));
-
-      document.getElementById('ttSubjectInput').value = '';
-      document.getElementById('ttRoomInput').value = '';
-      saveState();
-      renderTimetableDayTabs();
-      renderTimetablePeriodsList();
-      showToast(`${subject} ✓`);
-    }
-
-    function deleteTimetablePeriod(idx) {
-      if (!state.timetable?.[activeTimetableDow]) return;
-      state.timetable[activeTimetableDow].splice(idx, 1);
-      saveState();
-      renderTimetableDayTabs();
-      renderTimetablePeriodsList();
-    }
-
-    function renderTimetablePeriodsList() {
-      const dict = tDict();
-      const listEl = document.getElementById('ttPeriodsList');
-      const periods = state.timetable?.[activeTimetableDow] || [];
-
-      if (periods.length === 0) {
-        listEl.innerHTML = `<div class="p-3.5 rounded-2xl text-center text-xs" style="background: var(--surface-soft); color: var(--muted);">${dict.dows[activeTimetableDow]} · ${dict.calNoShift}</div>`;
-        return;
-      }
-
-      listEl.innerHTML = periods.map((p, idx) => {
-        const hrs = calcDurationHours(p.start, p.end);
-        return `
-          <div class="p-3 rounded-2xl flex items-center justify-between gap-2" style="background: var(--accent-mint); color: #164A3B;">
-            <div>
-              <p class="text-xs font-extrabold">${p.subject} <span class="font-num opacity-75">(${hrs} ${dict.hoursUnit})</span></p>
-              <p class="text-[11px] font-num opacity-85">${p.start} – ${p.end}${p.room ? ` · ${p.room}` : ''}</p>
-            </div>
-            <button type="button" onclick="deleteTimetablePeriod(${idx})" class="w-7 h-7 rounded-full bg-white/80 text-rose-600 text-xs font-bold">✕</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function buildEntryFromTimetableDow(dow, existingEntry) {
-      const periods = state.timetable?.[dow] || [];
-      if (!periods.length) return null;
-      const start = periods[0].start;
-      const end = periods[periods.length - 1].end;
-      const titles = periods.map(p => p.subject).join(' / ');
-      const rooms = periods.map(p => p.room).filter(Boolean).join(', ');
-      return {
-        templateId: 'morning',
-        title: titles.slice(0, 28),
-        start,
-        end,
-        isOff: false,
-        bg: '#CBE8DE',
-        text: '#164A3B',
-        ot: existingEntry?.ot || 0,
-        otType: existingEntry?.otType || 'work',
-        note: rooms || existingEntry?.note || ''
-      };
-    }
-
-    function applyTimetableDayToSelectedDate() {
-      const dt = parseDateKey(selectedDateKey);
-      const entry = buildEntryFromTimetableDow(dt.getDay(), state.entries[selectedDateKey]);
-      if (!entry) {
-        showToast('0');
-        return;
-      }
-      state.entries[selectedDateKey] = entry;
-      closeModal('modal-timetable');
-      saveState();
-      showToast(`${formatFriendlyDate(selectedDateKey)} ✓`);
-    }
-
-    function applyTimetableToCurrentMonth() {
-      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      let applied = 0;
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dt = new Date(calYear, calMonth, d);
-        const key = formatDateKey(calYear, calMonth, d);
-        const entry = buildEntryFromTimetableDow(dt.getDay(), state.entries[key]);
-        if (entry) {
-          state.entries[key] = entry;
-          applied++;
-        }
-      }
-      closeModal('modal-timetable');
-      saveState();
-      showToast(applied > 0 ? `📚 +${applied} ✓` : '0');
-    }
-
-    function openLeaveModal() {
-      document.getElementById('leaveDateInput').value = todayKey();
-      renderLeaveModalContent();
-      openModal('modal-leave');
-    }
-
-    function renderLeaveModalContent() {
-      const dict = tDict();
-      const quotaList = document.getElementById('leaveQuotaEditorList');
-      quotaList.innerHTML = state.leaveTypes.map((lt, idx) => `
-        <div class="p-3 rounded-2xl flex items-center justify-between" style="background: var(--surface-soft);">
-          <div>
-            <p class="text-xs font-extrabold" style="color:${lt.color};">${lt.name}</p>
-            <p class="text-[10.5px]" style="color: var(--muted);">${lt.used} / ${lt.total} ${dict.daysUnit}</p>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <input type="number" min="0" max="365" value="${lt.total}" onchange="updateLeaveTotal(${idx}, this.value)" class="w-16 px-2 py-1 rounded-lg bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold text-center" />
-            ${idx >= 3 ? `<button onclick="removeCustomLeave(${idx})" class="text-xs text-rose-500 px-1.5">✕</button>` : ''}
-          </div>
-        </div>
-      `).join('');
-
-      const sel = document.getElementById('leaveTypeSelect');
-      sel.innerHTML = state.leaveTypes.map(lt => `<option value="${lt.key}">${lt.name}</option>`).join('');
-    }
-
-    function updateLeaveTotal(idx, val) {
-      state.leaveTypes[idx].total = Math.max(0, Number(val) || 0);
-      saveState();
-      renderLeaveModalContent();
-    }
-
-    function removeCustomLeave(idx) {
-      state.leaveTypes.splice(idx, 1);
-      saveState();
-      renderLeaveModalContent();
-    }
-
-    function addCustomLeaveType() {
-      const name = document.getElementById('newLeaveName').value.trim();
-      const days = Math.max(1, Number(document.getElementById('newLeaveDays').value) || 5);
-      if (!name) return;
-      const palette = ['#6B5B95', '#2A7B5C', '#C96A3B', '#286E9E'];
-      state.leaveTypes.push({
-        key: 'leave_' + Date.now(),
-        name,
-        total: days,
-        used: 0,
-        color: palette[state.leaveTypes.length % palette.length]
-      });
-      document.getElementById('newLeaveName').value = '';
-      saveState();
-      renderLeaveModalContent();
-      showToast('✓');
-    }
-
-    function recordLeaveEntry() {
-      const leaveKey = document.getElementById('leaveTypeSelect').value;
-      const dateKey = document.getElementById('leaveDateInput').value;
-      const duration = Number(document.getElementById('leaveDurationSelect').value) || 1;
-      const reason = document.getElementById('leaveReasonInput').value.trim();
-      if (!dateKey) return;
-
-      const lt = state.leaveTypes.find(x => x.key === leaveKey);
-      if (lt) lt.used = Math.min(lt.total, lt.used + duration);
-
-      state.entries[dateKey] = {
-        leaveKey,
-        leaveDuration: duration,
-        title: lt ? lt.name : 'Leave',
-        isOff: true,
-        note: reason
-      };
-      closeModal('modal-leave');
-      saveState();
-      showToast('✓');
-    }
-
-    function renderTeam() {
-      const dict = tDict();
-      document.getElementById('teamCodeDisplay').textContent = state.teamCode;
-      const dateInput = document.getElementById('teamCompareDate');
-      if (!dateInput.value) dateInput.value = todayKey();
-      const targetKey = dateInput.value;
-      const targetDate = parseDateKey(targetKey);
-      const dow = targetDate.getDay();
-
-      const myEntry = state.entries[targetKey];
-      const myStatus = !myEntry
-        ? dict.todayEmptyBadge
-        : (myEntry.isOff || myEntry.leaveKey)
-          ? dict.teamOffStatus
-          : `${myEntry.title} (${myEntry.start}–${myEntry.end})`;
-
-      const membersHtml = [
-        `<div class="p-3 rounded-2xl flex items-center justify-between" style="background: var(--primary-light);">
-          <div class="flex items-center gap-2.5">
-            <span class="text-xl">${state.profile.avatar}</span>
-            <div>
-              <p class="text-xs font-extrabold">${state.profile.name} (${dict.teamYouBadge})</p>
-              <p class="text-[10.5px]" style="color: var(--muted);">${state.profile.dept}</p>
-            </div>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white" style="color: var(--primary);">${myStatus}</span>
-        </div>`,
-        ...state.teamMembers.map(m => {
-          const tplId = m.pattern[dow];
-          const tpl = state.templates.find(t => t.id === tplId) || state.templates[0];
-          const status = tpl.isOff ? dict.teamOffStatus : `${tpl.title} (${tpl.start}–${tpl.end})`;
-          return `
-            <div class="p-3 rounded-2xl flex items-center justify-between" style="background: var(--surface-soft);">
-              <div class="flex items-center gap-2.5">
-                <span class="text-xl">${m.avatar}</span>
-                <div>
-                  <p class="text-xs font-extrabold">${m.name}</p>
-                  <p class="text-[10.5px]" style="color: var(--muted);">${m.dept}</p>
-                </div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:${tpl.bg}; color:${tpl.text};">${status}</span>
-            </div>
-          `;
-        })
-      ].join('');
-      document.getElementById('teamMembersList').innerHTML = membersHtml;
-
-      const now = new Date();
-      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-      const matchedDays = [];
-      for (let d = 1; d <= daysInMonth; d++) {
-        const k = formatDateKey(now.getFullYear(), now.getMonth(), d);
-        const dt = new Date(now.getFullYear(), now.getMonth(), d);
-        const mDow = dt.getDay();
-        const meOff = state.entries[k]?.isOff || state.entries[k]?.leaveKey;
-        const teamAllOff = state.teamMembers.every(m => m.pattern[mDow] === 'off');
-        if (meOff && teamAllOff) matchedDays.push(`${d} ${dict.months[now.getMonth()].slice(0, 6)}`);
-      }
-      document.getElementById('commonOffCount').textContent = `${matchedDays.length} ${dict.daysUnit}`;
-      document.getElementById('commonOffChips').innerHTML = matchedDays.length
-        ? matchedDays.map(x => `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold" style="background: var(--accent-mint); color: #164A3B;">${x}</span>`).join('')
-        : `<p class="text-[11px]" style="color: var(--muted);">${dict.teamNoCommonOff}</p>`;
-    }
-
-    function copyTeamCode() {
-      navigator.clipboard?.writeText(state.teamCode);
-      showToast(`${state.teamCode} ✓`);
-    }
-
-    function generateNewTeamCode() {
-      state.teamCode = 'WW-' + Math.floor(1000 + Math.random() * 9000);
-      saveState();
-      renderTeam();
-      showToast(state.teamCode);
-    }
-
-    function joinTeamByCode() {
-      const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-      if (!code) return;
-      state.teamCode = code;
-      document.getElementById('joinCodeInput').value = '';
-      saveState();
-      renderTeam();
-      showToast(`${code} ✓`);
-    }
-
-    function renderFinanceAndReminders() {
-      const dict = tDict();
-      document.getElementById('salaryInput').value = state.finance.salary || '';
-      document.getElementById('hourlyRateInput').value = state.finance.hourlyRate || '';
-      document.getElementById('otFlatRateInput').value = state.finance.otFlatRate || '';
-      document.getElementById('otWorkMultInput').value = state.finance.otWorkMult;
-      document.getElementById('otHolidayMultInput').value = state.finance.otHolidayMult;
-      document.getElementById('allowMorningInput').value = state.finance.allowMorning;
-      document.getElementById('allowAfternoonInput').value = state.finance.allowAfternoon;
-      document.getElementById('allowNightInput').value = state.finance.allowNight;
-
-      const now = new Date();
-      const stats = calcMonthStats(now.getFullYear(), now.getMonth());
-      document.getElementById('financeBreakdownText').textContent = dict.otBreakdownFmt(stats.otHours, stats.allowCount);
-      document.getElementById('financeTotalAmount').textContent = `${stats.totalExtraPay.toLocaleString()} ฿`;
-
-      document.getElementById('shiftRemindSelect').value = String(state.reminders.shiftMins);
-      document.getElementById('taskRemindSelect').value = String(state.reminders.taskMins);
-    }
-
-    function saveFinanceSettings() {
-      state.finance.salary = Number(document.getElementById('salaryInput').value) || 0;
-      state.finance.hourlyRate = Number(document.getElementById('hourlyRateInput').value) || 0;
-      state.finance.otFlatRate = Number(document.getElementById('otFlatRateInput').value) || 0;
-      state.finance.otWorkMult = Number(document.getElementById('otWorkMultInput').value) || 1.5;
-      state.finance.otHolidayMult = Number(document.getElementById('otHolidayMultInput').value) || 2;
-      state.finance.allowMorning = Number(document.getElementById('allowMorningInput').value) || 0;
-      state.finance.allowAfternoon = Number(document.getElementById('allowAfternoonInput').value) || 0;
-      state.finance.allowNight = Number(document.getElementById('allowNightInput').value) || 0;
-      saveState();
-      showToast('✓');
-    }
-
-    function saveReminderSettings() {
-      state.reminders.shiftMins = Number(document.getElementById('shiftRemindSelect').value);
-      state.reminders.taskMins = Number(document.getElementById('taskRemindSelect').value);
-      saveState();
-      showToast('✓');
-    }
-
-    function requestBrowserNotification() {
-      if (!('Notification' in window)) {
-        showToast('Not supported');
-        return;
-      }
-      Notification.requestPermission().then(perm => {
-        if (perm === 'granted') {
-          new Notification('วันเวร · WanWern', { body: 'Notifications Enabled ✓' });
-          showToast('🔔 ✓');
-        } else {
-          showToast('Blocked');
-        }
-      });
-    }
-
-    function exportIcsCalendar() {
-      const alarmMins = Number(state.reminders.shiftMins) || 60;
-      const lines = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//WanWern//Shift Schedule//TH',
-        'CALSCALE:GREGORIAN',
-        'METHOD:PUBLISH'
-      ];
-
-      const startDt = new Date();
-      for (let i = 0; i < 90; i++) {
-        const dt = new Date(startDt);
-        dt.setDate(startDt.getDate() + i);
-        const key = formatDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
-        const entry = state.entries[key];
-        if (!entry || entry.isOff || entry.leaveKey || !entry.start || !entry.end) continue;
-
-        const [sh, sm] = entry.start.split(':').map(Number);
-        const [eh, em] = entry.end.split(':').map(Number);
-        const endDt = new Date(dt);
-        if ((eh * 60 + em) <= (sh * 60 + sm)) endDt.setDate(endDt.getDate() + 1);
-
-        const fmtIcs = (dObj, h, m) =>
-          `${dObj.getFullYear()}${String(dObj.getMonth() + 1).padStart(2, '0')}${String(dObj.getDate()).padStart(2, '0')}T${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}00`;
-
-        lines.push('BEGIN:VEVENT');
-        lines.push(`UID:wanwern-${key}@wanwern.app`);
-        lines.push(`DTSTART:${fmtIcs(dt, sh, sm)}`);
-        lines.push(`DTEND:${fmtIcs(endDt, eh, em)}`);
-        lines.push(`SUMMARY:${entry.title} - วันเวร`);
-        if (entry.note) lines.push(`DESCRIPTION:${entry.note}`);
-        if (alarmMins > 0) {
-          lines.push('BEGIN:VALARM');
-          lines.push(`TRIGGER:-PT${alarmMins}M`);
-          lines.push('ACTION:DISPLAY');
-          lines.push(`DESCRIPTION:${entry.title}`);
-          lines.push('END:VALARM');
-        }
-        lines.push('END:VEVENT');
-      }
-      lines.push('END:VCALENDAR');
-
-      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'wanwern-shifts.ics';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('.ics ✓');
-    }
-
-    function openProfileModal() {
-      tempAvatar = state.profile.avatar;
-      document.getElementById('profileNameInput').value = state.profile.name;
-      document.getElementById('profileDeptInput').value = state.profile.dept;
-      hideDeleteConfirmStep();
-      openModal('modal-profile');
-    }
-
-    function selectAvatar(emoji) {
-      tempAvatar = emoji;
-      showToast(emoji);
-    }
-
-    function saveProfile() {
-      state.profile.name = document.getElementById('profileNameInput').value.trim() || 'กอล์ฟ';
-      state.profile.dept = document.getElementById('profileDeptInput').value.trim() || 'ทั่วไป';
-      state.profile.avatar = tempAvatar;
-      closeModal('modal-profile');
-      saveState();
-      showToast('✓');
-    }
-
-    function logoutAccount() {
-      state.isRegistered = false;
-      closeModal('modal-profile');
-      saveState();
-      checkOnboardingVisibility();
-      showToast('🚪 ✓');
-    }
-
-    function showDeleteConfirmStep() {
-      document.getElementById('deleteConfirmBox').classList.remove('hidden');
-    }
-
-    function hideDeleteConfirmStep() {
-      document.getElementById('deleteConfirmBox').classList.add('hidden');
-    }
-
-    function confirmWipeAllData() {
-      localStorage.removeItem(STORAGE_KEY);
-      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      applyTheme();
-      closeModal('modal-profile');
-      saveState();
-      checkOnboardingVisibility();
-      showToast('🗑️ ✓');
-    }
-
-    function exportBackupJson() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'wanwern-backup.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('JSON ✓');
-    }
-
-    function importBackupJson(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
+    /**
+     * รองรับการตั้งค่าจำนวนชั่วโมงต่อวันและการเลือกหัก/นับรวมชั่วโมงทำงานสำหรับ "ทุกลา"
+     * (ลาป่วย, ลากิจ, พักร้อน และประเภทการลาที่เพิ่มเอง) แล้วนำไปสรุปรวมบนหน้าแดชบอร์ด
+     */
+    (function enhanceAllLeaveHoursFeature() {
+      const STORAGE_KEY = 'wanwern_state_v1';
+      const LEAVE_HOURS_KEY = 'wanwern_leave_hours_config_v1';
+
+      function readLeaveHoursConfig() {
         try {
-          const imported = JSON.parse(e.target.result);
-          if (!imported || typeof imported !== 'object') throw new Error('Invalid JSON');
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
-          state = loadState();
-          applyTheme();
-          saveState();
-          checkOnboardingVisibility();
-          showToast('JSON Import ✓');
+          const parsed = JSON.parse(localStorage.getItem(LEAVE_HOURS_KEY) || 'null');
+          if (parsed && typeof parsed === 'object') {
+            parsed.types = parsed.types || {};
+            parsed.entries = parsed.entries || {};
+            return parsed;
+          }
         } catch (err) {
-          showToast('Invalid JSON');
+          console.error('Failed to read leave hours config:', err);
         }
-        event.target.value = '';
-      };
-      reader.readAsText(file);
-    }
+        return {
+          types: {
+            sick: { deductHours: true, hoursPerDay: 12 },
+            personal: { deductHours: true, hoursPerDay: 12 },
+            annual: { deductHours: true, hoursPerDay: 12 }
+          },
+          entries: {}
+        };
+      }
 
-    const firedReminders = new Set();
-    function checkScheduledReminders() {
-      if (!('Notification' in window) || Notification.permission !== 'granted') return;
-      const now = new Date();
-      const tKey = todayKey();
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-
-      const shiftBefore = Number(state.reminders?.shiftMins) || 0;
-      const todayShift = state.entries[tKey];
-      if (shiftBefore > 0 && todayShift && !todayShift.isOff && !todayShift.leaveKey && todayShift.start) {
-        const [sh, sm] = todayShift.start.split(':').map(Number);
-        const targetMin = sh * 60 + sm - shiftBefore;
-        const notifId = `shift_${tKey}_${todayShift.start}`;
-        if (nowMins === targetMin && !firedReminders.has(notifId)) {
-          firedReminders.add(notifId);
-          new Notification('วันเวร · WanWern', {
-            body: `${todayShift.title} (${todayShift.start}–${todayShift.end})`
-          });
+      function writeLeaveHoursConfig(cfg) {
+        try {
+          localStorage.setItem(LEAVE_HOURS_KEY, JSON.stringify(cfg));
+        } catch (err) {
+          console.error('Failed to save leave hours config:', err);
         }
       }
 
-      const taskBefore = Number(state.reminders?.taskMins) || 0;
-      const todayTasks = state.tasks[tKey] || [];
-      if (taskBefore > 0) {
-        todayTasks.forEach((task, idx) => {
-          if (task.done || !task.time) return;
-          const [th, tm] = task.time.split(':').map(Number);
-          const targetMin = th * 60 + tm - taskBefore;
-          const notifId = `task_${tKey}_${idx}_${task.time}`;
-          if (nowMins === targetMin && !firedReminders.has(notifId)) {
-            firedReminders.add(notifId);
-            new Notification('วันเวร · To-Do', {
-              body: `${task.title} (${task.time})`
-            });
+      function getTypeDefaults(typeKey) {
+        const cfg = readLeaveHoursConfig();
+        if (cfg.types[typeKey]) {
+          return {
+            deductHours: Boolean(cfg.types[typeKey].deductHours),
+            hoursPerDay: Math.max(0, parseFloat(cfg.types[typeKey].hoursPerDay) || 0)
+          };
+        }
+        return { deductHours: true, hoursPerDay: 12 };
+      }
+
+      window.syncLeaveHoursInputFromType = function () {
+        const typeKey = document.getElementById('leaveTypeSelect')?.value || 'annual';
+        const durationVal = parseFloat(document.getElementById('leaveDurationSelect')?.value || '1') || 1;
+        const typeCfg = getTypeDefaults(typeKey);
+        const checkEl = document.getElementById('leaveDeductHoursCheck');
+        const hoursEl = document.getElementById('leaveHoursInput');
+        if (checkEl) checkEl.checked = typeCfg.deductHours;
+        if (hoursEl) hoursEl.value = Number((typeCfg.hoursPerDay * durationVal).toFixed(1));
+      };
+
+      const origOpenLeaveModal = window.openLeaveModal;
+      window.openLeaveModal = function () {
+        if (typeof origOpenLeaveModal === 'function') origOpenLeaveModal();
+        setTimeout(() => {
+          renderAllLeaveHoursEditorList();
+          window.syncLeaveHoursInputFromType();
+        }, 0);
+      };
+
+      function renderAllLeaveHoursEditorList() {
+        const container = document.getElementById('leaveQuotaEditorList');
+        if (!container) return;
+        const cfg = readLeaveHoursConfig();
+        let state = null;
+        try {
+          state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        } catch (_) {}
+        const leaveTypes = state?.leaveTypes || [];
+
+        let box = document.getElementById('leaveHoursPerTypeBox');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'leaveHoursPerTypeBox';
+          box.className = 'p-3 rounded-2xl border border-black/10 space-y-2 mt-2';
+          box.style.background = 'var(--surface-soft)';
+          container.parentNode.insertBefore(box, container.nextSibling);
+        }
+
+        const rowsHtml = leaveTypes.map((lt) => {
+          const itemCfg = getTypeDefaults(lt.key);
+          return `
+            <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-black/5 last:border-b-0">
+              <label class="flex items-center gap-1.5 font-bold cursor-pointer flex-1 min-w-0">
+                <input type="checkbox" ${itemCfg.deductHours ? 'checked' : ''}
+                  onchange="toggleLeaveTypeDeduct('${lt.key}', this.checked)" class="rounded accent-[#2A5C55]" />
+                <span class="truncate">${lt.label}</span>
+              </label>
+              <div class="flex items-center gap-1 shrink-0">
+                <input type="number" min="0" max="24" step="0.5" value="${itemCfg.hoursPerDay}"
+                  onchange="updateLeaveTypeHoursPerDay('${lt.key}', this.value)"
+                  class="w-16 px-2 py-1 rounded-lg bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold text-right" />
+                <span class="text-[10.5px]" style="color: var(--muted);">ชม./วัน</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        box.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold">ตั้งค่าชั่วโมง & หัก/นับชั่วโมงทำงาน (ทุกลา)</span>
+            <span class="text-[10px] font-semibold" style="color: var(--primary);">เลือกได้ทุกรายการ</span>
+          </div>
+          <div class="space-y-0.5">${rowsHtml}</div>
+        `;
+      }
+
+      window.toggleLeaveTypeDeduct = function (key, checked) {
+        const cfg = readLeaveHoursConfig();
+        const cur = getTypeDefaults(key);
+        cfg.types[key] = { ...cur, deductHours: Boolean(checked) };
+        writeLeaveHoursConfig(cfg);
+        if (document.getElementById('leaveTypeSelect')?.value === key) {
+          window.syncLeaveHoursInputFromType();
+        }
+        refreshDashboardLeaveHours();
+      };
+
+      window.updateLeaveTypeHoursPerDay = function (key, val) {
+        const cfg = readLeaveHoursConfig();
+        const cur = getTypeDefaults(key);
+        const num = Math.max(0, parseFloat(val) || 0);
+        cfg.types[key] = { ...cur, hoursPerDay: num };
+        writeLeaveHoursConfig(cfg);
+        if (document.getElementById('leaveTypeSelect')?.value === key) {
+          window.syncLeaveHoursInputFromType();
+        }
+        refreshDashboardLeaveHours();
+      };
+
+      const origRecordLeaveEntry = window.recordLeaveEntry;
+      window.recordLeaveEntry = function () {
+        const dateVal = document.getElementById('leaveDateInput')?.value;
+        const typeKey = document.getElementById('leaveTypeSelect')?.value || 'annual';
+        const deductChecked = Boolean(document.getElementById('leaveDeductHoursCheck')?.checked);
+        const hoursVal = Math.max(0, parseFloat(document.getElementById('leaveHoursInput')?.value) || 0);
+        const durationVal = parseFloat(document.getElementById('leaveDurationSelect')?.value || '1') || 1;
+
+        if (typeof origRecordLeaveEntry === 'function') origRecordLeaveEntry();
+
+        if (dateVal) {
+          const cfg = readLeaveHoursConfig();
+          const curType = getTypeDefaults(typeKey);
+          cfg.entries[dateVal] = {
+            typeKey: typeKey,
+            deductHours: deductChecked,
+            hours: hoursVal
+          };
+          cfg.types[typeKey] = {
+            deductHours: deductChecked,
+            hoursPerDay: durationVal > 0 ? Number((hoursVal / durationVal).toFixed(1)) : curType.hoursPerDay
+          };
+          writeLeaveHoursConfig(cfg);
+          renderAllLeaveHoursEditorList();
+        }
+        refreshDashboardLeaveHours();
+      };
+
+      const origAddCustomLeaveType = window.addCustomLeaveType;
+      window.addCustomLeaveType = function () {
+        const nameInput = document.getElementById('newLeaveName');
+        const rawName = (nameInput?.value || '').trim();
+        const deductChecked = Boolean(document.getElementById('newLeaveDeductCheck')?.checked);
+        const hrsPerDay = Math.max(0, parseFloat(document.getElementById('newLeaveHoursPerDay')?.value) || 0);
+
+        if (typeof origAddCustomLeaveType === 'function') origAddCustomLeaveType();
+
+        if (rawName) {
+          const slug = rawName.toLowerCase().replace(/[^a-z0-9ก-๙]+/gi, '_').replace(/^_|_$/g, '') || ('custom_' + Date.now());
+          const cfg = readLeaveHoursConfig();
+          cfg.types[slug] = { deductHours: deductChecked, hoursPerDay: hrsPerDay };
+          writeLeaveHoursConfig(cfg);
+          renderAllLeaveHoursEditorList();
+        }
+      };
+
+      function refreshDashboardLeaveHours() {
+        const summaryEl = document.getElementById('homeLeaveHoursSummary');
+        const deductEl = document.getElementById('homeLeaveDeductHours');
+        const netEl = document.getElementById('homeNetHours');
+        const totalHoursEl = document.getElementById('homeTotalHours');
+        if (!summaryEl || !deductEl || !netEl || !totalHoursEl) return;
+
+        const cfg = readLeaveHoursConfig();
+        const now = new Date();
+        const ymPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        let leaveHoursTotal = 0;
+
+        Object.entries(cfg.entries || {}).forEach(([dateKey, item]) => {
+          if (dateKey.startsWith(ymPrefix) && item && item.deductHours) {
+            leaveHoursTotal += (parseFloat(item.hours) || 0);
           }
         });
+
+        const baseHours = parseFloat(totalHoursEl.textContent) || 0;
+        if (leaveHoursTotal > 0) {
+          summaryEl.classList.remove('hidden');
+          deductEl.textContent = Number(leaveHoursTotal.toFixed(1));
+          netEl.textContent = Number((baseHours + leaveHoursTotal).toFixed(1));
+        } else {
+          summaryEl.classList.add('hidden');
+        }
       }
-    }
 
-    function openSupportModal() { openModal('modal-support'); }
-    function copyPromptPay() {
-      const num = document.getElementById('promptpayNumber').textContent;
-      navigator.clipboard?.writeText(num.replace(/-/g, ''));
-      showToast('PromptPay ✓');
-    }
-
-    let deferredInstallPrompt = null;
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const installBtn = document.getElementById('nativePwaInstallBtn');
-      if (installBtn) installBtn.classList.remove('hidden');
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      const installBtn = document.getElementById('nativePwaInstallBtn');
-      if (installBtn) installBtn.classList.add('hidden');
-      showToast('📲 ✓');
-    });
-
-    async function triggerNativePwaInstall() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === 'accepted') {
-        deferredInstallPrompt = null;
-        document.getElementById('nativePwaInstallBtn')?.classList.add('hidden');
-      }
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+          window.syncLeaveHoursInputFromType();
+          refreshDashboardLeaveHours();
+        }, 120);
       });
-    }
-
-    function renderAll() {
-      applyLanguageTexts();
-      renderHome();
-      if (currentTab === 'calendar') renderCalendar();
-      if (currentTab === 'team') renderTeam();
-      renderFinanceAndReminders();
-    }
-
-    applyTheme();
-    renderAll();
-    checkOnboardingVisibility();
-    setInterval(() => {
-      renderHome();
-      checkScheduledReminders();
-    }, 60000);
+    })();
   </script>
 </body>
 </html>
