@@ -119,101 +119,6 @@
        style="background: radial-gradient(circle at 18% 10%, #FDECE4 0%, transparent 55%), radial-gradient(circle at 85% 15%, #E3F1EE 0%, transparent 50%);">
   </div>
 
-  <!-- ==================== ONBOARDING / REGISTRATION SCREEN ==================== -->
-  <div id="onboardingScreen" class="hidden fixed inset-0 z-50 overflow-y-auto px-4 py-8 flex items-center justify-center" style="background: var(--bg);">
-    <div class="w-full max-w-md soft-card p-6 space-y-5 relative overflow-hidden">
-      <div class="flex justify-end gap-1 text-[11px] font-bold">
-        <button type="button" onclick="setOnboardingLang('th')" class="ob-lang-btn px-2.5 py-1 rounded-full border border-black/10" data-lang="th">🇹🇭 TH</button>
-        <button type="button" onclick="setOnboardingLang('en')" class="ob-lang-btn px-2.5 py-1 rounded-full border border-black/10" data-lang="en">🇬🇧 EN</button>
-        <button type="button" onclick="setOnboardingLang('my')" class="ob-lang-btn px-2.5 py-1 rounded-full border border-black/10" data-lang="my">🇲🇲 MY</button>
-        <button type="button" onclick="setOnboardingLang('lo')" class="ob-lang-btn px-2.5 py-1 rounded-full border border-black/10" data-lang="lo">🇱🇦 LO</button>
-        <button type="button" onclick="setOnboardingLang('zh')" class="ob-lang-btn px-2.5 py-1 rounded-full border border-black/10" data-lang="zh">🇨🇳 ZH</button>
-      </div>
-
-      <div class="text-center space-y-1.5">
-        <div class="w-16 h-16 rounded-3xl mx-auto flex items-center justify-center text-3xl shadow-sm" style="background: var(--primary-light);">
-          🗓️
-        </div>
-        <h1 id="obTitle" class="text-xl font-extrabold tracking-tight pt-1">ยินดีต้อนรับสู่ วันเวร · WanWern</h1>
-        <p id="obSub" class="text-xs" style="color: var(--muted);">ตั้งค่าโปรไฟล์และเลือกรูปแบบสายงานของคุณก่อนเริ่มใช้งาน</p>
-      </div>
-
-      <div class="space-y-1.5">
-        <label id="obAvatarLabel" class="block text-xs font-bold text-center" style="color: var(--muted);">เลือกรูปประจำตัว</label>
-        <div class="grid grid-cols-5 gap-2 max-w-[260px] mx-auto">
-          <button type="button" onclick="selectObAvatar('🧑‍⚕️', this)" class="ob-avatar-opt w-11 h-11 rounded-full text-xl border-2 flex items-center justify-center mx-auto" style="background: var(--primary-light); border-color: var(--primary);">🧑‍⚕️</button>
-          <button type="button" onclick="selectObAvatar('👩‍⚕️', this)" class="ob-avatar-opt w-11 h-11 rounded-full text-xl border-2 border-transparent bg-black/5 flex items-center justify-center mx-auto">👩‍⚕️</button>
-          <button type="button" onclick="selectObAvatar('👷‍♂️', this)" class="ob-avatar-opt w-11 h-11 rounded-full text-xl border-2 border-transparent bg-black/5 flex items-center justify-center mx-auto">👷‍♂️</button>
-          <button type="button" onclick="selectObAvatar('👷‍♀️', this)" class="ob-avatar-opt w-11 h-11 rounded-full text-xl border-2 border-transparent bg-black/5 flex items-center justify-center mx-auto">👷‍♀️</button>
-          <button type="button" onclick="selectObAvatar('🧑‍🍳', this)" class="ob-avatar-opt w-11 h-11 rounded-full text-xl border-2 border-transparent bg-black/5 flex items-center justify-center mx-auto">🧑‍🍳</button>
-          <button type="button" onclick="selectObAvatar('👩‍🍳', this)" class="ob-avatar-opt w-11 h-11 rounded-full text-xl border-2 border-transparent bg-black/5 flex items-center justify-center mx-auto">👩‍🍳</button>
-          <button type="button" onclick="selectObAvatar('🧑‍💼', this)" class="ob-avatar-opt w-11 h-11 rounded-full text-xl border-2 border-transparent bg-black/5 flex items-center justify-center mx-auto">🧑‍💼</button>
-          <button type="button" onclick="selectObAvatar('👩‍💼', this)" class="ob-avatar-opt w-11 h-11 rounded-full text-xl border-2 border-transparent bg-black/5 flex items-center justify-center mx-auto">👩‍💼</button>
-          <button type="button" onclick="selectObAvatar('🦊', this)" class="ob-avatar-opt w-11 h-11 rounded-full text-xl border-2 border-transparent bg-black/5 flex items-center justify-center mx-auto">🦊</button>
-          <button type="button" onclick="selectObAvatar('🐱', this)" class="ob-avatar-opt w-11 h-11 rounded-full text-xl border-2 border-transparent bg-black/5 flex items-center justify-center mx-auto">🐱</button>
-        </div>
-      </div>
-
-      <div class="space-y-1.5">
-        <label id="obNameLabel" class="block text-xs font-bold">ชื่อเล่น / ชื่อแสดงในทีม</label>
-        <input id="obNameInput" type="text" placeholder="กรอกชื่อของคุณ"
-          class="w-full px-4 py-3 rounded-2xl border border-black/10 text-sm font-bold bg-transparent focus:outline-none"
-          style="background: var(--surface-soft);" />
-      </div>
-
-      <div class="space-y-2">
-        <label id="obIndustryLabel" class="block text-xs font-bold">เลือกรูปแบบสายงาน (ปรับชุดกะและคำเรียกอัตโนมัติ)</label>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="selectObIndustry('hospital', this)" data-ind="hospital"
-            class="ob-ind-card p-3 rounded-2xl text-left border-2 transition space-y-1"
-            style="background: var(--primary-light); border-color: var(--primary);">
-            <span class="text-xl">🏥</span>
-            <p id="obIndHospTitle" class="text-xs font-extrabold">โรงพยาบาล / คลินิก</p>
-            <p id="obIndHospSub" class="text-[10px]" style="color: var(--muted);">เวรเช้า · เวรบ่าย · เวรดึก</p>
-          </button>
-
-          <button type="button" onclick="selectObIndustry('factory', this)" data-ind="factory"
-            class="ob-ind-card p-3 rounded-2xl text-left border-2 border-transparent transition space-y-1"
-            style="background: var(--surface-soft);">
-            <span class="text-xl">🏭</span>
-            <p id="obIndFactTitle" class="text-xs font-extrabold">โรงงาน / สายการผลิต</p>
-            <p id="obIndFactSub" class="text-[10px]" style="color: var(--muted);">กะเช้า · กะบ่าย · กะดึก</p>
-          </button>
-
-          <button type="button" onclick="selectObIndustry('retail', this)" data-ind="retail"
-            class="ob-ind-card p-3 rounded-2xl text-left border-2 border-transparent transition space-y-1"
-            style="background: var(--surface-soft);">
-            <span class="text-xl">🏪</span>
-            <p id="obIndRetTitle" class="text-xs font-extrabold">ร้านค้า / บริการ</p>
-            <p id="obIndRetSub" class="text-[10px]" style="color: var(--muted);">กะเปิดร้าน · กลางวัน · ปิดร้าน</p>
-          </button>
-
-          <button type="button" onclick="selectObIndustry('office', this)" data-ind="office"
-            class="ob-ind-card p-3 rounded-2xl text-left border-2 border-transparent transition space-y-1"
-            style="background: var(--surface-soft);">
-            <span class="text-xl">🏢</span>
-            <p id="obIndOffTitle" class="text-xs font-extrabold">ออฟฟิศ / ทั่วไป</p>
-            <p id="obIndOffSub" class="text-[10px]" style="color: var(--muted);">งานปกติ · กะยืดหยุ่น</p>
-          </button>
-
-          <button type="button" onclick="selectObIndustry('teacher', this)" data-ind="teacher"
-            class="ob-ind-card col-span-2 p-3 rounded-2xl text-left border-2 border-transparent transition flex items-center gap-3"
-            style="background: var(--surface-soft);">
-            <span class="text-2xl">👩‍🏫</span>
-            <div>
-              <p id="obIndTeachTitle" class="text-xs font-extrabold">ครู / อาจารย์</p>
-              <p id="obIndTeachSub" class="text-[10px]" style="color: var(--muted);">คาบเช้า · คาบบ่าย · ตารางสอนรายสัปดาห์</p>
-            </div>
-          </button>
-        </div>
-      </div>
-
-      <button id="obStartBtn" type="button" onclick="completeOnboarding()" class="w-full py-3.5 rounded-full text-sm font-extrabold text-white shadow-md active:scale-[0.98] transition" style="background: var(--primary);">
-        เริ่มต้นใช้งาน วันเวร →
-      </button>
-    </div>
-  </div>
-
   <!-- MAIN CONTAINER -->
   <main class="max-w-md mx-auto px-4 pt-5 space-y-5">
 
@@ -304,12 +209,10 @@
         </div>
 
         <div class="mt-4 pt-1">
-          <!-- Scale numbers above progress bar -->
           <div id="todayScaleRow" class="flex justify-between items-center text-[10px] font-num font-bold mb-1.5 px-0.5" style="color: var(--muted);">
             <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
           </div>
 
-          <!-- Track with cute runner/character icon -->
           <div class="relative w-full h-2.5 rounded-full bg-black/10 dark:bg-white/15">
             <div id="todayProgressBar" class="h-full rounded-full transition-all duration-500"
                  style="width: 35%; background: linear-gradient(90deg, #2A5C55 0%, #48A999 100%);"></div>
@@ -320,7 +223,6 @@
             </div>
           </div>
 
-          <!-- Swapped labels: Remaining time on left, Elapsed % on right -->
           <div class="flex justify-between text-[11px] font-bold mt-2">
             <span id="todayProgressLeft" style="color: var(--primary);">เหลือเวลาวันนี้ 24 ชม.</span>
             <span id="todayProgressRight" style="color: var(--muted);">ผ่านไปแล้ว 0%</span>
@@ -328,18 +230,40 @@
         </div>
       </div>
 
-      <!-- Today's To-Do / Reminders -->
-      <div class="soft-card p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <h3 id="todoSectionTitle" class="text-sm font-extrabold">สิ่งที่ต้องทำวันนี้</h3>
-            <span id="todoCountPill" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full" style="background: var(--primary-light); color: var(--primary);">0 รายการ</span>
+      <!-- 2-Column Compact Cards: Left = สิ่งที่ต้องทำ, Right = กำหนดส่ง (with countdown) -->
+      <div class="grid grid-cols-2 gap-3.5">
+        <!-- Left Card: To-Do -->
+        <div class="soft-card p-3.5 flex flex-col justify-between space-y-2.5">
+          <div class="flex items-center justify-between gap-1">
+            <h3 id="todoSectionTitle" class="text-xs font-extrabold truncate">สิ่งที่ต้องทำ</h3>
+            <button id="todoAddBtn" onclick="openTaskModal()" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full shrink-0" style="background: var(--primary-light); color: var(--primary);">
+              + เพิ่ม
+            </button>
           </div>
-          <button id="todoAddBtn" onclick="openTaskModal()" class="text-xs font-bold px-2.5 py-1 rounded-full transition" style="color: var(--primary);">
-            + เพิ่มรายการ
+          <div id="homeTodoList" class="space-y-1.5 flex-1"></div>
+          <button type="button" onclick="switchTab('calendar')" class="pt-1.5 border-t border-black/5 flex items-center justify-between text-[10.5px] font-bold w-full" style="color: var(--primary);">
+            <span>ดูทั้งหมดในตาราง</span>
+            <span>→</span>
           </button>
         </div>
-        <div id="homeTodoList" class="space-y-2"></div>
+
+        <!-- Right Card: Deadlines with Countdown -->
+        <div class="soft-card p-3.5 flex flex-col justify-between space-y-2.5">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1 min-w-0">
+              <h3 class="text-xs font-extrabold truncate">กำหนดส่ง</h3>
+              <span id="deadlineUrgentDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-ping shrink-0"></span>
+            </div>
+            <button onclick="openDeadlineModal()" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full shrink-0" style="background: #FDECE4; color: #9A3412;">
+              + เพิ่ม
+            </button>
+          </div>
+          <div id="homeDeadlineList" class="space-y-1.5 flex-1"></div>
+          <button type="button" onclick="switchTab('calendar')" class="pt-1.5 border-t border-black/5 flex items-center justify-between text-[10.5px] font-bold w-full" style="color: var(--primary);">
+            <span>รายละเอียดทั้งหมด</span>
+            <span>→</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -377,6 +301,7 @@
           <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#D9E8FC;"></i> เวรดึก</span>
           <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#F9ECCB;"></i> เวร 12 ชม./พิเศษ</span>
           <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#E8E5DF;"></i> วันหยุด</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block bg-rose-500"></i> กำหนดส่ง</span>
         </div>
       </div>
 
@@ -387,6 +312,33 @@
           <p id="calSelNoteText" class="text-[11px] mt-0.5" style="color: var(--muted);">แตะเพื่อแก้ไขเวลาเข้า–ออกหรือเพิ่มโน้ตส่วนตัว</p>
         </div>
         <span id="calEditBtnLabel" class="px-3 py-1.5 rounded-full text-xs font-bold" style="background: var(--primary-light); color: var(--primary);">แก้ไข</span>
+      </div>
+
+      <!-- Full Details Section in Calendar Tab: Deadlines & To-Dos -->
+      <div class="soft-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-extrabold">📌 รายละเอียดกำหนดส่งทั้งหมด</h3>
+            <span id="calDeadlineUrgentBadge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">🔥 ใกล้หมดเวลา</span>
+          </div>
+          <button onclick="openDeadlineModal()" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background: #FDECE4; color: #9A3412;">
+            + เพิ่มกำหนดส่ง
+          </button>
+        </div>
+        <div id="calDeadlineDetailList" class="space-y-2"></div>
+      </div>
+
+      <div class="soft-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-extrabold">✅ รายละเอียดสิ่งที่ต้องทำทั้งหมด</h3>
+            <span id="calTodoCountPill" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full" style="background: var(--primary-light); color: var(--primary);">0 รายการ</span>
+          </div>
+          <button onclick="openTaskModal()" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background: var(--primary-light); color: var(--primary);">
+            + เพิ่มรายการ
+          </button>
+        </div>
+        <div id="calTodoDetailList" class="space-y-2"></div>
       </div>
     </section>
 
@@ -538,37 +490,7 @@
         </div>
       </div>
 
-      <!-- Card 2: Notifications & Reminders -->
-      <div class="soft-card p-4 space-y-3">
-        <h3 id="notifCardTitle" class="text-sm font-extrabold">แจ้งเตือนก่อนเริ่มเวร & นัดหมาย</h3>
-        <p id="notifCardSub" class="text-[11px]" style="color: var(--muted);">แจ้งเตือนผ่านเบราว์เซอร์ขณะเปิดแอป และฝังเวลาเตือนอัตโนมัติในไฟล์ปฏิทิน .ics</p>
-        <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <div>
-            <label id="shiftRemindLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">แจ้งเตือนเวรก่อนเริ่ม</label>
-            <select id="shiftRemindSelect" onchange="saveReminderSettings()" class="w-full px-3 py-2 rounded-xl border border-black/10 font-bold bg-transparent">
-              <option value="0">ปิด</option>
-              <option value="15">15 min</option>
-              <option value="30">30 min</option>
-              <option value="60" selected>60 min</option>
-              <option value="120">2 hr</option>
-            </select>
-          </div>
-          <div>
-            <label id="taskRemindLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">แจ้งเตือน To-Do ก่อนเริ่ม</label>
-            <select id="taskRemindSelect" onchange="saveReminderSettings()" class="w-full px-3 py-2 rounded-xl border border-black/10 font-bold bg-transparent">
-              <option value="0">ปิด</option>
-              <option value="10">10 min</option>
-              <option value="30" selected>30 min</option>
-              <option value="60">60 min</option>
-            </select>
-          </div>
-        </div>
-        <button id="notifPermBtn" onclick="requestBrowserNotification()" class="w-full py-2.5 rounded-full text-xs font-bold" style="background: var(--primary-light); color: var(--primary);">
-          🔔 เปิดสิทธิ์การแจ้งเตือนบนเบราว์เซอร์
-        </button>
-      </div>
-
-      <!-- Card 3: Export to Mobile Calendar (.ics) -->
+      <!-- Card 2: Export to Mobile Calendar (.ics) -->
       <div class="soft-card p-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 id="icsCardTitle" class="text-sm font-extrabold">📲 ส่งเวรเข้าปฏิทินมือถือ</h3>
@@ -581,7 +503,7 @@
         </button>
       </div>
 
-      <!-- Card 4: User Guide -->
+      <!-- Card 3: User Guide -->
       <div class="soft-card p-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 id="guideCardTitle" class="text-sm font-extrabold">📖 วิธีการใช้งาน</h3>
@@ -594,27 +516,6 @@
            style="background: var(--primary);">
           เปิดคู่มือบนเว็บไซต์ วันเวร ↗
         </a>
-      </div>
-
-      <!-- Card 5: Install as App (PWA Guide) & Backup -->
-      <div class="soft-card p-4 space-y-2.5">
-        <h3 id="pwaCardTitle" class="text-sm font-extrabold">ติดตั้งเป็นแอปบนหน้าจอหลัก 📱</h3>
-        <p id="pwaCardDesc" class="text-[11.5px] leading-relaxed" style="color: var(--muted);">
-          เพิ่มไว้ที่หน้าจอหลักเพื่อเปิดเต็มจอแบบไร้แถบเบราว์เซอร์และใช้ออฟไลน์ได้:<br>
-          • <b>iPhone (Safari):</b> กดปุ่ม <b>แชร์ (Share)</b> แล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b><br>
-          • <b>Android (Chrome):</b> กดเมนู <b>⋮</b> มุมขวาบน แล้วเลือก <b>ติดตั้งแอป / เพิ่มลงหน้าจอหลัก</b>
-        </p>
-        <button id="nativePwaInstallBtn" onclick="triggerNativePwaInstall()" class="hidden w-full py-2.5 rounded-full text-xs font-bold text-white shadow-sm" style="background: var(--primary);">
-          📲 ติดตั้งแอป วันเวร ลงมือถือทันที
-        </button>
-        <div class="pt-2 border-t border-black/5 flex flex-wrap items-center justify-between gap-2">
-          <span id="backupLabel" class="text-xs font-bold">สำรอง / กู้คืนข้อมูลตาราง</span>
-          <div class="flex items-center gap-1.5">
-            <input id="importJsonInput" type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
-            <button id="importBackupBtn" onclick="document.getElementById('importJsonInput').click()" class="px-3 py-1.5 rounded-full text-[11px] font-bold" style="background: var(--primary-light); color: var(--primary);">นำเข้า JSON</button>
-            <button id="backupBtn" onclick="exportBackupJson()" class="px-3 py-1.5 rounded-full text-[11px] font-bold" style="background: var(--surface-soft);">ส่งออก JSON</button>
-          </div>
-        </div>
       </div>
     </section>
   </main>
@@ -666,10 +567,10 @@
           <p id="quickOtTitle" class="text-xs font-extrabold">บันทึกโอที (OT)</p>
           <p id="quickOtSub" class="text-[10.5px]" style="color: var(--muted);">ลงชั่วโมง OT วันปกติ/วันหยุด</p>
         </button>
-        <button onclick="closeModal('modal-quick'); openBulkModal();" class="p-3.5 rounded-2xl text-left space-y-1" style="background: var(--accent-lavender);">
-          <span class="text-xl">⚡</span>
-          <p id="quickBulkTitle" class="text-xs font-extrabold">ลงเวรทั้งเดือน</p>
-          <p id="quickBulkSub" class="text-[10.5px]" style="color: var(--muted);">เลือกวันในสัปดาห์ลงรวดเดียว</p>
+        <button onclick="closeModal('modal-quick'); openDeadlineModal();" class="p-3.5 rounded-2xl text-left space-y-1" style="background: var(--accent-lavender);">
+          <span class="text-xl">📌</span>
+          <p class="text-xs font-extrabold">เพิ่มกำหนดส่งงาน</p>
+          <p class="text-[10.5px]" style="color: var(--muted);">ตั้งวันเวลาส่งพร้อมนับถอยหลัง</p>
         </button>
         <button onclick="closeModal('modal-quick'); openLeaveModal();" class="p-3.5 rounded-2xl text-left space-y-1" style="background: #FDECE4;">
           <span class="text-xl">🏖️</span>
@@ -837,103 +738,115 @@
     </div>
   </div>
 
-  <!-- 4. Leave Manager & Custom Leave Types Modal (Applies hours & deduct/count toggle to ALL leave types) -->
+  <!-- 4. Leave Management Modal -->
   <div id="modal-leave" onclick="closeModal('modal-leave')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
     <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 space-y-4 max-h-[90vh] overflow-y-auto" style="background: var(--surface);">
       <div class="w-10 h-1 rounded-full bg-black/15 mx-auto"></div>
       <div class="flex items-center justify-between">
         <div>
-          <h3 id="leaveModalTitle" class="text-base font-extrabold">จัดการวันลา & ประเภทการลา</h3>
-          <p id="leaveModalSub" class="text-[11px]" style="color: var(--muted);">ระบุชั่วโมงและเลือกหัก/นับรวมชั่วโมงทำงานได้ทุกลา</p>
+          <h3 class="text-base font-extrabold">จัดการวันลา & โควต้า 🏖️</h3>
+          <p class="text-[11px]" style="color: var(--muted);">แก้ไขจำนวนวันโควต้า ระบุชั่วโมง หรือแก้ไขประวัติการลา</p>
         </div>
         <button onclick="closeModal('modal-leave')" class="w-8 h-8 rounded-full bg-black/5 text-xs font-bold">✕</button>
       </div>
 
       <div id="leaveQuotaEditorList" class="space-y-2"></div>
 
-      <div id="leaveHistoryBox" class="p-3.5 rounded-2xl border border-black/10 space-y-2" style="background: var(--surface-soft);">
-        <div class="flex items-center justify-between">
-          <h4 class="text-xs font-extrabold">ประวัติการลา (แก้ไข / ลบได้)</h4>
-          <span id="leaveHistoryCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--primary-light); color: var(--primary);">0 รายการ</span>
-        </div>
-        <div id="leaveHistoryList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
-      </div>
-
-      <div class="p-3.5 rounded-2xl space-y-2.5" style="background: var(--surface-soft);">
-        <h4 id="leaveRecordHeading" class="text-xs font-extrabold">บันทึกวันลาลงปฏิทิน</h4>
-        <div class="grid grid-cols-2 gap-2">
+      <div class="p-3.5 rounded-2xl space-y-3" style="background: var(--surface-soft);">
+        <p class="text-xs font-extrabold">บันทึกวันลาลงปฏิทิน</p>
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label id="leaveTypeFieldLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ประเภทการลา (ทุกลา)</label>
+            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ประเภทการลา</label>
             <select id="leaveTypeSelect" onchange="syncLeaveHoursInputFromType()" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs font-bold"></select>
           </div>
           <div>
-            <label id="leaveDateFieldLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">วันที่ลา</label>
+            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">วันที่ลา</label>
             <input id="leaveDateInput" type="date" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label id="leaveDurFieldLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ระยะเวลา</label>
+            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ระยะเวลา</label>
             <select id="leaveDurationSelect" onchange="syncLeaveHoursInputFromType()" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs font-bold">
-              <option id="leaveDurFull" value="1">เต็มวัน (1 วัน)</option>
-              <option id="leaveDurHalf" value="0.5">ครึ่งวัน (0.5 วัน)</option>
+              <option value="1">เต็มวัน (1 วัน)</option>
+              <option value="0.5">ครึ่งวัน (0.5 วัน)</option>
             </select>
           </div>
           <div>
-            <label id="leaveReasonFieldLabel" class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">เหตุผลส่วนตัว</label>
-            <input id="leaveReasonInput" type="text" placeholder="..." class="w-full px-3 py-2 rounded-xl border border-black/10 text-xs bg-transparent" />
+            <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">จำนวนชั่วโมงลา</label>
+            <input id="leaveHoursInput" type="number" min="0" max="24" step="0.5" value="12" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 font-num text-xs font-bold" />
           </div>
         </div>
-        <div class="p-2.5 rounded-xl bg-white/80 text-neutral-900 border border-black/10 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label class="flex items-center gap-2 text-[11px] font-bold cursor-pointer">
-              <input id="leaveDeductHoursCheck" type="checkbox" checked class="rounded accent-[#2A5C55]" />
-              <span>หัก / นับรวมชั่วโมงทำงานของรายการลานี้ (ใช้ได้กับทุกลา)</span>
-            </label>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10.5px] font-bold text-neutral-600">จำนวนชั่วโมงของรายการลานี้ (ชม.)</span>
-            <input id="leaveHoursInput" type="number" min="0" max="24" step="0.5" value="12" class="w-24 px-2.5 py-1.5 rounded-lg border border-black/15 font-num text-xs font-extrabold text-right bg-neutral-50" />
-          </div>
+        <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+          <input id="leaveDeductHoursCheck" type="checkbox" checked class="rounded accent-[#2A5C55]" />
+          <span>หัก/นับชั่วโมงลานี้รวมในชั่วโมงทำงานเดือนนี้</span>
+        </label>
+        <input id="leaveReasonInput" type="text" placeholder="เหตุผลส่วนตัว (ไม่บังคับ)" class="w-full px-3 py-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs" />
+        <button id="leaveSubmitBtn" onclick="recordLeaveEntry()" class="w-full py-2.5 rounded-full text-xs font-bold text-white" style="background: var(--primary);">บันทึกวันลา</button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl space-y-2.5" style="background: var(--surface-soft);">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-extrabold">ประวัติการลาที่บันทึกไว้</p>
+          <span id="leaveHistoryCountBadge" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full" style="background: var(--primary-light); color: var(--primary);">0 รายการ</span>
         </div>
-        <button id="leaveSubmitBtn" onclick="recordLeaveEntry()" class="w-full py-2.5 rounded-full text-xs font-bold text-white" style="background: var(--primary);">
-          บันทึกวันลา
-        </button>
+        <div id="leaveHistoryList" class="space-y-1.5"></div>
       </div>
 
       <div class="p-3.5 rounded-2xl border border-dashed border-black/15 space-y-2.5">
-        <h4 id="leaveAddCustomHeading" class="text-xs font-extrabold">+ เพิ่มประเภทการลาใหม่</h4>
+        <p class="text-xs font-extrabold">+ เพิ่มประเภทการลาใหม่</p>
         <div class="grid grid-cols-3 gap-2">
           <input id="newLeaveName" type="text" placeholder="เช่น ลาคลอด / ลาบวช" class="col-span-2 px-3 py-2 rounded-xl border border-black/10 text-xs bg-transparent" />
-          <input id="newLeaveDays" type="number" min="1" max="365" value="10" class="px-3 py-2 rounded-xl border border-black/10 font-num text-xs font-bold bg-transparent" />
+          <input id="newLeaveDays" type="number" min="1" value="10" class="px-3 py-2 rounded-xl border border-black/10 font-num text-xs font-bold bg-transparent" />
         </div>
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <label class="flex items-center gap-1.5 font-bold cursor-pointer">
-            <input id="newLeaveDeductCheck" type="checkbox" class="rounded accent-[#2A5C55]" />
-            <span>หัก/นับชั่วโมงทำงาน</span>
-          </label>
-          <div class="flex items-center gap-1.5">
-            <span class="text-[10.5px]" style="color: var(--muted);">ชม./วัน</span>
-            <input id="newLeaveHoursPerDay" type="number" min="0" max="24" step="0.5" value="12" class="w-20 px-2.5 py-1.5 rounded-xl border border-black/10 font-num text-xs font-bold bg-transparent text-right" />
-          </div>
-        </div>
-        <button id="leaveAddCustomBtn" onclick="addCustomLeaveType()" class="w-full py-2 rounded-full text-xs font-bold" style="background: var(--primary-light); color: var(--primary);">
-          เพิ่มประเภทการลา
-        </button>
+        <button onclick="addCustomLeaveType()" class="w-full py-2 rounded-full text-xs font-bold" style="background: var(--primary-light); color: var(--primary);">เพิ่มประเภทการลา</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification Banner (Replaces native alert) -->
+  <!-- 5. Add Deadline / Assignment Modal -->
+  <div id="modal-deadline" onclick="closeModal('modal-deadline')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
+    <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 space-y-4" style="background: var(--surface);">
+      <div class="w-10 h-1 rounded-full bg-black/15 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">เพิ่มงาน / กิจกรรมที่ต้องส่ง 📌</h3>
+          <p class="text-[11px]" style="color: var(--muted);">ตั้งวันเวลาส่งเพื่อเตือนและนับถอยหลังอัตโนมัติ</p>
+        </div>
+        <button onclick="closeModal('modal-deadline')" class="w-8 h-8 rounded-full bg-black/5 text-xs font-bold">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">ชื่องาน / กิจกรรมที่ต้องส่ง</label>
+        <input id="dlTitleInput" type="text" placeholder="เช่น ส่งสรุปเวรประจำเดือน / ส่งเอกสารเบิก OT" class="w-full px-3.5 py-2.5 rounded-xl border border-black/10 text-xs font-bold bg-transparent" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">วันกำหนดส่ง</label>
+          <input id="dlDateInput" type="date" class="w-full px-3 py-2.5 rounded-xl border border-black/10 text-xs font-num font-bold bg-white text-neutral-900" />
+        </div>
+        <div>
+          <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">เวลาส่ง</label>
+          <input id="dlTimeInput" type="time" value="17:00" class="w-full px-3 py-2.5 rounded-xl border border-black/10 text-xs font-num font-bold bg-white text-neutral-900" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[10.5px] font-bold mb-1" style="color: var(--muted);">รายละเอียดเพิ่มเติม (จะแสดงในหน้าตาราง)</label>
+        <input id="dlNoteInput" type="text" placeholder="เช่น ส่งให้หัวหน้าวอร์ด / ส่งทางอีเมล" class="w-full px-3.5 py-2.5 rounded-xl border border-black/10 text-xs bg-transparent" />
+      </div>
+
+      <button onclick="saveDeadlineItem()" class="w-full py-3 rounded-full text-xs font-bold text-white shadow-sm" style="background: var(--primary);">
+        บันทึกกำหนดส่งงาน
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
   <div id="wanwernToast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full text-xs font-bold text-white shadow-lg transition" style="background: var(--primary);"></div>
 
   <script>
-    /**
-     * ระบบหลักของแอป วันเวร · WanWern:
-     * - จัดการสถานะตารางเวรรายวัน/ทั้งเดือน โอที โควต้าวันลา To-Do และทีม
-     * - รองรับการสลับแท็บ เปิด/ปิดโมดอล คำนวณชั่วโมงทำงานและ OT แบบเรียลไทม์
-     * - รองรับการระบุชั่วโมงและเลือกหัก/นับรวมชั่วโมงทำงานได้ "ทุกลา" แล้วนำไปรวมบนหน้าแดชบอร์ด
-     */
     const STORAGE_KEY = 'wanwern_state_v1';
     const LEAVE_HOURS_KEY = 'wanwern_leave_hours_config_v1';
 
@@ -977,6 +890,7 @@
         teamCode: 'WW-8492',
         entries: {},
         todos: [],
+        deadlines: [],
         leaveTypes: [
           { key: 'sick', label: 'ลาป่วย', quota: 30, used: 0, color: '#E11D48' },
           { key: 'personal', label: 'ลากิจ', quota: 6, used: 0, color: '#D97706' },
@@ -1010,11 +924,11 @@
           ...parsed,
           entries: parsed.entries || {},
           todos: Array.isArray(parsed.todos) ? parsed.todos : [],
+          deadlines: Array.isArray(parsed.deadlines) ? parsed.deadlines : [],
           leaveTypes: Array.isArray(parsed.leaveTypes) && parsed.leaveTypes.length ? parsed.leaveTypes : def.leaveTypes,
           finance: { ...def.finance, ...(parsed.finance || {}) }
         };
       } catch (err) {
-        console.error('Failed to load state:', err);
         return createDefaultState();
       }
     }
@@ -1022,9 +936,7 @@
     function saveState(nextState) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
-      } catch (err) {
-        console.error('Failed to save state:', err);
-      }
+      } catch (err) {}
     }
 
     let appState = loadState();
@@ -1167,7 +1079,6 @@
       const otHours = Math.max(0, parseFloat(document.getElementById('dayOtInput')?.value) || 0);
       const otType = document.getElementById('dayOtTypeSelect')?.value || 'work';
       const note = (document.getElementById('dayNoteInput')?.value || '').trim();
-      const preset = SHIFT_PRESETS[selectedDayPresetKey] || SHIFT_PRESETS.morning;
       const isOffOrLeave = selectedDayPresetKey === 'off' || selectedDayPresetKey === 'leave';
       const hours = isOffOrLeave ? 0 : calcHoursBetween(start, end);
 
@@ -1215,7 +1126,6 @@
     };
 
     window.toggleBulkDow = function (btn) {
-      const isActive = btn.dataset.active !== 'false';
       if (btn.dataset.active === undefined) {
         const hasPrimary = btn.style.background.includes('var(--primary)') || btn.classList.contains('text-white');
         btn.dataset.active = hasPrimary ? 'true' : 'false';
@@ -1294,6 +1204,33 @@
       currentCalMonth = next.getMonth();
       renderCalendar();
     };
+
+    function formatCountdownBadge(dueDate, dueTime, done) {
+      if (done) {
+        return { text: 'ส่งแล้ว', style: 'background:#E5E7EB; color:#4B5563;', urgent: false };
+      }
+      const now = new Date();
+      const dueDt = new Date(`${dueDate}T${dueTime || '23:59'}:00`);
+      const diffMs = dueDt.getTime() - now.getTime();
+      if (diffMs < 0) {
+        return { text: 'เลยกำหนด', style: 'background:#FFE4E6; color:#BE123C;', urgent: true };
+      }
+      const totalMins = Math.floor(diffMs / 60000);
+      const totalHrs = Math.floor(totalMins / 60);
+      const remMins = totalMins % 60;
+      if (totalHrs < 1) {
+        return { text: `อีก ${Math.max(1, remMins)} น.`, style: 'background:#FEF3C7; color:#B45309;', urgent: true };
+      }
+      if (totalHrs < 24) {
+        return { text: `อีก ${totalHrs} ชม.`, style: 'background:#FEF3C7; color:#B45309;', urgent: true };
+      }
+      const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      return {
+        text: `อีก ${days} วัน`,
+        style: days <= 3 ? 'background:#FFEDD5; color:#C2410C;' : 'background:#E3F1EE; color:#2A5C55;',
+        urgent: days <= 3
+      };
+    }
 
     function renderHome() {
       const now = new Date();
@@ -1410,7 +1347,6 @@
         }
       }
 
-      // Compute dynamic scale & shift progress when working hours exist
       if (todayEntry && todayEntry.isWork && todayEntry.start && todayEntry.end) {
         const [sh, sm] = todayEntry.start.split(':').map(Number);
         const [eh, em] = todayEntry.end.split(':').map(Number);
@@ -1443,7 +1379,6 @@
           runnerIcon = '🏃‍♂️';
         }
 
-        // Build hourly scale ticks across the shift (max 7 labels for clean mobile fit)
         if (scaleRowEl) {
           const totalHrs = Math.max(1, Math.round(totalDur / 60));
           const step = totalHrs <= 6 ? 1 : totalHrs <= 12 ? 2 : 3;
@@ -1467,7 +1402,6 @@
         if (leftEl) leftEl.textContent = curM < startM ? `ยังไม่เริ่มเวร (${remHrs} ชม.)` : `เหลือเวลางาน ${remHrs} ชม.`;
         if (rightEl) rightEl.textContent = `ผ่านไปแล้ว ${pct}%`;
       } else {
-        // Default 24-hour day scale
         if (scaleRowEl) {
           scaleRowEl.innerHTML = '<span>00</span><span>04</span><span>08</span><span>12</span><span>16</span><span>20</span><span>24</span>';
         }
@@ -1482,29 +1416,178 @@
         if (rightEl) rightEl.textContent = `ผ่านไปแล้ว ${pct}% ของวัน`;
       }
 
+      // Render compact Left Card (สิ่งที่ต้องทำ)
       const todoListEl = document.getElementById('homeTodoList');
-      const todoPillEl = document.getElementById('todoCountPill');
-      if (todoPillEl) todoPillEl.textContent = `${appState.todos.length} รายการ`;
       if (todoListEl) {
         if (!appState.todos.length) {
-          todoListEl.innerHTML = `<p class="text-xs py-2 text-center" style="color:var(--muted);">ยังไม่มีรายการวันนี้ กด "+ เพิ่มรายการ" เพื่อจดบันทึก</p>`;
+          todoListEl.innerHTML = `<p class="text-[11px] py-2 text-center" style="color:var(--muted);">ยังไม่มีรายการ</p>`;
         } else {
-          todoListEl.innerHTML = appState.todos.map((t, idx) => `
-            <div onclick="toggleTodoItem(${idx})" class="flex items-center justify-between p-2.5 rounded-2xl cursor-pointer" style="background:var(--surface-soft);">
+          todoListEl.innerHTML = appState.todos.slice(0, 3).map((t, idx) => `
+            <div onclick="toggleTodoItem(${idx})" class="flex items-center gap-1.5 p-2 rounded-xl cursor-pointer" style="background:var(--surface-soft);">
+              <span class="text-xs shrink-0">${t.done ? '✅' : '⬜'}</span>
+              <span class="text-[11px] font-bold truncate ${t.done ? 'line-through opacity-50' : ''}">${t.text}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      // Render compact Right Card (กำหนดส่ง with timer countdown only)
+      renderHomeDeadlinesCompact();
+    }
+
+    function renderHomeDeadlinesCompact() {
+      const listEl = document.getElementById('homeDeadlineList');
+      const urgentDot = document.getElementById('deadlineUrgentDot');
+      if (!listEl) return;
+
+      const sorted = (appState.deadlines || []).slice().sort((a, b) => {
+        if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+        return `${a.dueDate}T${a.dueTime || '23:59'}`.localeCompare(`${b.dueDate}T${b.dueTime || '23:59'}`);
+      });
+
+      if (!sorted.length) {
+        if (urgentDot) urgentDot.classList.add('hidden');
+        listEl.innerHTML = `<p class="text-[11px] py-2 text-center" style="color:var(--muted);">ยังไม่มีกำหนดส่ง</p>`;
+        return;
+      }
+
+      let hasUrgent = false;
+      listEl.innerHTML = sorted.slice(0, 3).map((dl) => {
+        const cd = formatCountdownBadge(dl.dueDate, dl.dueTime, dl.done);
+        if (cd.urgent) hasUrgent = true;
+        return `
+          <div onclick="toggleDeadlineDone('${dl.id}')" class="p-2 rounded-xl cursor-pointer flex items-center justify-between gap-1.5" style="background:var(--surface-soft);">
+            <span class="text-[11px] font-bold truncate ${dl.done ? 'line-through opacity-50' : ''}">${dl.title}</span>
+            <span class="font-num text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full shrink-0" style="${cd.style}">
+              ${cd.text}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      if (urgentDot) urgentDot.classList.toggle('hidden', !hasUrgent);
+    }
+
+    function renderCalendarDetailsLists() {
+      // Full details of Deadlines in Calendar tab
+      const dlWrap = document.getElementById('calDeadlineDetailList');
+      const dlUrgentBadge = document.getElementById('calDeadlineUrgentBadge');
+      if (dlWrap) {
+        const sorted = (appState.deadlines || []).slice().sort((a, b) => {
+          if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+          return `${a.dueDate}T${a.dueTime || '23:59'}`.localeCompare(`${b.dueDate}T${b.dueTime || '23:59'}`);
+        });
+
+        if (!sorted.length) {
+          if (dlUrgentBadge) dlUrgentBadge.classList.add('hidden');
+          dlWrap.innerHTML = `<p class="text-xs py-2 text-center" style="color:var(--muted);">ยังไม่มีรายการกำหนดส่ง กด "+ เพิ่มกำหนดส่ง" ด้านบน</p>`;
+        } else {
+          let anyUrgent = false;
+          dlWrap.innerHTML = sorted.map((dl) => {
+            const cd = formatCountdownBadge(dl.dueDate, dl.dueTime, dl.done);
+            if (cd.urgent) anyUrgent = true;
+            const [y, m, d] = dl.dueDate.split('-').map(Number);
+            const dateStr = `${d} ${THAI_MONTHS[(m || 1) - 1]} ${y + 543}`;
+            return `
+              <div onclick="toggleDeadlineDone('${dl.id}')" class="p-3 rounded-2xl cursor-pointer flex items-center justify-between gap-2" style="background:var(--surface-soft);">
+                <div class="min-w-0 flex items-start gap-2.5">
+                  <span class="text-sm mt-0.5">${dl.done ? '✅' : '📌'}</span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-extrabold truncate ${dl.done ? 'line-through opacity-50' : ''}">${dl.title}</p>
+                    <p class="text-[10.5px] mt-0.5" style="color:var(--muted);">
+                      กำหนดส่ง ${dateStr}${dl.dueTime ? ` เวลา ${dl.dueTime}` : ''}${dl.note ? ` · ${dl.note}` : ''}
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="font-num text-[10px] font-extrabold px-2.5 py-1 rounded-full" style="${cd.style}">${cd.text}</span>
+                  <button type="button" onclick="event.stopPropagation(); deleteDeadlineItem('${dl.id}')" class="text-[11px] text-rose-500 px-1.5 font-bold">ลบ</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          if (dlUrgentBadge) dlUrgentBadge.classList.toggle('hidden', !anyUrgent);
+        }
+      }
+
+      // Full details of To-Dos in Calendar tab
+      const todoWrap = document.getElementById('calTodoDetailList');
+      const todoPill = document.getElementById('calTodoCountPill');
+      if (todoPill) todoPill.textContent = `${appState.todos.length} รายการ`;
+      if (todoWrap) {
+        if (!appState.todos.length) {
+          todoWrap.innerHTML = `<p class="text-xs py-2 text-center" style="color:var(--muted);">ยังไม่มีรายการสิ่งที่ต้องทำ กด "+ เพิ่มรายการ" ด้านบน</p>`;
+        } else {
+          todoWrap.innerHTML = appState.todos.map((t, idx) => `
+            <div onclick="toggleTodoItem(${idx})" class="flex items-center justify-between p-3 rounded-2xl cursor-pointer" style="background:var(--surface-soft);">
               <span class="text-xs font-bold ${t.done ? 'line-through opacity-50' : ''}">${t.done ? '✅' : '⬜'} ${t.text}</span>
-              <button type="button" onclick="event.stopPropagation(); deleteTodoItem(${idx})" class="text-[11px] text-rose-500 px-2">ลบ</button>
+              <button type="button" onclick="event.stopPropagation(); deleteTodoItem(${idx})" class="text-[11px] text-rose-500 px-2 font-bold">ลบ</button>
             </div>
           `).join('');
         }
       }
     }
 
+    window.openDeadlineModal = function () {
+      const titleEl = document.getElementById('dlTitleInput');
+      const dateEl = document.getElementById('dlDateInput');
+      const timeEl = document.getElementById('dlTimeInput');
+      const noteEl = document.getElementById('dlNoteInput');
+      if (titleEl) titleEl.value = '';
+      if (dateEl) dateEl.value = todayKey();
+      if (timeEl) timeEl.value = '17:00';
+      if (noteEl) noteEl.value = '';
+      openModal('modal-deadline');
+    };
+
+    window.saveDeadlineItem = function () {
+      const title = (document.getElementById('dlTitleInput')?.value || '').trim();
+      const dueDate = document.getElementById('dlDateInput')?.value || todayKey();
+      const dueTime = document.getElementById('dlTimeInput')?.value || '17:00';
+      const note = (document.getElementById('dlNoteInput')?.value || '').trim();
+
+      if (!title) {
+        showToast('กรุณากรอกชื่องานหรือกิจกรรมที่ต้องส่ง');
+        return;
+      }
+
+      appState.deadlines = appState.deadlines || [];
+      appState.deadlines.push({
+        id: 'dl_' + Date.now(),
+        title,
+        dueDate,
+        dueTime,
+        note,
+        done: false
+      });
+
+      saveState(appState);
+      closeModal('modal-deadline');
+      renderAll();
+      showToast('เพิ่มกำหนดส่งงานเรียบร้อยแล้ว');
+    };
+
+    window.toggleDeadlineDone = function (id) {
+      const item = (appState.deadlines || []).find((x) => x.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      saveState(appState);
+      renderAll();
+    };
+
+    window.deleteDeadlineItem = function (id) {
+      appState.deadlines = (appState.deadlines || []).filter((x) => x.id !== id);
+      saveState(appState);
+      renderAll();
+      showToast('ลบรายการกำหนดส่งแล้ว');
+    };
+
     window.openTaskModal = function () {
-      const text = prompt('พิมพ์สิ่งที่ต้องทำวันนี้:');
+      const text = prompt('พิมพ์สิ่งที่ต้องทำ:');
       if (text && text.trim()) {
         appState.todos.push({ text: text.trim(), done: false });
         saveState(appState);
-        renderHome();
+        renderAll();
       }
     };
 
@@ -1512,13 +1595,13 @@
       if (!appState.todos[idx]) return;
       appState.todos[idx].done = !appState.todos[idx].done;
       saveState(appState);
-      renderHome();
+      renderAll();
     };
 
     window.deleteTodoItem = function (idx) {
       appState.todos.splice(idx, 1);
       saveState(appState);
-      renderHome();
+      renderAll();
     };
 
     function renderCalendar() {
@@ -1553,13 +1636,15 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${currentCalYear}-${pad2(currentCalMonth + 1)}-${pad2(d)}`;
         const entry = appState.entries[key];
+        const hasDeadline = (appState.deadlines || []).some((dl) => dl.dueDate === key && !dl.done);
         const preset = entry ? (SHIFT_PRESETS[entry.shiftKey] || SHIFT_PRESETS.morning) : null;
         const isSelected = key === window.selectedDateKey;
         const bgStyle = preset ? `background:${preset.bg}; color:${preset.text};` : `background:var(--surface-soft);`;
         const ringStyle = isSelected ? `box-shadow: 0 0 0 2px var(--primary);` : '';
 
         cellsHtml += `
-          <button type="button" onclick="selectCalendarDate('${key}')" class="cal-cell flex flex-col items-center justify-center p-1 text-center" style="${bgStyle} ${ringStyle}">
+          <button type="button" onclick="selectCalendarDate('${key}')" class="cal-cell relative flex flex-col items-center justify-center p-1 text-center" style="${bgStyle} ${ringStyle}">
+            ${hasDeadline ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-rose-500"></span>' : ''}
             <span class="font-num text-xs font-extrabold">${d}</span>
             <span class="text-[9.5px] font-bold truncate max-w-full leading-tight mt-0.5">${entry ? entry.label : ''}</span>
           </button>
@@ -1567,6 +1652,7 @@
       }
       gridEl.innerHTML = cellsHtml;
       renderSelectedDateCard();
+      renderCalendarDetailsLists();
     }
 
     window.selectCalendarDate = function (key) {
@@ -1704,7 +1790,6 @@
               <div class="flex items-center gap-1.5 shrink-0">
                 <input type="number" min="0" max="365" step="0.5" value="${lt.quota}"
                   onchange="updateLeaveTypeQuota('${lt.key}', this.value)"
-                  aria-label="จำนวนวันโควต้า${lt.label}"
                   class="w-20 px-2.5 py-1.5 rounded-xl bg-white text-neutral-900 border border-black/15 font-num text-xs font-extrabold text-right focus:outline-none" />
                 <span class="text-[11px] font-bold" style="color:var(--muted);">วัน</span>
               </div>
@@ -1722,32 +1807,11 @@
     window.updateLeaveTypeQuota = function (key, val) {
       const lt = appState.leaveTypes.find((x) => x.key === key);
       if (!lt) return;
-      const nextQuota = Math.max(0, parseFloat(val) || 0);
-      lt.quota = nextQuota;
+      lt.quota = Math.max(0, parseFloat(val) || 0);
       saveState(appState);
       renderHome();
-      const quotaList = document.getElementById('leaveQuotaEditorList');
-      if (quotaList) {
-        quotaList.innerHTML = appState.leaveTypes.map((item) => {
-          const rem = Math.max(0, (parseFloat(item.quota) || 0) - (parseFloat(item.used) || 0));
-          return `
-            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl text-xs" style="background:var(--surface-soft);">
-              <div class="min-w-0">
-                <p class="font-extrabold truncate" style="color:${item.color || 'var(--ink)'};">${item.label}</p>
-                <p class="text-[10.5px]" style="color:var(--muted);">ใช้ไปแล้ว ${item.used} / ${item.quota} วัน · คงเหลือ ${Number(rem.toFixed(1))} วัน</p>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <input type="number" min="0" max="365" step="0.5" value="${item.quota}"
-                  onchange="updateLeaveTypeQuota('${item.key}', this.value)"
-                  aria-label="จำนวนวันโควต้า${item.label}"
-                  class="w-20 px-2.5 py-1.5 rounded-xl bg-white text-neutral-900 border border-black/15 font-num text-xs font-extrabold text-right focus:outline-none" />
-                <span class="text-[11px] font-bold" style="color:var(--muted);">วัน</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-      showToast(`อัปเดตโควต้า ${lt.label} เป็น ${nextQuota} วันแล้ว`);
+      openLeaveModal();
+      showToast(`อัปเดตโควต้า ${lt.label} แล้ว`);
     };
 
     window.recordLeaveEntry = function () {
@@ -1848,12 +1912,8 @@
               </p>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="editLeaveHistoryItem('${dateKey}')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-amber-100 text-amber-900">
-                แก้ไข
-              </button>
-              <button type="button" onclick="deleteLeaveHistoryItem('${dateKey}')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-rose-100 text-rose-700">
-                ลบ
-              </button>
+              <button type="button" onclick="editLeaveHistoryItem('${dateKey}')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-amber-100 text-amber-900">แก้ไข</button>
+              <button type="button" onclick="deleteLeaveHistoryItem('${dateKey}')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-rose-100 text-rose-700">ลบ</button>
             </div>
           </div>
         `;
@@ -1918,9 +1978,6 @@
     window.addCustomLeaveType = function () {
       const nameEl = document.getElementById('newLeaveName');
       const daysEl = document.getElementById('newLeaveDays');
-      const deductEl = document.getElementById('newLeaveDeductCheck');
-      const hrsEl = document.getElementById('newLeaveHoursPerDay');
-
       const rawName = (nameEl?.value || '').trim();
       if (!rawName) {
         showToast('กรุณากรอกชื่อประเภทการลา');
@@ -1936,10 +1993,7 @@
       }
 
       const cfg = readLeaveHoursConfig();
-      cfg.types[slug] = {
-        deductHours: Boolean(deductEl?.checked),
-        hoursPerDay: Math.max(0, parseFloat(hrsEl?.value) || 0)
-      };
+      cfg.types[slug] = { deductHours: true, hoursPerDay: 12 };
       writeLeaveHoursConfig(cfg);
 
       nameEl.value = '';
@@ -2002,9 +2056,7 @@
           parsed.entries = parsed.entries || {};
           return parsed;
         }
-      } catch (err) {
-        console.error('Failed to read leave hours config:', err);
-      }
+      } catch (err) {}
       return {
         types: {
           sick: { deductHours: true, hoursPerDay: 12 },
@@ -2018,9 +2070,7 @@
     function writeLeaveHoursConfig(cfg) {
       try {
         localStorage.setItem(LEAVE_HOURS_KEY, JSON.stringify(cfg));
-      } catch (err) {
-        console.error('Failed to save leave hours config:', err);
-      }
+      } catch (err) {}
     }
 
     function getTypeDefaults(typeKey) {
