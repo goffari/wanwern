@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คู่มือการใช้งาน · วันเวร (WanWern)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Anuphan', sans-serif;
+      background-color: #FAFAFA;
+      color: #111111;
+    }
+    .font-num { font-family: 'Plus Jakarta Sans', 'Anuphan', sans-serif; }
+    .mono-card {
+      background: #FFFFFF;
+      border: 1px solid #E4E4E7;
+      border-radius: 24px;
+      box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.06);
+    }
+    .step-badge {
+      background: #111111;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 antialiased selection:bg-neutral-900 selection:text-white">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-neutral-200">
+    <div class="max-w-2xl mx-auto px-5 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-neutral-900 text-white flex items-center justify-center text-lg font-extrabold shadow-xs">
+          🗓️
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-neutral-900">วันเวร · WanWern</h1>
+          <p class="text-[11px] text-neutral-500 font-medium">คู่มือการใช้งานฉบับสมบูรณ์ (User Guide)</p>
+        </div>
+      </div>
+      <a href="./index.html" class="px-4 py-2 rounded-full bg-neutral-900 text-white text-xs font-bold hover:bg-neutral-800 transition">
+        เปิดแอป วันเวร →
+      </a>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-2xl mx-auto px-5 pt-8 space-y-6">
+
+    <!-- HERO BANNER -->
+    <section class="mono-card p-6 sm:p-8 bg-gradient-to-br from-neutral-900 via-neutral-800 to-black text-white border-none">
+      <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold tracking-wide mb-3">
+        MONO EDITION · USER MANUAL
+      </span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+        จัดการตารางเวร กะงาน ตารางสอน และคำนวณ OT ในที่เดียว
+      </h2>
+      <p class="text-xs sm:text-sm text-neutral-300 mt-2.5 leading-relaxed">
+        คู่มือแนะนำการใช้งานแอป <b>วันเวร · WanWern</b> ตั้งแต่การติดตั้งลงมือถือ การลงตารางรายวัน/ทั้งเดือน การสร้างตารางสอน ไปจนถึงการแชร์ตารางกับทีม
+      </p>
+    </section>
+
+    <!-- 1. INSTALL PWA -->
+    <section class="mono-card p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="step-badge font-num w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">01</span>
+        <div>
+          <h3 class="text-base font-extrabold">วิธีติดตั้งแอปลงมือถือ (ใช้งานเต็มจอ & ออฟไลน์)</h3>
+          <p class="text-xs text-neutral-500">เพิ่มทางลัดไว้บนหน้าจอหลักโดยไม่ต้องดาวน์โหลดผ่านสโตร์</p>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3 pt-1">
+        <div class="p-4 rounded-2xl bg-neutral-100 border border-neutral-200 space-y-1.5">
+          <p class="text-xs font-extrabold text-neutral-900">🤖 Android (Google Chrome)</p>
+          <p class="text-xs text-neutral-600 leading-relaxed">
+            เปิดหน้าเว็บแอป → กดปุ่ม <b>ติดตั้งแอป วันเวร ลงมือถือทันที</b> ในหน้า <b>เพิ่มเติม</b> หรือกดเมนู <b>⋮</b> มุมขวาบน → เลือก <b>ติดตั้งแอป (Install app)</b>
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-neutral-100 border border-neutral-200 space-y-1.5">
+          <p class="text-xs font-extrabold text-neutral-900">🍎 iPhone / iPad (Safari)</p>
+          <p class="text-xs text-neutral-600 leading-relaxed">
+            เปิดหน้าเว็บแอปใน <b>Safari</b> → กดปุ่ม <b>แชร์ (Share)</b> ด้านล่าง → เลือก <b>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</b>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ONBOARDING & INDUSTRIES -->
+    <section class="mono-card p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="step-badge font-num w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">02</span>
+        <div>
+          <h3 class="text-base font-extrabold">เริ่มต้นใช้งานครั้งแรก & เลือกสายงาน</h3>
+          <p class="text-xs text-neutral-500">ระบบปรับชุดเวลาและคำเรียกอัตโนมัติตามอาชีพของคุณ</p>
+        </div>
+      </div>
+      <div class="space-y-2 text-xs text-neutral-700">
+        <div class="p-3 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between">
+          <span class="font-bold">🏥 โรงพยาบาล / คลินิก</span>
+          <span class="text-neutral-500">เวรเช้า · เวรบ่าย · เวรดึก · เวร 12 ชม.</span>
+        </div>
+        <div class="p-3 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between">
+          <span class="font-bold">🏭 โรงงาน / สายการผลิต</span>
+          <span class="text-neutral-500">กะเช้า · กะบ่าย · กะดึก · กะ 12 ชม.</span>
+        </div>
+        <div class="p-3 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between">
+          <span class="font-bold">🏪 ร้านค้า / บริการ</span>
+          <span class="text-neutral-500">กะเปิดร้าน · กะกลางวัน · กะปิดร้าน</span>
+        </div>
+        <div class="p-3 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between">
+          <span class="font-bold">🏢 ออฟฟิศ / ทั่วไป</span>
+          <span class="text-neutral-500">งานปกติ · เข้าสาย-เลิกค่ำ · WFH</span>
+        </div>
+        <div class="p-3 rounded-xl bg-neutral-900 text-white flex items-center justify-between">
+          <span class="font-bold">👩‍🏫 ครู / อาจารย์</span>
+          <span class="text-neutral-300">คาบเช้า · คาบบ่าย · ตารางสอนรายสัปดาห์</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SHIFT & TIMETABLE -->
+    <section class="mono-card p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="step-badge font-num w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">03</span>
+        <div>
+          <h3 class="text-base font-extrabold">การลงตารางเวร กะงาน และตารางสอน</h3>
+          <p class="text-xs text-neutral-500">เลือกได้ทั้งแบบรายวัน แบบทั้งเดือน และตารางสอนรายสัปดาห์</p>
+        </div>
+      </div>
+      <ul class="space-y-3 text-xs text-neutral-700 leading-relaxed">
+        <li class="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200">
+          <b class="text-neutral-900">1. ลงเวรรายวัน:</b> แตะการ์ด <b>วันนี้</b> บนหน้าแรก หรือเลือกวันที่ในแท็บ <b>ตาราง</b> → เลือกรูปแบบเวรหรือปรับ <b>เวลาเริ่ม–เวลาเลิก</b> เองได้อิสระ พร้อมช่องใส่ <b>โน้ตส่วนตัว</b> (ซ่อนจากเพื่อนร่วมทีมอัตโนมัติ)
+        </li>
+        <li class="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200">
+          <b class="text-neutral-900">2. ลงเวรทั้งเดือน (⚡):</b> กดปุ่ม <b>ลงเวรทั้งเดือน</b> มุมขวาบนของแท็บตาราง → เลือกกะและวันในสัปดาห์ (เช่น จ–ศ) หรือกด <b>คัดลอกตารางเวรจากเดือนที่แล้ว</b> ได้ในคลิกเดียว
+        </li>
+        <li class="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200">
+          <b class="text-neutral-900">3. ตารางสอนของฉัน (สำหรับครู/อาจารย์):</b> เข้าเมนู <b>เพิ่มเติม → ตารางสอนของฉัน</b> → เพิ่มวิชา ห้องเรียน และเวลาเริ่ม–จบคาบในแต่ละวัน (จ–อา) แล้วกด <b>ลงตารางสอนทั้งเดือน</b> เพื่อส่งลงปฏิทินทันที
+        </li>
+      </ul>
+    </section>
+
+    <!-- 4. OT & LEAVE -->
+    <section class="mono-card p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="step-badge font-num w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">04</span>
+        <div>
+          <h3 class="text-base font-extrabold">การคำนวณโอที (OT) & การจัดการวันลา</h3>
+          <p class="text-xs text-neutral-500">คำนวณรายได้พิเศษอัตโนมัติ และตัดโควตาวันลาแม่นยำ</p>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1.5">
+          <p class="font-extrabold text-neutral-900">⏱️ บันทึกโอที & เบี้ยเลี้ยง</p>
+          <p class="text-neutral-600 leading-relaxed">
+            กดปุ่ม <b>+</b> ตรงกลางแถบล่าง → เลือก <b>บันทึกโอที (OT)</b> แยกเรต <b>วันทำงานปกติ</b> และ <b>วันหยุด/นักขัตฤกษ์</b> โดยตั้งฐานเงินเดือนและค่าเบี้ยเลี้ยงเวรได้ที่หน้า <b>เพิ่มเติม</b>
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1.5">
+          <p class="font-extrabold text-neutral-900">🏖️ โควตาวันลา & เพิ่มประเภทลา</p>
+          <p class="text-neutral-600 leading-relaxed">
+            แตะการ์ด <b>โควตาวันลาคงเหลือ</b> เพื่อบันทึกลาแบบ <b>เต็มวัน (1 วัน)</b> หรือ <b>ครึ่งวัน (0.5 วัน)</b> รวมถึงสร้างประเภทการลาใหม่เองได้ไม่จำกัด
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TEAM, EXPORT & BACKUP -->
+    <section class="mono-card p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="step-badge font-num w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">05</span>
+        <div>
+          <h3 class="text-base font-extrabold">ตารางทีม ส่งออกปฏิทิน และสำรองข้อมูล</h3>
+          <p class="text-xs text-neutral-500">ฟีเจอร์เสริมสำหรับวางแผนร่วมกับเพื่อนร่วมงาน</p>
+        </div>
+      </div>
+      <div class="space-y-2.5 text-xs text-neutral-700 leading-relaxed">
+        <p>• <b>ตารางทีม (แท็บทีม):</b> แชร์รหัสทีม (เช่น <span class="font-num font-bold">WW-8492</span>) เพื่อเทียบตารางเวรและดูไฮไลต์ <b>วันหยุดตรงกันในทีมเดือนนี้</b></p>
+        <p>• <b>ส่งเวรเข้าปฏิทินมือถือ (.ics):</b> ดาวน์โหลดไฟล์ <span class="font-num font-bold">.ics</span> ในหน้า <b>เพิ่มเติม</b> เพื่อนำตาราง 90 วันข้างหน้าพร้อมแจ้งเตือนไปใส่ใน Apple Calendar หรือ Google Calendar</p>
+        <p>• <b>สำรองและกู้คืนข้อมูล (JSON):</b> กด <b>ส่งออก JSON</b> เพื่อเก็บไฟล์สำรองข้อมูลไว้ในเครื่อง และกด <b>นำเข้า JSON</b> เพื่อกู้คืนตารางได้ทุกเมื่อ</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-2xl mx-auto px-5 pt-8 text-center text-xs text-neutral-400">
+    <p class="font-bold text-neutral-700">วันเวร · WanWern</p>
+    <p class="mt-1">คู่มือการใช้งาน แอพ</p>
+  </footer>
+
+</body>
+</html>
