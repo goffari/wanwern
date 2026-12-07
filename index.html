@@ -216,7 +216,7 @@
                  style="width: 35%; background: linear-gradient(90deg, #2A5C55 0%, #48A999 100%);"></div>
             <div id="todayProgressRunner"
                  class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-sm transition-all duration-500 border border-black/10"
-                 style="left: 35%;">
+                 style="left: 35%; transform: translate(-50%, -50%) scaleX(-1);">
               🏃‍♂️
             </div>
           </div>
@@ -613,6 +613,19 @@
           <p id="dayEditorSub" class="text-[11px]" style="color: var(--muted);">เลือกรูปแบบเวร/กะ กำหนดเวลาเอง หรือบันทึกโอทีได้ทันที</p>
         </div>
         <button onclick="closeModal('modal-day')" class="w-8 h-8 rounded-full bg-black/5 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Appointments / Deadlines on this specific date -->
+      <div id="dayDeadlinesBox" class="p-3 rounded-2xl space-y-2 border border-black/10" style="background: var(--surface-soft);">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold flex items-center gap-1.5">
+            <span>📌 กำหนดส่ง & นัดหมายวันนี้</span>
+          </span>
+          <button type="button" onclick="openDeadlineModalForDate(editingDayKey)" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: #FDECE4; color: #9A3412;">
+            + เพิ่มนัดวันนี้
+          </button>
+        </div>
+        <div id="dayDeadlinesList" class="space-y-1.5"></div>
       </div>
 
       <div id="dayPresetPills" class="flex flex-wrap gap-2"></div>
@@ -1430,6 +1443,7 @@
         if (barEl) barEl.style.width = `${pct}%`;
         if (runnerEl) {
           runnerEl.style.left = `clamp(12px, ${pct}%, calc(100% - 12px))`;
+          runnerEl.style.transform = runnerIcon === '🏃‍♂️' ? 'translate(-50%, -50%) scaleX(-1)' : 'translate(-50%, -50%)';
           runnerEl.textContent = runnerIcon;
         }
         if (leftEl) leftEl.textContent = curM < startM ? `ยังไม่เริ่มเวร (${remHrs} ชม.)` : `เหลือเวลางาน ${remHrs} ชม.`;
@@ -1443,6 +1457,7 @@
         if (barEl) barEl.style.width = `${pct}%`;
         if (runnerEl) {
           runnerEl.style.left = `clamp(12px, ${pct}%, calc(100% - 12px))`;
+          runnerEl.style.transform = 'translate(-50%, -50%)';
           runnerEl.textContent = todayEntry && !todayEntry.isWork ? '🏖️' : '🦊';
         }
         if (leftEl) leftEl.textContent = `เหลือเวลาวันนี้ ${remHrs} ชม.`;
@@ -2015,48 +2030,48 @@
       editingLeaveDateKey = null;
       const submitBtn = document.getElementById('leaveSubmitBtn');
       if (submitBtn) submitBtn.textContent = 'บันทึกวันลา';
-
-      saveState(appState);
-      renderAll();
-      openLeaveModal();
-      showToast(`บันทึก${lt ? lt.label : 'วันลา'}เรียบร้อยแล้ว`);
+    window.openDeadlineModal = function (prefillDate) {
+      const titleEl = document.getElementById('dlTitleInput');
+      const dateEl = document.getElementById('dlDateInput');
+      const timeEl = document.getElementById('dlTimeInput');
+      const noteEl = document.getElementById('dlNoteInput');
+      if (titleEl) titleEl.value = '';
+      if (dateEl) dateEl.value = prefillDate || todayKey();
+      if (timeEl) timeEl.value = '17:00';
+      if (noteEl) noteEl.value = '';
+      openModal('modal-deadline');
     };
 
-    function renderLeaveHistoryList() {
-      const listEl = document.getElementById('leaveHistoryList');
-      const badgeEl = document.getElementById('leaveHistoryCountBadge');
+    window.openDeadlineModalForDate = function (dateKey) {
+      closeModal('modal-day');
+      openDeadlineModal(dateKey);
+    };
+
+    function renderDayEditorDeadlines(dateKey) {
+      const listEl = document.getElementById('dayDeadlinesList');
       if (!listEl) return;
-
-      const cfg = readLeaveHoursConfig();
-      const records = Object.entries(cfg.entries || {})
-        .filter(([dateKey, item]) => item && (appState.entries[dateKey]?.shiftKey === 'leave' || item.typeKey))
-        .sort((a, b) => b[0].localeCompare(a[0]));
-
-      if (badgeEl) badgeEl.textContent = `${records.length} รายการ`;
-
-      if (!records.length) {
-        listEl.innerHTML = `<p class="text-[11px] py-1.5 text-center" style="color:var(--muted);">ยังไม่มีประวัติการลาที่บันทึกไว้</p>`;
+      const items = (appState.deadlines || []).filter((dl) => dl.dueDate === dateKey);
+      if (!items.length) {
+        listEl.innerHTML = `<p class="text-[11px] py-0.5" style="color:var(--muted);">ไม่มีกำหนดส่งหรือนัดหมายในวันนี้</p>`;
         return;
       }
-
-      listEl.innerHTML = records.map(([dateKey, item]) => {
-        const lt = appState.leaveTypes.find((x) => x.key === item.typeKey) || { label: 'วันลา', color: 'var(--ink)' };
-        const durVal = parseFloat(item.duration) || 1;
-        const hrsVal = parseFloat(item.hours) || 0;
-        const hrsLabel = item.deductHours ? `${hrsVal} ชม. (หัก/นับ)` : `${hrsVal} ชม. (ไม่หัก)`;
+      listEl.innerHTML = items.map((dl) => {
+        const cd = formatCountdownBadge(dl.dueDate, dl.dueTime, dl.done);
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs">
-            <div class="min-w-0">
-              <p class="font-extrabold truncate" style="color:${lt.color || '#1F2421'};">
-                ${lt.label} · <span class="font-num">${dateKey}</span>
-              </p>
-              <p class="text-[10.5px] text-neutral-600 truncate">
-                ${durVal} วัน · ${hrsLabel}${item.reason ? ` · "${item.reason}"` : ''}
-              </p>
+          <div onclick="toggleDeadlineDone('${dl.id}'); renderDayEditorDeadlines('${dateKey}');"
+            class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white text-neutral-900 border border-black/10 text-xs cursor-pointer">
+            <div class="min-w-0 flex items-center gap-2">
+              <span>${dl.done ? '✅' : '📌'}</span>
+              <div class="min-w-0">
+                <p class="font-extrabold truncate ${dl.done ? 'line-through opacity-50' : ''}">${dl.title}</p>
+                <p class="text-[10px] text-neutral-500 truncate">
+                  ${dl.dueTime ? `เวลา ${dl.dueTime}` : ''}${dl.note ? ` · ${dl.note}` : ''}
+                </p>
+              </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="editLeaveHistoryItem('${dateKey}')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-amber-100 text-amber-900">แก้ไข</button>
-              <button type="button" onclick="deleteLeaveHistoryItem('${dateKey}')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-rose-100 text-rose-700">ลบ</button>
+              <span class="font-num text-[9.5px] font-extrabold px-2 py-0.5 rounded-full" style="${cd.style}">${cd.text}</span>
+              <button type="button" onclick="event.stopPropagation(); deleteDeadlineItem('${dl.id}'); renderDayEditorDeadlines('${dateKey}');" class="text-[10.5px] text-rose-600 font-bold px-1">ลบ</button>
             </div>
           </div>
         `;
@@ -2083,9 +2098,9 @@
       if (reasonInp) reasonInp.value = item.reason || appState.entries[dateKey]?.note || '';
       if (deductChk) deductChk.checked = Boolean(item.deductHours);
       if (hrsInp) hrsInp.value = item.hours !== undefined ? item.hours : 12;
-      if (submitBtn) submitBtn.textContent = `บันทึกการแก้ไข (${dateKey})`;
-
-      showToast(`โหลดข้อมูลวันที่ ${dateKey} สำหรับแก้ไขแล้ว`);
+      renderPresetPills('dayPresetPills', selectedDayPresetKey, 'selectDayPreset');
+      renderDayEditorDeadlines(editingDayKey);
+      openModal('modal-day');
     };
 
     window.deleteLeaveHistoryItem = function (dateKey) {
