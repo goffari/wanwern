@@ -285,30 +285,45 @@
       <!-- Today's Shift Hero Card -->
       <div id="todayHeroCard" onclick="openDayEditor(todayKey())" class="soft-card hero-gradient p-5 cursor-pointer active:scale-[0.99] transition relative overflow-hidden">
         <div class="flex items-center justify-between">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 dark:bg-black/30 text-[11px] font-bold shadow-xs">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-extrabold text-white shadow-sm"
+                style="background: linear-gradient(135deg, #2A5C55 0%, #3E8E83 100%);">
             <span>🎯</span>
             <span id="todayDateLabel">วันนี้</span>
           </span>
-          <span class="w-8 h-8 rounded-full bg-white/85 dark:bg-black/30 flex items-center justify-center text-xs shadow-xs">✏️</span>
         </div>
 
-        <div class="mt-4 flex items-end justify-between gap-2">
+        <div class="mt-3.5 flex items-end justify-between gap-2">
           <div>
             <h2 id="todayShiftTitle" class="text-xl font-extrabold tracking-tight">ยังไม่ได้ลงเวร/กะวันนี้</h2>
             <p id="todayShiftSub" class="text-xs mt-1" style="color: var(--muted);">แตะเพื่อเลือกเวลาเข้า–ออก บันทึกโอที หรือตั้งวันหยุดได้ทันที</p>
           </div>
-          <span id="todayShiftBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-white/90 dark:bg-black/40 shrink-0 shadow-xs">
+          <span id="todayShiftBadge" class="px-3.5 py-1 rounded-full text-xs font-extrabold shrink-0 shadow-xs"
+                style="background: #FDECE4; color: #9A3412;">
             ว่าง
           </span>
         </div>
 
-        <div class="mt-4">
-          <div class="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-            <div id="todayProgressBar" class="h-full rounded-full transition-all duration-500" style="width: 35%; background: var(--primary);"></div>
+        <div class="mt-4 pt-1">
+          <!-- Scale numbers above progress bar -->
+          <div id="todayScaleRow" class="flex justify-between items-center text-[10px] font-num font-bold mb-1.5 px-0.5" style="color: var(--muted);">
+            <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
           </div>
-          <div class="flex justify-between text-[10.5px] font-medium mt-1.5" style="color: var(--muted);">
-            <span id="todayProgressLeft">ผ่านไปแล้ว 0% ของวัน</span>
-            <span id="todayProgressRight">เหลือเวลาวันนี้ 24 ชม.</span>
+
+          <!-- Track with cute runner/character icon -->
+          <div class="relative w-full h-2.5 rounded-full bg-black/10 dark:bg-white/15">
+            <div id="todayProgressBar" class="h-full rounded-full transition-all duration-500"
+                 style="width: 35%; background: linear-gradient(90deg, #2A5C55 0%, #48A999 100%);"></div>
+            <div id="todayProgressRunner"
+                 class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-sm transition-all duration-500 border border-black/5"
+                 style="left: 35%;">
+              🏃‍♂️
+            </div>
+          </div>
+
+          <!-- Swapped labels: Remaining time on left, Elapsed % on right -->
+          <div class="flex justify-between text-[11px] font-bold mt-2">
+            <span id="todayProgressLeft" style="color: var(--primary);">เหลือเวลาวันนี้ 24 ชม.</span>
+            <span id="todayProgressRight" style="color: var(--muted);">ผ่านไปแล้ว 0%</span>
           </div>
         </div>
       </div>
@@ -1358,29 +1373,114 @@
       const titleEl = document.getElementById('todayShiftTitle');
       const subEl = document.getElementById('todayShiftSub');
       const badgeEl = document.getElementById('todayShiftBadge');
+      const scaleRowEl = document.getElementById('todayScaleRow');
+      const runnerEl = document.getElementById('todayProgressRunner');
+      const barEl = document.getElementById('todayProgressBar');
+      const leftEl = document.getElementById('todayProgressLeft');
+      const rightEl = document.getElementById('todayProgressRight');
+
+      const nowMins = hr * 60 + now.getMinutes();
+
       if (titleEl && subEl && badgeEl) {
         if (todayEntry) {
           titleEl.textContent = todayEntry.label || 'เวรวันนี้';
           subEl.textContent = todayEntry.start && todayEntry.end
             ? `เวลา ${todayEntry.start} – ${todayEntry.end} (${todayEntry.hours || 0} ชม.)`
             : 'แตะเพื่อแก้ไขรายละเอียดของวันนี้';
-          badgeEl.textContent = todayEntry.otHours ? `+OT ${todayEntry.otHours} ชม.` : (todayEntry.isWork ? 'ทำงาน' : 'หยุด/ลา');
+
+          if (todayEntry.otHours) {
+            badgeEl.textContent = `+OT ${todayEntry.otHours} ชม.`;
+            badgeEl.style.background = 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)';
+            badgeEl.style.color = '#FFFFFF';
+          } else if (todayEntry.isWork) {
+            badgeEl.textContent = 'ทำงาน';
+            badgeEl.style.background = 'linear-gradient(135deg, #10B981 0%, #059669 100%)';
+            badgeEl.style.color = '#FFFFFF';
+          } else {
+            badgeEl.textContent = 'หยุด/ลา';
+            badgeEl.style.background = 'linear-gradient(135deg, #FB7185 0%, #E11D48 100%)';
+            badgeEl.style.color = '#FFFFFF';
+          }
         } else {
           titleEl.textContent = 'ยังไม่ได้ลงเวร/กะวันนี้';
           subEl.textContent = 'แตะเพื่อเลือกเวลาเข้า–ออก บันทึกโอที หรือตั้งวันหยุดได้ทันที';
           badgeEl.textContent = 'ว่าง';
+          badgeEl.style.background = 'linear-gradient(135deg, #FDE68A 0%, #FCD34D 100%)';
+          badgeEl.style.color = '#78350F';
         }
       }
 
-      const minsPassed = hr * 60 + now.getMinutes();
-      const pct = Math.min(100, Math.max(1, Math.round((minsPassed / 1440) * 100)));
-      const remHrs = Math.max(0, ((1440 - minsPassed) / 60)).toFixed(1);
-      const barEl = document.getElementById('todayProgressBar');
-      if (barEl) barEl.style.width = `${pct}%`;
-      const leftEl = document.getElementById('todayProgressLeft');
-      if (leftEl) leftEl.textContent = `ผ่านไปแล้ว ${pct}% ของวัน`;
-      const rightEl = document.getElementById('todayProgressRight');
-      if (rightEl) rightEl.textContent = `เหลือเวลาวันนี้ ${remHrs} ชม.`;
+      // Compute dynamic scale & shift progress when working hours exist
+      if (todayEntry && todayEntry.isWork && todayEntry.start && todayEntry.end) {
+        const [sh, sm] = todayEntry.start.split(':').map(Number);
+        const [eh, em] = todayEntry.end.split(':').map(Number);
+        let startM = sh * 60 + sm;
+        let endM = eh * 60 + em;
+        const crossesMidnight = endM <= startM;
+        if (crossesMidnight) endM += 1440;
+
+        let curM = nowMins;
+        if (crossesMidnight && curM < startM && curM <= (endM - 1440)) {
+          curM += 1440;
+        }
+
+        const totalDur = Math.max(1, endM - startM);
+        let pct = 0;
+        let remHrs = 0;
+        let runnerIcon = '🏃‍♂️';
+
+        if (curM < startM) {
+          pct = 0;
+          remHrs = ((endM - startM) / 60).toFixed(1);
+          runnerIcon = '⏰';
+        } else if (curM >= endM) {
+          pct = 100;
+          remHrs = '0.0';
+          runnerIcon = '🎉';
+        } else {
+          pct = Math.min(100, Math.max(2, Math.round(((curM - startM) / totalDur) * 100)));
+          remHrs = Math.max(0, (endM - curM) / 60).toFixed(1);
+          runnerIcon = '🏃‍♂️';
+        }
+
+        // Build hourly scale ticks across the shift (max 7 labels for clean mobile fit)
+        if (scaleRowEl) {
+          const totalHrs = Math.max(1, Math.round(totalDur / 60));
+          const step = totalHrs <= 6 ? 1 : totalHrs <= 12 ? 2 : 3;
+          const ticks = [];
+          for (let offset = 0; offset <= totalHrs; offset += step) {
+            const tickHour = (sh + offset) % 24;
+            ticks.push(`<span>${pad2(tickHour)}</span>`);
+          }
+          const lastTickHour = eh % 24;
+          if ((totalHrs % step) !== 0) {
+            ticks.push(`<span>${pad2(lastTickHour)}</span>`);
+          }
+          scaleRowEl.innerHTML = ticks.join('');
+        }
+
+        if (barEl) barEl.style.width = `${pct}%`;
+        if (runnerEl) {
+          runnerEl.style.left = `clamp(12px, ${pct}%, calc(100% - 12px))`;
+          runnerEl.textContent = runnerIcon;
+        }
+        if (leftEl) leftEl.textContent = curM < startM ? `ยังไม่เริ่มเวร (${remHrs} ชม.)` : `เหลือเวลางาน ${remHrs} ชม.`;
+        if (rightEl) rightEl.textContent = `ผ่านไปแล้ว ${pct}%`;
+      } else {
+        // Default 24-hour day scale
+        if (scaleRowEl) {
+          scaleRowEl.innerHTML = '<span>00</span><span>04</span><span>08</span><span>12</span><span>16</span><span>20</span><span>24</span>';
+        }
+        const pct = Math.min(100, Math.max(1, Math.round((nowMins / 1440) * 100)));
+        const remHrs = Math.max(0, ((1440 - nowMins) / 60)).toFixed(1);
+        if (barEl) barEl.style.width = `${pct}%`;
+        if (runnerEl) {
+          runnerEl.style.left = `clamp(12px, ${pct}%, calc(100% - 12px))`;
+          runnerEl.textContent = todayEntry && !todayEntry.isWork ? '🏖️' : '🦊';
+        }
+        if (leftEl) leftEl.textContent = `เหลือเวลาวันนี้ ${remHrs} ชม.`;
+        if (rightEl) rightEl.textContent = `ผ่านไปแล้ว ${pct}% ของวัน`;
+      }
 
       const todoListEl = document.getElementById('homeTodoList');
       const todoPillEl = document.getElementById('todoCountPill');
