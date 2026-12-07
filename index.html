@@ -1565,12 +1565,18 @@
         quotaList.innerHTML = appState.leaveTypes.map((lt) => {
           const rem = Math.max(0, (parseFloat(lt.quota) || 0) - (parseFloat(lt.used) || 0));
           return `
-            <div class="flex items-center justify-between p-3 rounded-2xl text-xs" style="background:var(--surface-soft);">
-              <div>
-                <p class="font-extrabold" style="color:${lt.color || 'var(--ink)'};">${lt.label}</p>
-                <p class="text-[10.5px]" style="color:var(--muted);">ใช้ไปแล้ว ${lt.used} / ${lt.quota} วัน</p>
+            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl text-xs" style="background:var(--surface-soft);">
+              <div class="min-w-0">
+                <p class="font-extrabold truncate" style="color:${lt.color || 'var(--ink)'};">${lt.label}</p>
+                <p class="text-[10.5px]" style="color:var(--muted);">ใช้ไปแล้ว ${lt.used} / ${lt.quota} วัน · คงเหลือ ${Number(rem.toFixed(1))} วัน</p>
               </div>
-              <span class="px-3 py-1 rounded-xl bg-white text-neutral-900 font-num font-extrabold">${rem} วัน</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <input type="number" min="0" max="365" step="0.5" value="${lt.quota}"
+                  onchange="updateLeaveTypeQuota('${lt.key}', this.value)"
+                  aria-label="จำนวนวันโควต้า${lt.label}"
+                  class="w-20 px-2.5 py-1.5 rounded-xl bg-white text-neutral-900 border border-black/15 font-num text-xs font-extrabold text-right focus:outline-none" />
+                <span class="text-[11px] font-bold" style="color:var(--muted);">วัน</span>
+              </div>
             </div>
           `;
         }).join('');
@@ -1579,6 +1585,37 @@
       renderAllLeaveHoursEditorList();
       window.syncLeaveHoursInputFromType();
       openModal('modal-leave');
+    };
+
+    window.updateLeaveTypeQuota = function (key, val) {
+      const lt = appState.leaveTypes.find((x) => x.key === key);
+      if (!lt) return;
+      const nextQuota = Math.max(0, parseFloat(val) || 0);
+      lt.quota = nextQuota;
+      saveState(appState);
+      renderHome();
+      const quotaList = document.getElementById('leaveQuotaEditorList');
+      if (quotaList) {
+        quotaList.innerHTML = appState.leaveTypes.map((item) => {
+          const rem = Math.max(0, (parseFloat(item.quota) || 0) - (parseFloat(item.used) || 0));
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl text-xs" style="background:var(--surface-soft);">
+              <div class="min-w-0">
+                <p class="font-extrabold truncate" style="color:${item.color || 'var(--ink)'};">${item.label}</p>
+                <p class="text-[10.5px]" style="color:var(--muted);">ใช้ไปแล้ว ${item.used} / ${item.quota} วัน · คงเหลือ ${Number(rem.toFixed(1))} วัน</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <input type="number" min="0" max="365" step="0.5" value="${item.quota}"
+                  onchange="updateLeaveTypeQuota('${item.key}', this.value)"
+                  aria-label="จำนวนวันโควต้า${item.label}"
+                  class="w-20 px-2.5 py-1.5 rounded-xl bg-white text-neutral-900 border border-black/15 font-num text-xs font-extrabold text-right focus:outline-none" />
+                <span class="text-[11px] font-bold" style="color:var(--muted);">วัน</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      showToast(`อัปเดตโควต้า ${lt.label} เป็น ${nextQuota} วันแล้ว`);
     };
 
     window.recordLeaveEntry = function () {
