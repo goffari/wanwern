@@ -1,0 +1,35 @@
+{
+"name": "วันเวร · WanWern - ตารางกะงาน & วันลา",
+"short_name": "วันเวร",
+"description": "แอปจัดการตารางเวร ตารางกะงาน คำนวณโอที (OT) ตารางสอน และโควต้าวันลา สำหรับทุกสายงาน",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#FAF8F5",
+"theme_color": "#2A5C55",
+"lang": "th",
+"categories": ["productivity", "business", "utilities"],
+"icons": [
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232A5C55'/%3E%3Cstop offset='100%25' stop-color='%231B3E39'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Crect x='96' y='118' width='320' height='292' rx='56' fill='%23FAF8F5'/%3E%3Cpath d='M96 174c0-30.9 25.1-56 56-56h208c30.9 0 56 25.1 56 56v34H96v-34z' fill='%234F9A8F'/%3E%3Crect x='164' y='88' width='28' height='64' rx='14' fill='%23FAF8F5'/%3E%3Crect x='320' y='88' width='28' height='64' rx='14' fill='%23FAF8F5'/%3E%3Ccircle cx='256' cy='302' r='74' fill='%23E3F1EE' stroke='%232A5C55' stroke-width='18'/%3E%3Cpath d='M256 262v42l28 18' fill='none' stroke='%232A5C55' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+"sizes": "192x192 512x512",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+],
+"shortcuts": [
+{
+"name": "ลงเวร / แก้ไขวันนี้",
+"short_name": "ลงเวรวันนี้",
+"url": "./index.html#today",
+"icons": [
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232A5C55'/%3E%3Ccircle cx='96' cy='96' r='54' fill='%23FAF8F5'/%3E%3Cpath d='M96 66v32l22 14' fill='none' stroke='%232A5C55' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E",
+"sizes": "192x192",
+"type": "image/svg+xml"
+}
+]
+}
+]
+}
