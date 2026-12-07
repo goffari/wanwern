@@ -120,147 +120,155 @@
   </div>
 
   <!-- MAIN CONTAINER -->
-  <main class="max-w-md mx-auto px-4 pt-5 space-y-5">
+  <main class="max-w-md mx-auto px-4 pt-3.5 space-y-3">
 
     <!-- ==================== TAB 1: HOME ==================== -->
-    <section id="view-home" class="space-y-5">
-      <header class="flex items-center justify-between pt-1">
+    <section id="view-home" class="space-y-3">
+      <header class="flex items-center justify-between">
         <div>
           <p class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
             <span>วันเวร</span>
             <span class="opacity-40">•</span>
             <span id="greetingSub" class="font-medium" style="color: var(--muted);">สวัสดีตอนเช้า ☀️</span>
           </p>
-          <h1 class="text-2xl font-extrabold tracking-tight mt-0.5"><span id="greetingPrefix">คุณ</span><span id="homeUserName">กอล์ฟ</span> 👋</h1>
-          <p id="dailyQuote" class="text-[11px] mt-1 italic" style="color: var(--muted);">“จัดการเวลาได้ดี ชีวิตก็เบาลงไปครึ่งหนึ่งแล้ว”</p>
+          <h1 class="text-2xl font-extrabold tracking-tight leading-tight"><span id="greetingPrefix">คุณ</span><span id="homeUserName">กอล์ฟ</span> 👋</h1>
+          <p id="dailyQuote" class="text-[11px] italic leading-tight mt-0.5" style="color: var(--muted);">“จัดการเวลาได้ดี ชีวิตก็เบาลงไปครึ่งหนึ่งแล้ว”</p>
         </div>
         <button onclick="openProfileModal()" class="relative group flex flex-col items-center">
-          <div id="homeAvatar" class="w-12 h-12 rounded-full flex items-center justify-center text-2xl shadow-sm border-2 border-white"
+          <div id="homeAvatar" class="w-11 h-11 rounded-full flex items-center justify-center text-2xl shadow-sm border-2 border-white"
                style="background: var(--accent-lavender);">
             🧑‍⚕️
           </div>
-          <span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-white shadow flex items-center justify-center text-[10px]">✏️</span>
-          <span id="statusReadyText" class="text-[10px] font-semibold mt-1 flex items-center gap-1" style="color: var(--primary);">
+          <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-white shadow flex items-center justify-center text-[9px]">✏️</span>
+          <span id="statusReadyText" class="text-[10px] font-semibold mt-0.5 flex items-center gap-1" style="color: var(--primary);">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> พร้อมลุย
           </span>
         </button>
       </header>
 
-      <!-- 2-Column Bento Stats: Monthly Hours & Leave Quota -->
-      <div class="grid grid-cols-2 gap-3.5">
-        <div onclick="switchTab('calendar')" class="soft-card p-4 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
+      <!-- 2-Column Bento Stats: Compact Vertical Height, Same Font Sizes -->
+      <div class="grid grid-cols-2 gap-3">
+        <div onclick="switchTab('calendar')" class="soft-card p-3 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
           <div class="flex items-center justify-between">
-            <span class="w-8 h-8 rounded-full flex items-center justify-center text-sm" style="background: var(--accent-lavender);">⏱️</span>
-            <span id="homeMonthBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: var(--surface-soft); color: var(--muted);">เดือนนี้</span>
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm" style="background: var(--accent-lavender);">⏱️</span>
+            <span id="homeMonthBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: var(--surface-soft); color: var(--muted);">เดือนนี้</span>
           </div>
-          <div class="mt-3">
+          <div class="mt-1.5">
             <div class="flex items-baseline gap-1">
-              <span id="homeTotalHours" class="font-num text-3xl font-extrabold tracking-tight">0</span>
+              <span id="homeTotalHours" class="font-num text-3xl font-extrabold tracking-tight leading-none">0</span>
               <span id="homeHoursUnit" class="text-xs font-semibold" style="color: var(--muted);">ชม.</span>
             </div>
-            <p class="text-[11px] mt-1 leading-snug" style="color: var(--muted);">
+            <p class="text-[11px] mt-1 leading-tight" style="color: var(--muted);">
               เวลาทำงานจริง <span id="homeActualWorkHours" class="font-num font-bold">0</span> ชม.
             </p>
-            <p id="homeHoursBreakdownLine" class="text-[11px] mt-0.5 leading-snug" style="color: var(--muted);">
+            <p id="homeHoursBreakdownLine" class="text-[11px] mt-0.5 leading-tight" style="color: var(--muted);">
               ทำงาน <span id="homeWorkDays" class="font-num font-bold text-emerald-700">0</span> <span id="homeDayUnit1">วัน</span> · <span id="homeOffWord">หยุด</span> <span id="homeOffDays" class="font-num font-bold">0</span> <span id="homeDayUnit2">วัน</span>
             </p>
-            <p class="text-[10.5px] font-semibold mt-0.5" style="color: var(--primary);">
+            <p class="text-[10.5px] font-semibold mt-0.5 leading-tight" style="color: var(--primary);">
               <span id="homeOtAccLabel">OT สะสม</span> <span id="homeOtHours" class="font-num">0</span> <span id="homeOtUnit">ชม.</span>
             </p>
           </div>
-          <div class="mt-3 pt-2 border-t border-black/5 flex items-center justify-between text-[11px] font-semibold" style="color: var(--primary);">
+          <div class="mt-2 pt-1.5 border-t border-black/5 flex items-center justify-between text-[11px] font-semibold" style="color: var(--primary);">
             <span id="homeViewMonthLink">ดูตารางเดือนนี้</span>
             <span>→</span>
           </div>
         </div>
 
-        <div onclick="openLeaveModal()" class="soft-card p-4 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
-          <div class="flex items-center justify-between gap-2">
-            <span class="w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0" style="background: #FDECE4;">🗓️</span>
+        <div onclick="openLeaveModal()" class="soft-card p-3 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0" style="background: #FDECE4;">🗓️</span>
             <span id="leaveQuotaTitle" class="text-[11px] font-semibold text-right leading-tight" style="color: var(--muted);">โควตาวันลาคงเหลือ</span>
           </div>
-          <div id="homeLeaveList" class="mt-3 space-y-2.5 text-xs"></div>
-          <div class="mt-3 pt-2 border-t border-black/5 flex items-center justify-between text-[11px] font-semibold" style="color: var(--primary);">
+          <div id="homeLeaveList" class="mt-1.5 space-y-1.5 text-xs"></div>
+          <div class="mt-2 pt-1.5 border-t border-black/5 flex items-center justify-between text-[11px] font-semibold" style="color: var(--primary);">
             <span id="leaveAddLink">+ เพิ่มประเภทลา / บันทึก</span>
             <span>→</span>
           </div>
         </div>
       </div>
 
-      <!-- Today's Shift Hero Card -->
-      <div id="todayHeroCard" onclick="openDayEditor(todayKey())" class="soft-card hero-gradient p-5 cursor-pointer active:scale-[0.99] transition relative overflow-hidden">
-        <div class="flex items-center justify-between">
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-extrabold text-white shadow-sm"
+      <!-- Today's Shift Hero Card: Compact Vertical Height, Same Font Sizes -->
+      <div id="todayHeroCard" onclick="openDayEditor(todayKey())" class="soft-card hero-gradient px-4 py-3 cursor-pointer active:scale-[0.99] transition relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-extrabold text-white shadow-xs"
                 style="background: linear-gradient(135deg, #2A5C55 0%, #3E8E83 100%);">
             <span>🎯</span>
             <span id="todayDateLabel">วันนี้</span>
           </span>
-        </div>
-
-        <div class="mt-3.5 flex items-end justify-between gap-2">
-          <div>
-            <h2 id="todayShiftTitle" class="text-xl font-extrabold tracking-tight">ยังไม่ได้ลงเวร/กะวันนี้</h2>
-            <p id="todayShiftSub" class="text-xs mt-1" style="color: var(--muted);">แตะเพื่อเลือกเวลาเข้า–ออก บันทึกโอที หรือตั้งวันหยุดได้ทันที</p>
-          </div>
-          <span id="todayShiftBadge" class="px-3.5 py-1 rounded-full text-xs font-extrabold shrink-0 shadow-xs"
+          <span id="todayShiftBadge" class="px-3 py-0.5 rounded-full text-xs font-extrabold shrink-0 shadow-xs"
                 style="background: #FDECE4; color: #9A3412;">
             ว่าง
           </span>
         </div>
 
-        <div class="mt-4 pt-1">
-          <div id="todayScaleRow" class="flex justify-between items-center text-[10px] font-num font-bold mb-1.5 px-0.5" style="color: var(--muted);">
+        <div class="mt-1.5 flex items-baseline justify-between gap-2">
+          <h2 id="todayShiftTitle" class="text-xl font-extrabold tracking-tight leading-tight truncate">ยังไม่ได้ลงเวร/กะวันนี้</h2>
+          <p id="todayShiftSub" class="text-xs shrink-0" style="color: var(--muted);">แตะเพื่อลงเวร</p>
+        </div>
+
+        <div class="mt-2">
+          <div id="todayScaleRow" class="flex justify-between items-center text-[10px] font-num font-bold mb-1 px-0.5" style="color: var(--muted);">
             <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
           </div>
 
-          <div class="relative w-full h-2.5 rounded-full bg-black/10 dark:bg-white/15">
+          <div class="relative w-full h-2 rounded-full bg-black/10 dark:bg-white/15">
             <div id="todayProgressBar" class="h-full rounded-full transition-all duration-500"
                  style="width: 35%; background: linear-gradient(90deg, #2A5C55 0%, #48A999 100%);"></div>
             <div id="todayProgressRunner"
-                 class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center text-sm transition-all duration-500 border border-black/5"
+                 class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-white shadow-md flex items-center justify-center text-xs transition-all duration-500 border border-black/5"
                  style="left: 35%;">
               🏃‍♂️
             </div>
           </div>
 
-          <div class="flex justify-between text-[11px] font-bold mt-2">
+          <div class="flex justify-between text-[11px] font-bold mt-1.5">
             <span id="todayProgressLeft" style="color: var(--primary);">เหลือเวลาวันนี้ 24 ชม.</span>
             <span id="todayProgressRight" style="color: var(--muted);">ผ่านไปแล้ว 0%</span>
           </div>
         </div>
       </div>
 
-      <!-- 2-Column Compact Cards: Left = สิ่งที่ต้องทำ, Right = กำหนดส่ง (with countdown) -->
-      <div class="grid grid-cols-2 gap-3.5">
-        <!-- Left Card: To-Do -->
+      <!-- New 7-Day Shift Strip Card -->
+      <div class="soft-card p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold flex items-center gap-1.5">
+            <span>📆 ตารางงาน 7 วัน</span>
+            <span class="text-[10.5px] font-medium" style="color: var(--muted);">(วันนี้ + 6 วันถัดไป)</span>
+          </h3>
+          <button type="button" onclick="switchTab('calendar')" class="text-[11px] font-bold" style="color: var(--primary);">
+            ทั้งเดือน →
+          </button>
+        </div>
+        <div id="home7DayStrip" class="grid grid-cols-7 gap-1"></div>
+      </div>
+
+      <!-- 2-Column Compact Cards: Left = สิ่งที่ต้องทำ, Right = กำหนดส่ง -->
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Left: สิ่งที่ต้องทำ -->
         <div class="soft-card p-3.5 flex flex-col justify-between space-y-2.5">
           <div class="flex items-center justify-between gap-1">
-            <h3 id="todoSectionTitle" class="text-xs font-extrabold truncate">สิ่งที่ต้องทำ</h3>
-            <button id="todoAddBtn" onclick="openTaskModal()" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full shrink-0" style="background: var(--primary-light); color: var(--primary);">
-              + เพิ่ม
-            </button>
+            <h3 class="text-xs font-extrabold truncate">สิ่งที่ต้องทำ</h3>
+            <button onclick="openTaskModal()" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: var(--primary-light); color: var(--primary);">+ เพิ่ม</button>
           </div>
           <div id="homeTodoList" class="space-y-1.5 flex-1"></div>
-          <button type="button" onclick="switchTab('calendar')" class="pt-1.5 border-t border-black/5 flex items-center justify-between text-[10.5px] font-bold w-full" style="color: var(--primary);">
+          <button type="button" onclick="switchTab('calendar')" class="pt-1.5 border-t border-black/5 flex items-center justify-between text-[10.5px] font-semibold w-full" style="color: var(--muted);">
             <span>ดูทั้งหมดในตาราง</span>
             <span>→</span>
           </button>
         </div>
 
-        <!-- Right Card: Deadlines with Countdown -->
+        <!-- Right: กำหนดส่ง -->
         <div class="soft-card p-3.5 flex flex-col justify-between space-y-2.5">
           <div class="flex items-center justify-between gap-1">
-            <div class="flex items-center gap-1 min-w-0">
-              <h3 class="text-xs font-extrabold truncate">กำหนดส่ง</h3>
-              <span id="deadlineUrgentDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-ping shrink-0"></span>
-            </div>
-            <button onclick="openDeadlineModal()" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full shrink-0" style="background: #FDECE4; color: #9A3412;">
-              + เพิ่ม
-            </button>
+            <h3 class="text-xs font-extrabold truncate flex items-center gap-1">
+              <span>กำหนดส่ง</span>
+              <span id="deadlineUrgentDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            </h3>
+            <button onclick="openDeadlineModal()" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: #FDECE4; color: #9A3412;">+ เพิ่ม</button>
           </div>
           <div id="homeDeadlineList" class="space-y-1.5 flex-1"></div>
-          <button type="button" onclick="switchTab('calendar')" class="pt-1.5 border-t border-black/5 flex items-center justify-between text-[10.5px] font-bold w-full" style="color: var(--primary);">
-            <span>รายละเอียดทั้งหมด</span>
+          <button type="button" onclick="switchTab('calendar')" class="pt-1.5 border-t border-black/5 flex items-center justify-between text-[10.5px] font-semibold w-full" style="color: var(--muted);">
+            <span>รายละเอียดในตาราง</span>
             <span>→</span>
           </button>
         </div>
@@ -269,74 +277,54 @@
 
     <!-- ==================== TAB 2: CALENDAR ==================== -->
     <section id="view-calendar" class="hidden space-y-4">
-      <header class="flex items-center justify-between pt-1">
-        <div>
-          <h1 id="calHeaderTitle" class="text-xl font-extrabold tracking-tight">ตารางเวร & กะงาน</h1>
-          <p id="calHeaderSub" class="text-xs" style="color: var(--muted);">แตะวันที่เพื่อลงเวลาเข้า–ออกหรือบันทึกโอที</p>
-        </div>
-        <button id="calBulkBtn" onclick="openBulkModal()" class="px-3.5 py-2 rounded-full text-xs font-bold text-white shadow-sm" style="background: var(--primary);">
-          ⚡ ลงเวรทั้งเดือน
-        </button>
-      </header>
-
-      <div class="soft-card p-4 space-y-4">
+      <div class="soft-card p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-full flex items-center justify-center font-bold" style="background: var(--surface-soft);">‹</button>
-          <div class="text-center">
-            <h2 id="calMonthTitle" class="text-base font-extrabold">ธันวาคม 2569</h2>
-            <p id="calMonthSummary" class="text-[11px]" style="color: var(--muted);">ทำงาน 0 ชม. · OT 0 ชม. · วันหยุด 0 วัน</p>
+          <div>
+            <div class="flex items-center gap-2">
+              <button onclick="changeMonth(-1)" class="w-7 h-7 rounded-full bg-black/5 text-xs font-bold">‹</button>
+              <h2 id="calMonthTitle" class="text-base font-extrabold">ธันวาคม 2569</h2>
+              <button onclick="changeMonth(1)" class="w-7 h-7 rounded-full bg-black/5 text-xs font-bold">›</button>
+            </div>
+            <p id="calMonthSummary" class="text-[11px] mt-1" style="color: var(--muted);">ทำงาน 0 ชม. · OT 0 ชม. · วันหยุด 0 วัน</p>
           </div>
-          <button onclick="changeMonth(1)" class="w-9 h-9 rounded-full flex items-center justify-center font-bold" style="background: var(--surface-soft);">›</button>
+          <button onclick="openBulkModal()" class="px-3 py-1.5 rounded-full text-xs font-bold text-white shadow-xs" style="background: var(--primary);">
+            ⚡ ลงเวรทั้งเดือน
+          </button>
         </div>
 
-        <div id="calDowRow" class="grid grid-cols-7 text-center text-[11px] font-bold" style="color: var(--muted);">
-          <span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span>
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold pt-1" style="color: var(--muted);">
+          <span class="text-rose-500">อา</span>
+          <span>จ</span>
+          <span>อ</span>
+          <span>พ</span>
+          <span>พฤ</span>
+          <span>ศ</span>
+          <span class="text-indigo-500">ส</span>
         </div>
 
         <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
-
-        <div id="calLegendRow" class="flex flex-wrap items-center justify-center gap-3 pt-2 border-t border-black/5 text-[10.5px]" style="color: var(--muted);">
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#CBE8DE;"></i> เวรเช้า</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#FDE2D6;"></i> เวรบ่าย</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#D9E8FC;"></i> เวรดึก</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#F9ECCB;"></i> เวร 12 ชม./พิเศษ</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:#E8E5DF;"></i> วันหยุด</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block bg-rose-500"></i> กำหนดส่ง</span>
-        </div>
       </div>
 
-      <div id="calSelectedCard" onclick="openDayEditor(selectedDateKey)" class="soft-card p-4 flex items-center justify-between cursor-pointer">
-        <div>
-          <p id="calSelDateText" class="text-xs font-bold" style="color: var(--primary);">เลือกวันที่บนปฏิทิน</p>
-          <p id="calSelDetailText" class="text-sm font-extrabold mt-0.5">ยังไม่มีข้อมูลเวร</p>
-          <p id="calSelNoteText" class="text-[11px] mt-0.5" style="color: var(--muted);">แตะเพื่อแก้ไขเวลาเข้า–ออกหรือเพิ่มโน้ตส่วนตัว</p>
-        </div>
-        <span id="calEditBtnLabel" class="px-3 py-1.5 rounded-full text-xs font-bold" style="background: var(--primary-light); color: var(--primary);">แก้ไข</span>
-      </div>
-
-      <!-- Full Details Section in Calendar Tab: Deadlines & To-Dos -->
+      <!-- Full Details: กำหนดส่งทั้งหมด -->
       <div class="soft-card p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <h3 class="text-sm font-extrabold">📌 รายละเอียดกำหนดส่งทั้งหมด</h3>
-            <span id="calDeadlineUrgentBadge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">🔥 ใกล้หมดเวลา</span>
+            <h3 class="text-sm font-extrabold">📌 กำหนดส่งทั้งหมด</h3>
+            <span id="calDeadlineUrgentBadge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">ใกล้หมดเวลา!</span>
           </div>
-          <button onclick="openDeadlineModal()" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background: #FDECE4; color: #9A3412;">
-            + เพิ่มกำหนดส่ง
-          </button>
+          <button onclick="openDeadlineModal()" class="text-xs font-bold" style="color: var(--primary);">+ เพิ่มกำหนดส่ง</button>
         </div>
         <div id="calDeadlineDetailList" class="space-y-2"></div>
       </div>
 
+      <!-- Full Details: สิ่งที่ต้องทำทั้งหมด -->
       <div class="soft-card p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <h3 class="text-sm font-extrabold">✅ รายละเอียดสิ่งที่ต้องทำทั้งหมด</h3>
-            <span id="calTodoCountPill" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full" style="background: var(--primary-light); color: var(--primary);">0 รายการ</span>
+            <h3 class="text-sm font-extrabold">✅ สิ่งที่ต้องทำทั้งหมด</h3>
+            <span id="calTodoCountPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--primary-light); color: var(--primary);">0 รายการ</span>
           </div>
-          <button onclick="openTaskModal()" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background: var(--primary-light); color: var(--primary);">
-            + เพิ่มรายการ
-          </button>
+          <button onclick="openTaskModal()" class="text-xs font-bold" style="color: var(--primary);">+ เพิ่มรายการ</button>
         </div>
         <div id="calTodoDetailList" class="space-y-2"></div>
       </div>
@@ -344,49 +332,47 @@
 
     <!-- ==================== TAB 3: TEAM ==================== -->
     <section id="view-team" class="hidden space-y-4">
-      <header class="flex items-center justify-between pt-1">
-        <div>
-          <h1 id="teamHeaderTitle" class="text-xl font-extrabold tracking-tight">ตารางทีม & เพื่อนร่วมงาน</h1>
-          <p id="teamHeaderSub" class="text-xs" style="color: var(--muted);">แชร์ตารางเวรและหาวันหยุดตรงกัน (ซ่อนโน้ตส่วนตัวอัตโนมัติ)</p>
-        </div>
-      </header>
-
       <div class="soft-card p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <span id="teamInviteLabel" class="text-[11px] font-bold" style="color: var(--muted);">รหัสเชิญเข้าทีมของคุณ</span>
-            <div class="flex items-center gap-2 mt-0.5">
-              <span id="teamCodeDisplay" class="font-num text-lg font-extrabold tracking-wider" style="color: var(--primary);">WW-8492</span>
-              <button id="teamCopyBtn" onclick="copyTeamCode()" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--primary-light); color: var(--primary);">คัดลอก</button>
-            </div>
+            <h2 class="text-base font-extrabold">ตารางทีม & วันหยุดตรงกัน 👥</h2>
+            <p class="text-[11px]" style="color: var(--muted);">แชร์รหัสทีมให้เพื่อนร่วมงานเพื่อเทียบวันหยุดตรงกัน</p>
           </div>
-          <button id="teamNewCodeBtn" onclick="generateNewTeamCode()" class="text-xs font-bold px-3 py-1.5 rounded-full" style="background: var(--surface-soft);">สร้างรหัสใหม่</button>
         </div>
-
+        <div class="p-3 rounded-2xl flex items-center justify-between" style="background: var(--primary-light);">
+          <div>
+            <p class="text-[10.5px] font-bold" style="color: var(--muted);">รหัสทีมของคุณ</p>
+            <p id="teamCodeDisplay" class="font-num text-lg font-extrabold tracking-wider" style="color: var(--primary);">WW-8492</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="copyTeamCode()" class="px-3 py-1.5 rounded-full text-xs font-bold text-white" style="background: var(--primary);">คัดลอก</button>
+            <button onclick="generateNewTeamCode()" class="px-2.5 py-1.5 rounded-full text-xs font-bold bg-white/80 text-neutral-800">สุ่มใหม่</button>
+          </div>
+        </div>
         <div class="flex gap-2">
-          <input id="joinCodeInput" type="text" placeholder="กรอกรหัสทีมเพื่อน เช่น WW-1234" class="flex-1 px-3.5 py-2 rounded-full text-xs border border-black/10 bg-transparent focus:outline-none" />
-          <button id="teamJoinBtn" onclick="joinTeamByCode()" class="px-4 py-2 rounded-full text-xs font-bold text-white" style="background: var(--primary);">เข้าร่วม</button>
+          <input id="joinCodeInput" type="text" placeholder="กรอกรหัสทีมเพื่อน (เช่น WW-1234)" class="flex-1 px-3 py-2 rounded-xl border border-black/10 text-xs font-bold bg-transparent" />
+          <button onclick="joinTeamByCode()" class="px-4 py-2 rounded-xl text-xs font-bold text-white" style="background: var(--primary);">เข้าร่วม</button>
         </div>
       </div>
 
       <div class="soft-card p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h3 id="teamMatchTitle" class="text-sm font-extrabold">วันหยุดตรงกันในทีมเดือนนี้ 🎉</h3>
-          <span id="commonOffCount" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: #FDECE4; color: #B85D3B;">0 วัน</span>
+          <h3 class="text-sm font-extrabold">วันหยุดตรงกันในทีมเดือนนี้ 🎉</h3>
+          <span id="commonOffCount" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: #FDECE4; color: #9A3412;">0 วัน</span>
         </div>
         <div id="commonOffChips" class="flex flex-wrap gap-1.5"></div>
       </div>
 
       <div class="soft-card p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 id="teamTodayHeading" class="text-sm font-extrabold">ตารางทีมวันที่เลือก</h3>
-          <input id="teamCompareDate" type="date" onchange="renderTeam()" class="text-xs font-num font-bold px-2.5 py-1 rounded-full border border-black/10 bg-transparent" />
+          <h3 class="text-sm font-extrabold">ตารางสมาชิกในทีม</h3>
+          <input id="teamCompareDate" type="date" onchange="renderTeam()" class="px-2.5 py-1 rounded-xl border border-black/10 text-xs font-num font-bold bg-white text-neutral-900" />
         </div>
-        <div id="teamMembersList" class="space-y-2.5"></div>
+        <div id="teamMembersList" class="space-y-2"></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: MORE / SETTINGS ==================== -->
+    <!-- ==================== TAB 4: MORE ==================== -->
     <section id="view-more" class="hidden space-y-4">
       <div class="soft-card p-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -396,9 +382,10 @@
             <p id="moreUserRole" class="text-xs" style="color: var(--muted);">โรงพยาบาล / คลินิก</p>
           </div>
         </div>
-        <button id="editProfileBtn" onclick="openProfileModal()" class="px-3 py-1.5 rounded-full text-xs font-bold" style="background: var(--primary-light); color: var(--primary);">แก้ไขโปรไฟล์</button>
+        <button onclick="openProfileModal()" class="px-3 py-1.5 rounded-full text-xs font-bold" style="background: var(--primary-light); color: var(--primary);">แก้ไขชื่อ</button>
       </div>
 
+      <!-- Quick Tools Grid -->
       <div class="grid grid-cols-2 gap-3">
         <button onclick="openOtModal()" class="soft-card p-4 text-left space-y-1.5 active:scale-[0.98] transition">
           <span class="w-9 h-9 rounded-full flex items-center justify-center text-base" style="background: var(--accent-butter);">⏱️</span>
@@ -406,16 +393,10 @@
           <p id="toolOtSub" class="text-[10.5px]" style="color: var(--muted);">ลงชั่วโมง OT เพิ่มรายวัน</p>
         </button>
 
-        <button onclick="openTemplateModal()" class="soft-card p-4 text-left space-y-1.5 active:scale-[0.98] transition">
+        <button onclick="openBulkModal()" class="soft-card p-4 text-left space-y-1.5 active:scale-[0.98] transition">
           <span class="w-9 h-9 rounded-full flex items-center justify-center text-base" style="background: var(--accent-mint);">🩺</span>
-          <p id="toolShiftTitle" class="text-xs font-extrabold">รูปแบบเวร & เวลา</p>
-          <p id="toolShiftSub" class="text-[10.5px]" style="color: var(--muted);">ตั้งเวลาเข้า–ออกเริ่มต้น</p>
-        </button>
-
-        <button onclick="openTeacherTimetableModal()" class="soft-card p-4 text-left space-y-1.5 active:scale-[0.98] transition">
-          <span class="w-9 h-9 rounded-full flex items-center justify-center text-base" style="background: #E1F0FC;">📚</span>
-          <p id="toolTimetableTitle" class="text-xs font-extrabold">ตารางสอนของฉัน</p>
-          <p id="toolTimetableSub" class="text-[10.5px]" style="color: var(--muted);">สร้างคาบสอน & ลงปฏิทินเดือน</p>
+          <p id="toolShiftTitle" class="text-xs font-extrabold">ลงเวรทั้งเดือน</p>
+          <p id="toolShiftSub" class="text-[10.5px]" style="color: var(--muted);">จัดตารางล่วงหน้าหลายวัน</p>
         </button>
 
         <button onclick="openLeaveModal()" class="soft-card p-4 text-left space-y-1.5 active:scale-[0.98] transition">
@@ -424,10 +405,10 @@
           <p id="toolLeaveSub" class="text-[10.5px]" style="color: var(--muted);">เพิ่มประเภทลา / บันทึกลา</p>
         </button>
 
-        <button onclick="openSupportModal()" class="soft-card p-4 text-left space-y-1.5 active:scale-[0.98] transition">
-          <span class="w-9 h-9 rounded-full flex items-center justify-center text-base" style="background: var(--accent-lavender);">☕</span>
-          <p id="toolSupportTitle" class="text-xs font-extrabold">สนับสนุนผู้พัฒนา</p>
-          <p id="toolSupportSub" class="text-[10.5px]" style="color: var(--muted);">PromptPay เลี้ยงกาแฟ</p>
+        <button onclick="openDeadlineModal()" class="soft-card p-4 text-left space-y-1.5 active:scale-[0.98] transition">
+          <span class="w-9 h-9 rounded-full flex items-center justify-center text-base" style="background: var(--accent-lavender);">📌</span>
+          <p class="text-xs font-extrabold">กำหนดส่งงาน</p>
+          <p class="text-[10.5px]" style="color: var(--muted);">ตั้งวันเวลาส่งพร้อมนับถอยหลัง</p>
         </button>
       </div>
 
@@ -1289,15 +1270,15 @@
               : '';
 
           return `
-            <div class="space-y-1">
+            <div class="space-y-0.5">
               <div class="flex items-center justify-between gap-1">
                 <div class="flex items-center gap-1 min-w-0">
-                  <span class="font-bold truncate" style="color:${lt.color || 'var(--ink)'};">${lt.label}</span>
+                  <span class="font-bold truncate leading-tight" style="color:${lt.color || 'var(--ink)'};">${lt.label}</span>
                   ${statusTag}
                 </div>
-                <span class="font-num text-[11px] font-extrabold shrink-0">${Number(rem.toFixed(1))}/${quota}</span>
+                <span class="font-num text-[11px] font-extrabold shrink-0 leading-tight">${Number(rem.toFixed(1))}/${quota}</span>
               </div>
-              <div class="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+              <div class="w-full h-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
                 <div class="h-full rounded-full transition-all duration-300" style="width:${pctUsed}%; background:${barColor};"></div>
               </div>
             </div>
@@ -1431,8 +1412,45 @@
         }
       }
 
+      // Render 7-Day Shift Strip
+      renderHome7DayStrip();
+
       // Render compact Right Card (กำหนดส่ง with timer countdown only)
       renderHomeDeadlinesCompact();
+    }
+
+    function renderHome7DayStrip() {
+      const stripEl = document.getElementById('home7DayStrip');
+      if (!stripEl) return;
+
+      const THAI_SHORT_DOW = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+      const base = new Date();
+      let html = '';
+
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+        const key = `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+        const entry = appState.entries[key];
+        const preset = entry ? (SHIFT_PRESETS[entry.shiftKey] || SHIFT_PRESETS.morning) : null;
+        const isToday = i === 0;
+
+        const bgStyle = preset ? `background:${preset.bg}; color:${preset.text};` : `background:var(--surface-soft); color:var(--ink);`;
+        const borderStyle = isToday ? `box-shadow: 0 0 0 1.5px var(--primary);` : '';
+
+        html += `
+          <button type="button" onclick="openDayEditor('${key}')"
+            class="rounded-2xl py-1.5 px-0.5 flex flex-col items-center justify-center text-center transition active:scale-95"
+            style="${bgStyle} ${borderStyle}">
+            <span class="text-[10px] font-bold opacity-75 leading-tight">${THAI_SHORT_DOW[dt.getDay()]}</span>
+            <span class="font-num text-xs font-extrabold leading-tight mt-0.5">${dt.getDate()}</span>
+            <span class="text-[9.5px] font-bold truncate max-w-full leading-tight mt-0.5 px-0.5">
+              ${entry ? entry.label : '—'}
+            </span>
+          </button>
+        `;
+      }
+
+      stripEl.innerHTML = html;
     }
 
     function renderHomeDeadlinesCompact() {
@@ -1643,7 +1661,7 @@
         const ringStyle = isSelected ? `box-shadow: 0 0 0 2px var(--primary);` : '';
 
         cellsHtml += `
-          <button type="button" onclick="selectCalendarDate('${key}')" class="cal-cell relative flex flex-col items-center justify-center p-1 text-center" style="${bgStyle} ${ringStyle}">
+          <button type="button" onclick="openDayEditor('${key}')" class="cal-cell relative flex flex-col items-center justify-center p-1 text-center" style="${bgStyle} ${ringStyle}">
             ${hasDeadline ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-rose-500"></span>' : ''}
             <span class="font-num text-xs font-extrabold">${d}</span>
             <span class="text-[9.5px] font-bold truncate max-w-full leading-tight mt-0.5">${entry ? entry.label : ''}</span>
@@ -1651,32 +1669,13 @@
         `;
       }
       gridEl.innerHTML = cellsHtml;
-      renderSelectedDateCard();
       renderCalendarDetailsLists();
     }
 
     window.selectCalendarDate = function (key) {
       window.selectedDateKey = key;
-      renderCalendar();
+      openDayEditor(key);
     };
-
-    function renderSelectedDateCard() {
-      const key = window.selectedDateKey || todayKey();
-      const [y, m, d] = key.split('-').map(Number);
-      const entry = appState.entries[key];
-      const dateTxt = document.getElementById('calSelDateText');
-      const detailTxt = document.getElementById('calSelDetailText');
-      const noteTxt = document.getElementById('calSelNoteText');
-      if (dateTxt) dateTxt.textContent = `วันที่ ${d} ${THAI_MONTHS[(m || 1) - 1]} ${y + 543}`;
-      if (detailTxt) {
-        detailTxt.textContent = entry
-          ? `${entry.label}${entry.start && entry.end ? ` (${entry.start}–${entry.end})` : ''}${entry.otHours ? ` · OT ${entry.otHours} ชม.` : ''}`
-          : 'ยังไม่มีข้อมูลเวร';
-      }
-      if (noteTxt) {
-        noteTxt.textContent = entry && entry.note ? `โน้ต: ${entry.note}` : 'แตะเพื่อแก้ไขเวลาเข้า–ออกหรือเพิ่มโน้ตส่วนตัว';
-      }
-    }
 
     function renderTeam() {
       const codeEl = document.getElementById('teamCodeDisplay');
