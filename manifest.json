@@ -1,15 +1,15 @@
 {
 "id": "https://wanwern-th.vercel.app/",
-"name": "วันเวร · WanWern - ตารางกะงาน & วันลา",
-"short_name": "วันเวร",
-"description": "แอปจัดการตารางเวร ตารางกะงาน คำนวณโอที (OT) ตารางสอน และโควต้าวันลา สำหรับทุกสายงาน",
+"name": "WanWern - Shift & Leave Planner",
+"short_name": "WanWern",
+"description": "Shift schedule, work roster, overtime (OT) calculator, class timetable, and leave quota tracker for all industries.",
 "start_url": "/",
 "scope": "/",
 "display": "standalone",
 "orientation": "portrait",
 "background_color": "#FAF8F5",
 "theme_color": "#2A5C55",
-"lang": "th",
+"lang": "en",
 "categories": ["productivity", "business", "utilities"],
 "icons": [
 {
