@@ -1229,7 +1229,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
     function createDefaultState() {
@@ -1336,13 +1336,18 @@
 
     function decodeShareToken(rawInput) {
       let token = (rawInput || '').trim();
-      const urlMatch = token.match(/wwsync=([A-Za-z0-9+/=_-]+)/i);
+      const urlMatch = token.match(/wwsync=([A-Za-z0-9+/=%_-]+)/i);
       if (urlMatch) {
-        token = 'WWSYNC:' + urlMatch[1];
+        try {
+          token = 'WWSYNC:' + decodeURIComponent(urlMatch[1]);
+        } catch (_) {
+          token = 'WWSYNC:' + urlMatch[1];
+        }
       }
-      if (!token.startsWith('WWSYNC:')) return null;
+      const idx = token.indexOf('WWSYNC:');
+      if (idx === -1) return null;
       try {
-        const b64 = token.slice(7).trim();
+        const b64 = token.slice(idx + 7).split(/\s/)[0].trim();
         const jsonStr = decodeURIComponent(escape(atob(b64)));
         const obj = JSON.parse(jsonStr);
         if (!obj || typeof obj !== 'object' || !obj.entries) return null;
@@ -1366,12 +1371,6 @@
       } catch (e) {
         return null;
       }
-    }
-
-    function saveState(nextState) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
-      } catch (err) {}
     }
 
     let appState = loadState();
@@ -1429,7 +1428,10 @@
         }
       });
       if (tabName === 'calendar') renderCalendar();
-      if (tabName === 'team') renderTeam();
+      if (tabName === 'team') {
+        renderTeam();
+        syncTeamCloudRoom(false);
+      }
       if (tabName === 'more') renderMore();
     };
 
@@ -1471,6 +1473,7 @@
       renderAll();
       showToast(`บันทึกโอที ${otAdd} ชม. เรียบร้อยแล้ว`);
     };
+
     function renderPresetPills(containerId, activeKey, onSelectFnName, excludeLeave = false) {
       const wrap = document.getElementById(containerId);
       if (!wrap) return;
@@ -1748,14 +1751,6 @@
       if (p.start) document.getElementById('bulkStartInput').value = p.start;
       if (p.end) document.getElementById('bulkEndInput').value = p.end;
       renderPresetPills('bulkShiftPills', selectedBulkPresetKey, 'selectBulkPreset', true);
-    };
-
-    window.selectBulkPreset = function (key) {
-      selectedBulkPresetKey = key;
-      const p = SHIFT_PRESETS[key] || SHIFT_PRESETS.morning;
-      if (p.start) document.getElementById('bulkStartInput').value = p.start;
-      if (p.end) document.getElementById('bulkEndInput').value = p.end;
-      renderPresetPills('bulkShiftPills', selectedBulkPresetKey, 'selectBulkPreset');
     };
 
     window.toggleBulkDow = function (btn) {
@@ -2586,67 +2581,6 @@
         }
       } catch (_) {}
     }
-      }
-
-      const countEl = document.getElementById('commonOffCount');
-      if (countEl) countEl.textContent = `${commonOffDays.length} วัน`;
-      const chipsEl = document.getElementById('commonOffChips');
-      if (chipsEl) {
-        chipsEl.innerHTML = commonOffDays.length
-          ? commonOffDays.map((d) => `<span class="px-2.5 py-1 rounded-full text-[11px] font-num font-bold" style="background:#FDECE4; color:#9A3412;">วันที่ ${d}</span>`).join('')
-          : `<span class="text-xs" style="color:var(--muted);">ยังไม่มีวันหยุดตรงกันในเดือนนี้</span>`;
-      }
-
-      const myEntry = appState.entries[targetDate];
-      const membersEl = document.getElementById('teamMembersList');
-      if (membersEl) {
-        const teamAvatarHtml = appState.avatarImage
-          ? `<img src="${appState.avatarImage}" alt="avatar" class="w-8 h-8 rounded-full object-cover border border-black/10" />`
-          : `<div class="w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-xs text-[#2A5C55]" style="background:var(--primary-light);">${getAvatarBadgeHtml(appState.avatar)}</div>`;
-        membersEl.innerHTML = `
-          <div class="flex items-center justify-between p-3 rounded-2xl" style="background:var(--surface-soft);">
-            <div class="flex items-center gap-2.5">
-              ${teamAvatarHtml}
-              <div>
-                <p class="text-xs font-extrabold">${appState.userName || 'คุณ'} (ฉัน)</p>
-                <p class="text-[10.5px]" style="color:var(--muted);">${myEntry ? myEntry.label : 'ยังไม่ลงตาราง'}</p>
-              </div>
-            </div>
-            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full" style="background:var(--primary-light); color:var(--primary);">
-              ${myEntry && myEntry.start ? `${myEntry.start}–${myEntry.end}` : '—'}
-            </span>
-          </div>
-        `;
-      }
-    }
-
-    window.copyTeamCode = function () {
-      const code = appState.teamCode || 'WW-8492';
-      const ta = document.createElement('textarea');
-      ta.value = code;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (_) {}
-      document.body.removeChild(ta);
-      showToast(`คัดลอกรหัส ${code} แล้ว`);
-    };
-
-    window.generateNewTeamCode = function () {
-      const rand = Math.floor(1000 + Math.random() * 9000);
-      appState.teamCode = `WW-${rand}`;
-      saveState(appState);
-      renderTeam();
-      showToast(`สร้างรหัสใหม่ ${appState.teamCode} แล้ว`);
-    };
-
-    window.joinTeamByCode = function () {
-      const val = (document.getElementById('joinCodeInput')?.value || '').trim().toUpperCase();
-      if (!val) return;
-      appState.teamCode = val;
-      saveState(appState);
-      renderTeam();
-      showToast(`เข้าร่วมรหัสทีม ${val} แล้ว`);
-    };
 
     function renderMore() {
       document.getElementById('moreUserName').textContent = appState.userName || 'กอล์ฟ';
