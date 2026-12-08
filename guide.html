@@ -4,10 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>คู่มือการใช้งาน · วันเวร (WanWern)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./fonts/fonts.css">
+  <link rel="stylesheet" href="./tailwind.css">
   <style>
     body {
       font-family: 'Anuphan', sans-serif;
@@ -59,7 +57,7 @@
         จัดการตารางงาน
       </h2>
       <p class="text-xs sm:text-sm text-neutral-300 mt-2.5 leading-relaxed">
-        คู่มือแนะนำการใช้งานแอป <b>วันเวร · WanWern</b> ตั้งแต่การติดตั้งลงมือถือ การลงตารางรายวัน/ทั้งเดือน การสร้างตารางสอน ไปจนถึงการแชร์ตารางกับทีม
+        คู่มือแนะนำการใช้งานแอป <b>วันเวร · WanWern</b> ตั้งแต่การติดตั้งลงมือถือ การลงตารางรายวัน/ทั้งเดือน การบันทึกโอทีและวันลา ไปจนถึงการแชร์ตารางกับทีมและสำรองข้อมูล
       </p>
     </section>
 
@@ -76,7 +74,7 @@
         <div class="p-4 rounded-2xl bg-neutral-100 border border-neutral-200 space-y-1.5">
           <p class="text-xs font-extrabold text-neutral-900">🤖 Android (Google Chrome)</p>
           <p class="text-xs text-neutral-600 leading-relaxed">
-            เปิดหน้าเว็บแอป → กดปุ่ม <b>ติดตั้งแอป วันเวร ลงมือถือทันที</b> ในหน้า <b>เพิ่มเติม</b> หรือกดเมนู <b>⋮</b> มุมขวาบน → เลือก <b>ติดตั้งแอป (Install app)</b>
+            เปิดหน้าเว็บแอปใน Chrome → กดเมนู <b>⋮</b> มุมขวาบน → เลือก <b>ติดตั้งแอป (Install app)</b>
           </p>
         </div>
         <div class="p-4 rounded-2xl bg-neutral-100 border border-neutral-200 space-y-1.5">
@@ -116,7 +114,7 @@
         </div>
         <div class="p-3 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between">
           <span class="font-bold text-neutral-900">👩‍🏫 ครู / อาจารย์</span>
-          <span class="text-neutral-500">คาบเช้า · คาบบ่าย · ตารางสอนรายสัปดาห์</span>
+          <span class="text-neutral-500">สอนคาบเช้า · สอนคาบบ่าย · เตรียมการสอน · เวรประจำวัน</span>
         </div>
       </div>
     </section>
@@ -126,8 +124,8 @@
       <div class="flex items-center gap-3">
         <span class="step-badge font-num w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">03</span>
         <div>
-          <h3 class="text-base font-extrabold">การลงตารางเวร กะงาน และตารางสอน</h3>
-          <p class="text-xs text-neutral-500">เลือกได้ทั้งแบบรายวัน แบบทั้งเดือน และตารางสอนรายสัปดาห์</p>
+          <h3 class="text-base font-extrabold">การลงตารางเวรและกะงาน</h3>
+          <p class="text-xs text-neutral-500">เลือกได้ทั้งแบบรายวันและแบบทั้งเดือน</p>
         </div>
       </div>
       <ul class="space-y-3 text-xs text-neutral-700 leading-relaxed">
@@ -136,9 +134,6 @@
         </li>
         <li class="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200">
           <b class="text-neutral-900">2. ลงเวรทั้งเดือน (⚡):</b> กดปุ่ม <b>ลงเวรทั้งเดือน</b> มุมขวาบนของแท็บตาราง → เลือกกะและวันในสัปดาห์ (เช่น จ–ศ) หรือกด <b>คัดลอกตารางเวรจากเดือนที่แล้ว</b> ได้ในคลิกเดียว
-        </li>
-        <li class="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200">
-          <b class="text-neutral-900">3. ตารางสอนของฉัน (สำหรับครู/อาจารย์):</b> เข้าเมนู <b>เพิ่มเติม → ตารางสอนของฉัน</b> → เพิ่มวิชา ห้องเรียน และเวลาเริ่ม–จบคาบในแต่ละวัน (จ–อา) แล้วกด <b>ลงตารางสอนทั้งเดือน</b> เพื่อส่งลงปฏิทินทันที
         </li>
       </ul>
     </section>
@@ -178,7 +173,7 @@
         </div>
       </div>
       <div class="space-y-2.5 text-xs text-neutral-700 leading-relaxed">
-        <p>• <b>ตารางทีม (แท็บทีม):</b> แชร์รหัสทีม (เช่น <span class="font-num font-bold">WW-8492</span>) เพื่อเทียบตารางเวรและดูไฮไลต์ <b>วันหยุดตรงกันในทีมเดือนนี้</b></p>
+        <p>• <b>ระบบทีม (แท็บทีม):</b> กด <b>เปิดใช้ระบบทีม</b> แล้วกด <b>ชวนเพื่อน</b> เพื่อส่งลิงก์/รหัสห้อง (เช่น <span class="font-num font-bold">WW-K7M2Q9XA4P</span>) เพื่อนที่เข้าร่วมจะเห็นเฉพาะ <b>กะงาน วันหยุด และวันลา (พร้อมประเภทลา เช่น ลาป่วย)</b> ของคุณ (ไม่เห็นโน้ต เหตุผลการลา OT เงินเดือน หรือโควตา) และดูไฮไลต์ <b>วันหยุดตรงกันในทีมเดือนนี้</b> ได้ หยุดแชร์ได้ทุกเมื่อ</p>
         <p>• <b>ส่งเวรเข้าปฏิทินมือถือ (.ics):</b> ดาวน์โหลดไฟล์ <span class="font-num font-bold">.ics</span> ในหน้า <b>เพิ่มเติม</b> เพื่อนำตาราง 90 วันข้างหน้าพร้อมแจ้งเตือนไปใส่ใน Apple Calendar หรือ Google Calendar</p>
         <p>• <b>สำรองและกู้คืนข้อมูล (JSON):</b> กด <b>ส่งออก JSON</b> เพื่อเก็บไฟล์สำรองข้อมูลไว้ในเครื่อง และกด <b>นำเข้า JSON</b> เพื่อกู้คืนตารางได้ทุกเมื่อ</p>
       </div>
