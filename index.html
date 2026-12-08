@@ -198,7 +198,7 @@
             <span class="opacity-40">•</span>
             <span id="greetingSub" class="font-medium" style="color: var(--muted);">สวัสดีตอนเช้า</span>
           </p>
-          <h1 class="text-2xl font-extrabold tracking-tight leading-tight"><span id="greetingPrefix">คุณ</span><span id="homeUserName">กอล์ฟ</span></h1>
+          <h1 class="text-2xl font-extrabold tracking-tight leading-tight"><span id="greetingPrefix">คุณ</span><span id="homeUserName"></span></h1>
           <p id="dailyQuote" class="text-[11px] italic leading-tight mt-0.5" style="color: var(--muted);">“จัดการเวลาได้ดี ชีวิตก็เบาลงไปครึ่งหนึ่งแล้ว”</p>
         </div>
         <button type="button" onclick="openProfileModal()" class="relative group flex flex-col items-center">
@@ -488,7 +488,7 @@
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           </div>
           <div>
-            <h2 id="moreUserName" class="text-base font-extrabold">กอล์ฟ</h2>
+            <h2 id="moreUserName" class="text-base font-extrabold">ผู้ใช้</h2>
             <p id="moreUserRole" class="text-xs" style="color: var(--muted);">โรงพยาบาล / คลินิก</p>
           </div>
         </div>
@@ -1299,7 +1299,7 @@
     function createDefaultState() {
       return {
         onboarded: false,
-        userName: 'กอล์ฟ',
+        userName: '',
         avatar: 'initial',
         avatarImage: '',
         industryKey: 'medical',
@@ -1990,7 +1990,7 @@
       const readyEl = document.getElementById('statusReadyText');
       if (readyEl) readyEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> ${dict.ready}`;
       const nameEl = document.getElementById('homeUserName');
-      if (nameEl) nameEl.textContent = appState.userName || 'กอล์ฟ';
+      if (nameEl) nameEl.textContent = appState.userName || 'ผู้ใช้';
       const avatarEl = document.getElementById('homeAvatar');
       if (avatarEl) renderAvatarContent(avatarEl, appState.avatarImage, appState.avatar || 'initial');
 
@@ -2900,7 +2900,7 @@
     }
 
     function renderMore() {
-      document.getElementById('moreUserName').textContent = appState.userName || 'กอล์ฟ';
+      document.getElementById('moreUserName').textContent = appState.userName || 'ผู้ใช้';
       document.getElementById('moreUserRole').textContent = appState.industry || 'โรงพยาบาล / คลินิก';
       const moreAv = document.getElementById('moreAvatar');
       if (moreAv) renderAvatarContent(moreAv, appState.avatarImage, appState.avatar || 'initial');
@@ -3224,7 +3224,7 @@
           `<option value="${p.key}" ${p.key === (appState.industryKey || 'medical') ? 'selected' : ''}>${p.name} (${p.desc})</option>`
         ).join('');
       }
-      if (nameInp) nameInp.value = appState.userName || 'กอล์ฟ';
+      if (nameInp) nameInp.value = appState.userName || '';
       if (roleInp) roleInp.value = appState.industry || 'โรงพยาบาล / คลินิก';
       updateProfileModalPreview();
       syncThemeAndLangButtons();
@@ -3504,7 +3504,14 @@
     window.completeOnboarding = function () {
       const rawName = (document.getElementById('obNameInput')?.value || '').trim();
       const prof = INDUSTRY_PROFILES[draftOnboardingIndustry] || INDUSTRY_PROFILES.medical;
-      appState.userName = rawName || 'กอล์ฟ';
+      if (!rawName) {
+        // ต้องกรอกชื่อ: ชื่อนี้แสดงให้เพื่อนในทีมเห็นด้วย (ไม่ตั้งชื่อให้อัตโนมัติ)
+        showToast('กรุณากรอกชื่อเล่นก่อนเริ่มใช้งาน');
+        const inp = document.getElementById('obNameInput');
+        if (inp) { inp.focus(); inp.classList.add('ring-2', 'ring-rose-400'); }
+        return;
+      }
+      appState.userName = rawName.slice(0, 30);
       appState.industryKey = prof.key;
       appState.industry = prof.name;
       appState.onboarded = true;
