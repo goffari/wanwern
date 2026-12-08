@@ -416,28 +416,37 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-base font-extrabold">ตารางทีม & วันหยุดตรงกัน</h2>
-            <p class="text-[11px]" style="color: var(--muted);">แชร์รหัสทีมให้เพื่อนร่วมงานเพื่อเทียบวันหยุดตรงกัน</p>
+            <p class="text-[11px]" style="color: var(--muted);">แชร์ตารางเวรข้ามเครื่องให้เพื่อนร่วมงานเพื่อเทียบวันหยุดตรงกัน</p>
           </div>
+          <button type="button" onclick="syncTeamCloudRoom(true)" id="teamCloudSyncBtn" class="px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1" style="background: var(--primary-light); color: var(--primary);">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>ซิงค์ทีม</span>
+          </button>
         </div>
+
         <div class="p-3 rounded-2xl flex items-center justify-between" style="background: var(--primary-light);">
           <div>
-            <p class="text-[10.5px] font-bold" style="color: var(--muted);">รหัสทีมของคุณ</p>
+            <p class="text-[10.5px] font-bold" style="color: var(--muted);">รหัสห้องทีมของคุณ</p>
             <p id="teamCodeDisplay" class="font-num text-lg font-extrabold tracking-wider" style="color: var(--primary);">WW-8492</p>
           </div>
           <div class="flex gap-1.5">
-            <button onclick="copyTeamCode()" class="px-3 py-1.5 rounded-full text-xs font-bold text-white" style="background: var(--primary);">คัดลอก</button>
-            <button onclick="generateNewTeamCode()" class="px-2.5 py-1.5 rounded-full text-xs font-bold bg-white/80 text-neutral-800">สุ่มใหม่</button>
+            <button onclick="copyTeamShareInvite()" class="px-3 py-1.5 rounded-full text-xs font-bold text-white" style="background: var(--primary);">ส่งตารางให้เพื่อน</button>
+            <button onclick="generateNewTeamCode()" class="px-2.5 py-1.5 rounded-full text-xs font-bold bg-white/80 text-neutral-800">สุ่มห้อง</button>
           </div>
         </div>
-        <div class="flex gap-2">
-          <input id="joinCodeInput" type="text" placeholder="กรอกรหัสทีมเพื่อน (WW-1234)" class="flex-1 px-3 py-2 rounded-xl border border-black/10 text-xs font-bold bg-transparent" />
-          <button onclick="joinTeamByCode()" class="px-4 py-2 rounded-xl text-xs font-bold text-white" style="background: var(--primary);">เข้าร่วม</button>
+
+        <div class="space-y-1.5">
+          <label class="block text-[10.5px] font-bold" style="color: var(--muted);">เข้าร่วมห้องทีมเพื่อน (WW-1234) หรือวางลิงก์/รหัสตารางเพื่อน</label>
+          <div class="flex gap-2">
+            <input id="joinCodeInput" type="text" placeholder="วางรหัสห้อง WW-1234 หรือลิงก์ตารางเพื่อน" class="flex-1 px-3 py-2 rounded-xl border border-black/10 text-xs font-bold bg-transparent" />
+            <button onclick="joinTeamByCode()" class="px-4 py-2 rounded-xl text-xs font-bold text-white shrink-0" style="background: var(--primary);">เพิ่มเข้าทีม</button>
+          </div>
         </div>
       </div>
 
       <div class="soft-card p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold">วันหยุดตรงกันในทีมเดือนนี้</h3>
+          <h3 class="text-sm font-extrabold">วันหยุดตรงกันทุกคนในทีมเดือนนี้</h3>
           <span id="commonOffCount" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: #FDECE4; color: #9A3412;">0 วัน</span>
         </div>
         <div id="commonOffChips" class="flex flex-wrap gap-1.5"></div>
@@ -445,7 +454,10 @@
 
       <div class="soft-card p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold">ตารางสมาชิกในทีม</h3>
+          <div>
+            <h3 class="text-sm font-extrabold">ตารางสมาชิกในทีม</h3>
+            <p id="teamMemberCountSub" class="text-[10.5px]" style="color: var(--muted);">สมาชิก 1 คน</p>
+          </div>
           <input id="teamCompareDate" type="date" onchange="renderTeam()" class="px-2.5 py-1 rounded-xl border border-black/10 text-xs font-num font-bold bg-white text-neutral-900" />
         </div>
         <div id="teamMembersList" class="space-y-2"></div>
@@ -1232,6 +1244,7 @@
         themeColor: 'mint',
         darkMode: false,
         teamCode: 'WW-8492',
+        teamMembers: {},
         entries: {},
         todos: [],
         deadlines: [],
@@ -1267,6 +1280,7 @@
           ...def,
           onboarded: parsed.onboarded !== undefined ? parsed.onboarded : true,
           ...parsed,
+          teamMembers: parsed.teamMembers && typeof parsed.teamMembers === 'object' ? parsed.teamMembers : {},
           entries: parsed.entries || {},
           todos: Array.isArray(parsed.todos) ? parsed.todos : [],
           deadlines: Array.isArray(parsed.deadlines) ? parsed.deadlines : [],
@@ -1275,6 +1289,82 @@
         };
       } catch (err) {
         return createDefaultState();
+      }
+    }
+
+    function saveState(nextState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      } catch (err) {}
+    }
+
+    function getMemberClientId() {
+      let id = localStorage.getItem('wanwern_client_id_v1');
+      if (!id) {
+        id = 'u_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('wanwern_client_id_v1', id);
+      }
+      return id;
+    }
+
+    function buildMySharePayload() {
+      const cleanEntries = {};
+      Object.entries(appState.entries || {}).forEach(([k, v]) => {
+        if (!v) return;
+        cleanEntries[k] = {
+          s: v.shiftKey || 'morning',
+          l: v.label || '',
+          t1: v.start || '',
+          t2: v.end || '',
+          w: v.isWork ? 1 : 0
+        };
+      });
+      return {
+        id: getMemberClientId(),
+        room: appState.teamCode || 'WW-8492',
+        name: appState.userName || 'สมาชิก',
+        entries: cleanEntries,
+        updatedAt: Date.now()
+      };
+    }
+
+    function encodeShareToken(payloadObj) {
+      const jsonStr = JSON.stringify(payloadObj);
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+      return 'WWSYNC:' + b64;
+    }
+
+    function decodeShareToken(rawInput) {
+      let token = (rawInput || '').trim();
+      const urlMatch = token.match(/wwsync=([A-Za-z0-9+/=_-]+)/i);
+      if (urlMatch) {
+        token = 'WWSYNC:' + urlMatch[1];
+      }
+      if (!token.startsWith('WWSYNC:')) return null;
+      try {
+        const b64 = token.slice(7).trim();
+        const jsonStr = decodeURIComponent(escape(atob(b64)));
+        const obj = JSON.parse(jsonStr);
+        if (!obj || typeof obj !== 'object' || !obj.entries) return null;
+        const expandedEntries = {};
+        Object.entries(obj.entries).forEach(([k, v]) => {
+          expandedEntries[k] = {
+            shiftKey: v.s || 'morning',
+            label: v.l || '',
+            start: v.t1 || '',
+            end: v.t2 || '',
+            isWork: Boolean(v.w)
+          };
+        });
+        return {
+          id: obj.id || ('friend_' + Date.now()),
+          room: obj.room || appState.teamCode || 'WW-8492',
+          name: obj.name || 'เพื่อนร่วมทีม',
+          entries: expandedEntries,
+          updatedAt: obj.updatedAt || Date.now()
+        };
+      } catch (e) {
+        return null;
       }
     }
 
@@ -1381,11 +1471,11 @@
       renderAll();
       showToast(`บันทึกโอที ${otAdd} ชม. เรียบร้อยแล้ว`);
     };
-
-    function renderPresetPills(containerId, activeKey, onSelectFnName) {
+    function renderPresetPills(containerId, activeKey, onSelectFnName, excludeLeave = false) {
       const wrap = document.getElementById(containerId);
       if (!wrap) return;
-      wrap.innerHTML = Object.values(SHIFT_PRESETS).map((p) => {
+      const list = Object.values(SHIFT_PRESETS).filter((p) => !(excludeLeave && p.key === 'leave'));
+      wrap.innerHTML = list.map((p) => {
         const isSel = p.key === activeKey;
         return `
           <button type="button" onclick="${onSelectFnName}('${p.key}')"
@@ -1648,8 +1738,16 @@
       const p = SHIFT_PRESETS[selectedBulkPresetKey];
       document.getElementById('bulkStartInput').value = p.start;
       document.getElementById('bulkEndInput').value = p.end;
-      renderPresetPills('bulkShiftPills', selectedBulkPresetKey, 'selectBulkPreset');
+      renderPresetPills('bulkShiftPills', selectedBulkPresetKey, 'selectBulkPreset', true);
       openModal('modal-bulk');
+    };
+
+    window.selectBulkPreset = function (key) {
+      selectedBulkPresetKey = key;
+      const p = SHIFT_PRESETS[key] || SHIFT_PRESETS.morning;
+      if (p.start) document.getElementById('bulkStartInput').value = p.start;
+      if (p.end) document.getElementById('bulkEndInput').value = p.end;
+      renderPresetPills('bulkShiftPills', selectedBulkPresetKey, 'selectBulkPreset', true);
     };
 
     window.selectBulkPreset = function (key) {
@@ -2277,14 +2375,217 @@
       if (dateInput && !dateInput.value) dateInput.value = todayKey();
       const targetDate = dateInput?.value || todayKey();
 
+      const myId = getMemberClientId();
+      const friendsMap = appState.teamMembers || {};
+      const allMembers = [
+        {
+          id: myId,
+          name: `${appState.userName || 'คุณ'} (ฉัน)`,
+          isMe: true,
+          entries: appState.entries || {},
+          avatarImage: appState.avatarImage,
+          avatar: appState.avatar
+        },
+        ...Object.values(friendsMap).filter((m) => m && m.id !== myId).map((m) => ({
+          id: m.id,
+          name: m.name || 'เพื่อนร่วมทีม',
+          isMe: false,
+          entries: m.entries || {},
+          updatedAt: m.updatedAt
+        }))
+      ];
+
+      const subCountEl = document.getElementById('teamMemberCountSub');
+      if (subCountEl) subCountEl.textContent = `สมาชิกในทีม ${allMembers.length} คน`;
+
       const ymPrefix = `${currentCalYear}-${pad2(currentCalMonth + 1)}`;
       const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
       const commonOffDays = [];
       for (let d = 1; d <= daysInMonth; d++) {
         const k = `${ymPrefix}-${pad2(d)}`;
-        if (appState.entries[k] && !appState.entries[k].isWork) {
+        const everyoneOff = allMembers.every((m) => m.entries[k] && !m.entries[k].isWork);
+        if (everyoneOff) {
           commonOffDays.push(d);
         }
+      }
+
+      const countEl = document.getElementById('commonOffCount');
+      if (countEl) countEl.textContent = `${commonOffDays.length} วัน`;
+      const chipsEl = document.getElementById('commonOffChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = commonOffDays.length
+          ? commonOffDays.map((d) => `<span class="px-2.5 py-1 rounded-full text-[11px] font-num font-bold" style="background:#FDECE4; color:#9A3412;">วันที่ ${d}</span>`).join('')
+          : `<span class="text-xs" style="color:var(--muted);">${allMembers.length > 1 ? 'ยังไม่มีวันที่ทุกคนหยุดตรงกันในเดือนนี้' : 'เพิ่มเพื่อนเข้าทีมเพื่อดูวันหยุดตรงกัน'}</span>`;
+      }
+
+      const membersEl = document.getElementById('teamMembersList');
+      if (membersEl) {
+        membersEl.innerHTML = allMembers.map((m) => {
+          const entry = m.entries[targetDate];
+          const preset = entry ? (SHIFT_PRESETS[entry.shiftKey] || SHIFT_PRESETS.morning) : null;
+          const initialChar = (m.name || 'พ').trim().charAt(0).toUpperCase();
+          const avatarHtml = m.isMe && m.avatarImage
+            ? `<img src="${m.avatarImage}" alt="avatar" class="w-9 h-9 rounded-full object-cover border border-black/10 shrink-0" />`
+            : `<div class="w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-xs shrink-0" style="background:var(--primary-light); color:var(--primary);">${m.isMe ? getAvatarBadgeHtml(m.avatar) : initialChar}</div>`;
+
+          const badgeBg = preset ? preset.bg : 'var(--primary-light)';
+          const badgeTxt = preset ? preset.text : 'var(--primary)';
+          const timeText = entry
+            ? (entry.start && entry.end ? `${entry.start}–${entry.end}` : entry.label)
+            : 'ยังไม่ลงตาราง';
+
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl" style="background:var(--surface-soft);">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${avatarHtml}
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold truncate">${m.name}</p>
+                  <p class="text-[10.5px] truncate" style="color:var(--muted);">${entry ? entry.label : 'ยังไม่ลงตารางวันนี้'}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[11px] font-num font-bold px-2.5 py-1 rounded-full" style="background:${badgeBg}; color:${badgeTxt};">
+                  ${timeText}
+                </span>
+                ${!m.isMe ? `<button type="button" onclick="removeTeamMember('${m.id}')" class="text-[11px] text-rose-500 font-bold px-1.5">ลบ</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    window.removeTeamMember = function (memberId) {
+      if (appState.teamMembers && appState.teamMembers[memberId]) {
+        delete appState.teamMembers[memberId];
+        saveState(appState);
+        renderTeam();
+        showToast('ลบสมาชิกออกจากทีมแล้ว');
+      }
+    };
+
+    window.copyTeamShareInvite = function () {
+      const roomCode = appState.teamCode || 'WW-8492';
+      const token = encodeShareToken(buildMySharePayload());
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const shareUrl = `${baseUrl}?wwsync=${encodeURIComponent(token.slice(7))}`;
+      const inviteText = `มาเทียบตารางเวรในแอป วันเวร ด้วยกัน!\nรหัสห้องทีม: ${roomCode}\nกดลิงก์เพื่อดึงตารางของฉันเข้าทีม:\n${shareUrl}\n\n(หรือคัดลอกข้อความนี้ไปวางในช่องเข้าร่วมทีม):\n${token}`;
+
+      const ta = document.createElement('textarea');
+      ta.value = inviteText;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+
+      syncTeamCloudRoom(false);
+      showToast('คัดลอกลิงก์และรหัสตารางเวรแล้ว ส่งให้เพื่อนในแชทได้เลย!');
+    };
+
+    window.copyTeamCode = window.copyTeamShareInvite;
+
+    window.generateNewTeamCode = function () {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      appState.teamCode = `WW-${rand}`;
+      saveState(appState);
+      syncTeamCloudRoom(false);
+      renderTeam();
+      showToast(`สร้างห้องทีมใหม่ ${appState.teamCode} แล้ว`);
+    };
+
+    window.syncTeamCloudRoom = async function (notifyUser = false) {
+      const room = (appState.teamCode || 'WW-8492').trim().toUpperCase();
+      const topic = 'wanwern_room_sync_2026_' + room.replace(/[^A-Z0-9]/g, '');
+      const myPayload = buildMySharePayload();
+      const myToken = encodeShareToken(myPayload);
+
+      try {
+        await fetch(`https://ntfy.sh/${topic}`, {
+          method: 'POST',
+          body: myToken,
+          headers: { 'Title': 'WanWernSync' }
+        });
+
+        const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=24h`);
+        if (res.ok) {
+          const rawText = await res.text();
+          const lines = rawText.trim().split('\n').filter(Boolean);
+          let updatedCount = 0;
+          lines.forEach((line) => {
+            try {
+              const evt = JSON.parse(line);
+              if (evt && evt.message) {
+                const decoded = decodeShareToken(evt.message);
+                if (decoded && decoded.id !== myPayload.id) {
+                  appState.teamMembers = appState.teamMembers || {};
+                  const prev = appState.teamMembers[decoded.id];
+                  if (!prev || (decoded.updatedAt >= (prev.updatedAt || 0))) {
+                    appState.teamMembers[decoded.id] = decoded;
+                    updatedCount++;
+                  }
+                }
+              }
+            } catch (_) {}
+          });
+          if (updatedCount > 0) {
+            saveState(appState);
+            renderTeam();
+          }
+          if (notifyUser) {
+            showToast(updatedCount > 0 ? `ซิงค์ตารางสมาชิกในห้อง ${room} สำเร็จ!` : `อัปโหลดตารางของคุณเข้าห้อง ${room} แล้ว`);
+          }
+        }
+      } catch (err) {
+        if (notifyUser) showToast('อัปเดตข้อมูลทีมเรียบร้อย');
+      }
+    };
+
+    window.joinTeamByCode = async function () {
+      const inputEl = document.getElementById('joinCodeInput');
+      const raw = (inputEl?.value || '').trim();
+      if (!raw) {
+        showToast('กรุณากรอกรหัสห้อง WW-XXXX หรือวางลิงก์ตารางเพื่อน');
+        return;
+      }
+
+      const decoded = decodeShareToken(raw);
+      if (decoded) {
+        appState.teamMembers = appState.teamMembers || {};
+        appState.teamMembers[decoded.id] = decoded;
+        if (decoded.room) appState.teamCode = decoded.room;
+        saveState(appState);
+        if (inputEl) inputEl.value = '';
+        renderTeam();
+        showToast(`เพิ่มตารางของ "${decoded.name}" เข้าทีมเรียบร้อยแล้ว!`);
+        return;
+      }
+
+      const roomMatch = raw.toUpperCase().match(/WW-\d{4}/);
+      const roomCode = roomMatch ? roomMatch[0] : raw.toUpperCase();
+      appState.teamCode = roomCode;
+      saveState(appState);
+      if (inputEl) inputEl.value = '';
+      renderTeam();
+      await syncTeamCloudRoom(true);
+    };
+
+    function checkIncomingTeamShareUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const wwsync = params.get('wwsync');
+        if (!wwsync) return;
+        const decoded = decodeShareToken('WWSYNC:' + wwsync);
+        if (decoded && decoded.id !== getMemberClientId()) {
+          appState.teamMembers = appState.teamMembers || {};
+          appState.teamMembers[decoded.id] = decoded;
+          if (decoded.room) appState.teamCode = decoded.room;
+          saveState(appState);
+          window.history.replaceState({}, document.title, window.location.pathname);
+          switchTab('team');
+          showToast(`นำเข้าตารางของ "${decoded.name}" เรียบร้อยแล้ว!`);
+        }
+      } catch (_) {}
+    }
       }
 
       const countEl = document.getElementById('commonOffCount');
@@ -3224,6 +3525,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       applyIndustryPresets(appState.industryKey || 'medical');
       applyAppearanceSettings();
+      checkIncomingTeamShareUrl();
       renderAll();
       window.syncLeaveHoursInputFromType();
       if (!appState.onboarded) {
