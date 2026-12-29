@@ -294,7 +294,7 @@
           <h1 class="text-2xl font-extrabold tracking-tight" style="color: var(--primary);">วันเวร · WanWern</h1>
           <p class="text-sm font-bold mt-0.5">ตั้งค่าเริ่มต้นใช้งาน</p>
           <p class="text-[11px]" style="color: var(--muted);">เลือกภาษา โทนสีพาสเทล และรูปแบบสายงานของคุณ</p>
-          <button type="button" onclick="openAccount('login')" class="text-xs font-bold" style="color: var(--primary); padding: 10px 12px; text-decoration: underline;">เคยใช้แล้ว? เข้าสู่ระบบเพื่อดึงข้อมูลเดิม</button>
+          <button type="button" id="accOnboard" onclick="openAccount('login')" class="text-xs font-bold" style="color: var(--primary); padding: 10px 12px; text-decoration: underline;">เคยใช้แล้ว? เข้าสู่ระบบเพื่อดึงข้อมูลเดิม</button>
         </div>
       </div>
 
@@ -4424,6 +4424,8 @@
       document.getElementById('quickPets')?.classList.toggle('hidden', !petCan());
       document.getElementById('petShareBtn')?.classList.toggle('hidden', !(on && petCache && petCache.owner));
       document.getElementById('petInviteCard')?.classList.toggle('hidden', on);
+      const guest = on && petCache && petCache.edit >= 2 && !petCache.owner && !accSession();
+      ['accountCard', 'accOnboard'].forEach((id) => document.getElementById(id)?.classList.toggle('hidden', Boolean(guest)));
       const home = document.getElementById('petHomeCard');
       if (home) home.classList.toggle('hidden', !on);
       if (!on) return;
@@ -5442,6 +5444,7 @@
       const box = document.getElementById('accountCard');
       if (!box) return;
       const s = accSession();
+      if (s) box.classList.remove('hidden');
       box.innerHTML = s ? `
         <div class="pt-head"><h3>บัญชีของฉัน</h3><button type="button" onclick="syncAccount(true)">ซิงค์ตอนนี้</button></div>
         <p style="margin:6px 0 0; font-size:13px; font-weight:700; overflow-wrap:anywhere;">${esc(s.email)}</p>
