@@ -584,6 +584,7 @@
           <h3 style="font-size:16px;">สัตว์ในโรงพยาบาล</h3>
           <span style="display:flex; gap:14px;">
             <button type="button" onclick="syncPets(true)">รีเฟรช</button>
+            <button type="button" id="petShareBtn" class="hidden" onclick="openPetShare()">เพิ่มเพื่อน</button>
             <button type="button" onclick="openPetSetup()">ตั้งค่า</button>
           </span>
         </div>
@@ -610,6 +611,13 @@
 
       <!-- บัญชีและการซิงค์ -->
       <div id="accountCard" class="soft-card pt-card"></div>
+      <div id="petInviteCard" class="soft-card pt-card">
+        <label for="petInviteInput" style="display:block; font-size:14px; font-weight:700;">มีลิงก์เชิญดูข้อมูลสัตว์?</label>
+        <div class="flex gap-2" style="margin-top:8px;">
+          <input id="petInviteInput" type="text" placeholder="วางลิงก์ที่ได้รับ" autocomplete="off" autocapitalize="off" spellcheck="false" class="pt-field flex-1 min-w-0" style="margin:0;" />
+          <button type="button" onclick="petInvitePaste()" class="pt-act">เชื่อมต่อ</button>
+        </div>
+      </div>
 
       <!-- Quick Tools Grid -->
       <div class="grid grid-cols-2 gap-3">
@@ -1338,6 +1346,20 @@
       <p id="petSetupMsg" role="status" class="pt-sub"></p>
       <button type="button" id="petSetupBtn" onclick="savePetSetup()" class="w-full py-3 rounded-full text-xs font-bold text-white shadow-sm" style="background: var(--primary);">ทดสอบและเชื่อมต่อ</button>
       <button type="button" id="petDisconnectBtn" onclick="disconnectPets()" class="hidden w-full text-[11px] font-bold text-rose-600 py-1" style="margin-top:10px;">เลิกเชื่อมต่อและลบข้อมูลในเครื่องนี้</button>
+    </div>
+  </div>
+
+  <div id="modal-petshare" onclick="closeModal('modal-petshare')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
+    <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 max-h-[90vh] overflow-y-auto" style="background: var(--surface);">
+      <div class="pt-head"><h3 style="font-size:18px;">เพื่อนที่ใช้ข้อมูลสัตว์</h3><button type="button" class="pt-x" aria-label="ปิด" onclick="closeModal('modal-petshare')">✕</button></div>
+      <p class="pt-sync">เพื่อนจะเห็นและแก้ข้อมูลสัตว์ได้เหมือนคุณ รวมถึงเช็คอินและเช็คเอาท์ สร้างลิงก์แยกให้ทีละคน</p>
+      <form onsubmit="petShareAdd(event)" class="flex gap-2" style="margin-top:12px;">
+        <input id="petShareName" type="text" maxlength="30" placeholder="ชื่อเพื่อน" autocomplete="off" class="pt-field flex-1 min-w-0" style="margin:0;" />
+        <button type="submit" id="petShareAddBtn" class="pt-act">สร้างลิงก์</button>
+      </form>
+      <p id="petShareMsg" role="status" class="pt-sub"></p>
+      <div id="petShareLink"></div>
+      <div id="petShareList"></div>
     </div>
   </div>
 
@@ -4242,17 +4264,17 @@
     }
     const petIsOld = () => Boolean(petError) || !petCache || Date.now() - petCache.at > PET_STALE_MS;
 
-    async function petFetch(cfg, pics, save) {
+    async function petFetch(cfg, pics, save, member) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 30000);
       try {
         // ไม่ใส่ Content-Type เอง: ข้อความล้วนไม่ต้องขอสิทธิ์ข้ามเว็บก่อน ซึ่ง Apps Script ไม่รองรับ
-        const res = await fetch(cfg.url, { method: 'POST', body: JSON.stringify(save ? { key: cfg.key, save } : pics ? { key: cfg.key, pics } : { key: cfg.key }), signal: ctrl.signal, credentials: 'omit' });
+        const res = await fetch(cfg.url, { method: 'POST', body: JSON.stringify(member ? { key: cfg.key, member } : save ? { key: cfg.key, save } : pics ? { key: cfg.key, pics } : { key: cfg.key }), signal: ctrl.signal, credentials: 'omit' });
         const data = await res.json();
-        if (save) return data || {};
+        if (save || member) return data || {};
         if (!data || data.error || !data.ok) throw new Error(data && data.error === 'auth' ? 'auth' : 'sheet');
         if (pics) return data.pics && typeof data.pics === 'object' ? data.pics : {};
-        return { at: Date.now(), today: String(data.today || ''), pets: petCleanList(data.pets), rooms: petCleanRooms(data.rooms), edit: Number(data.edit) || 0 };
+        return { at: Date.now(), today: String(data.today || ''), pets: petCleanList(data.pets), rooms: petCleanRooms(data.rooms), edit: Number(data.edit) || 0, owner: data.owner === true };
       } finally {
         clearTimeout(timer);
       }
@@ -4272,7 +4294,7 @@
     }
     function petErrText(e) {
       const c = String((e && e.message) || '');
-      if (c === 'auth') return 'รหัสเชื่อมต่อไม่ถูกต้อง';
+      if (c === 'auth') return 'รหัสเชื่อมต่อใช้ไม่ได้ หรือถูกยกเลิกแล้ว';
       if (c === 'sheet') return 'ตัวเชื่อมอ่านชีตไม่ได้';
       return navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต' : 'เชื่อมต่อไม่ได้';
     }
@@ -4295,6 +4317,12 @@
       } catch (e) {
         if (petCfg !== cfg) return;
         petError = petErrText(e);
+        if (e && e.message === 'auth') { // ถูกตัดสิทธิ์: ไม่เก็บข้อมูลสัตว์ไว้ในเครื่องต่อ
+          petCache = null; petPics = {};
+          localStorage.removeItem(PET_CACHE_KEY);
+          localStorage.removeItem(PET_PICS_KEY);
+          ['modal-pet', 'modal-petedit', 'modal-petshare'].forEach(closeModal);
+        }
         if (notify) showToast(petError);
       } finally {
         petBusy = false;
@@ -4357,6 +4385,8 @@
       document.getElementById('nav-pets')?.classList.toggle('hidden', !on);
       document.getElementById('nav-team')?.classList.toggle('hidden', on); // เชื่อมแล้ว: ทีมไปอยู่ในเมนูตาราง
       document.getElementById('quickPets')?.classList.toggle('hidden', !petCan());
+      document.getElementById('petShareBtn')?.classList.toggle('hidden', !(on && petCache && petCache.owner));
+      document.getElementById('petInviteCard')?.classList.toggle('hidden', on);
       const home = document.getElementById('petHomeCard');
       if (home) home.classList.toggle('hidden', !on);
       if (!on) return;
@@ -4759,7 +4789,7 @@
       try { localStorage.setItem(PET_CACHE_KEY, JSON.stringify(petCache)); } catch (_) {}
       return fresh || null;
     }
-    const petSaveErr = (c) => ({ auth: 'รหัสเชื่อมต่อไม่ถูกต้อง', gone: 'คิวนี้ถูกลบไปแล้ว', busy: 'มีคนกำลังบันทึกอยู่ ลองอีกครั้ง', stale: 'ข้อมูลเปลี่ยนไปแล้ว กดรีเฟรชแล้วลองใหม่', columns: 'ชีตยังไม่มีช่องใหม่ เปิดระบบห้องพักรุ่นใหม่ 1 ครั้งก่อน', room: 'ไม่มีห้องนี้แล้ว เลือกห้องใหม่', invalid: 'ข้อมูลบางช่องไม่ถูกต้องหรือยาวเกินไป', sheet: 'ตัวเชื่อมบันทึกลงชีตไม่ได้' }[c] || 'ต้องอัปเดตตัวเชื่อมก่อน');
+    const petSaveErr = (c) => ({ auth: 'รหัสเชื่อมต่อใช้ไม่ได้ หรือถูกยกเลิกแล้ว', gone: 'คิวนี้ถูกลบไปแล้ว', busy: 'มีคนกำลังบันทึกอยู่ ลองอีกครั้ง', stale: 'ข้อมูลเปลี่ยนไปแล้ว กดรีเฟรชแล้วลองใหม่', columns: 'ชีตยังไม่มีช่องใหม่ เปิดระบบห้องพักรุ่นใหม่ 1 ครั้งก่อน', room: 'ไม่มีห้องนี้แล้ว เลือกห้องใหม่', invalid: 'ข้อมูลบางช่องไม่ถูกต้องหรือยาวเกินไป', sheet: 'ตัวเชื่อมบันทึกลงชีตไม่ได้' }[c] || 'ต้องอัปเดตตัวเชื่อมก่อน');
     window.savePetEdit = async function (ev) {
       ev.preventDefault();
       if (!petEdit || petEdit.busy) return;
@@ -4830,6 +4860,120 @@
       document.getElementById('petDisconnectBtn').classList.toggle('hidden', !petOn());
       openModal('modal-petsetup');
     };
+    async function petConnect(cfg) {
+      const fresh = await petFetch(cfg);
+      petCfg = cfg; petCache = fresh; petError = ''; petLastTry = Date.now();
+      localStorage.setItem(PET_CFG_KEY, JSON.stringify(cfg));
+      localStorage.removeItem(PET_OFF_KEY);
+      scheduleAccountSync();
+      localStorage.setItem(PET_CACHE_KEY, JSON.stringify(fresh));
+      renderAll();
+      switchTab('pets');
+      showToast(`เชื่อมต่อแล้ว พบ ${fresh.pets.length} คิว`);
+      petLoadPics(cfg).catch(() => {});
+    }
+
+    // ---------- เชิญเพื่อน: ลิงก์มีรหัสของคนนั้นอยู่หลัง # ซึ่งไม่ถูกส่งไปที่เซิร์ฟเวอร์ของเว็บ ----------
+    const petInviteLink = (name, key) => {
+      const raw = Array.from(new TextEncoder().encode(JSON.stringify([petCfg.url, key, name])), (c) => String.fromCharCode(c)).join('');
+      // openExternalBrowser=1 ให้ LINE เปิดในเบราว์เซอร์หลัก ไม่ใช่หน้าต่างใน LINE ที่เก็บข้อมูลแยกกัน
+      return `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}?openExternalBrowser=1#pets=${btoa(raw).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+    };
+    function petInviteRead(text) {
+      const m = String(text).match(/#pets=([\w-]+)/);
+      if (!m) return null;
+      try {
+        const raw = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+        const [url, key, name] = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
+        return PET_URL_RE.test(url) && /^[\w-]{16,200}$/.test(key) ? { url, key, name: String(name || '').slice(0, 30) } : null;
+      } catch (_) { return null; }
+    }
+    function petInviteAccept(text) {
+      const v = petInviteRead(text);
+      if (!v) { showToast('ลิงก์เชิญไม่ถูกต้องหรือคัดลอกมาไม่ครบ'); return; }
+      if (petOn() && petCfg.key === v.key) { switchTab('pets'); showToast('เครื่องนี้เชื่อมต่ออยู่แล้ว'); return; }
+      if (petOn() && petCache && petCache.owner) { showToast(`ลิงก์นี้สำหรับ ${v.name || 'เพื่อน'} เครื่องนี้เชื่อมอยู่แล้ว`); return; }
+      askConfirm('เชื่อมข้อมูลสัตว์ของโรงพยาบาล?', `ลิงก์นี้ออกให้ ${v.name || 'คุณ'} คุณจะเห็นและแก้ข้อมูลสัตว์ฝากเลี้ยงและแอดมิทได้ ทุกครั้งที่แก้จะบันทึกชื่อนี้ไว้`, 'เชื่อมต่อ', async () => {
+        showToast('กำลังเชื่อมต่อ…');
+        try {
+          await petConnect({ url: v.url, key: v.key, at: Date.now(), uid: accSession()?.uid || '' });
+          document.getElementById('petInviteInput').value = '';
+        } catch (e) {
+          document.getElementById('petInviteInput').value = text; // ให้กดลองใหม่ได้จากหน้าเพิ่มเติม
+          switchTab('more');
+          showToast(petErrText(e));
+        }
+      });
+    }
+    window.petInvitePaste = function () {
+      const text = document.getElementById('petInviteInput').value.trim();
+      if (!text) { showToast('วางลิงก์เชิญก่อน'); return; }
+      petInviteAccept(text);
+    };
+    function checkPetInvite() {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#pets=')) return;
+      window.history.replaceState({}, document.title, window.location.pathname);
+      petInviteAccept(hash);
+    }
+    window.addEventListener('hashchange', checkPetInvite);
+
+    let petShareLast = null; // { name, link } ลิงก์ที่เพิ่งสร้าง แสดงครั้งเดียว
+    function renderPetShare(list) {
+      document.getElementById('petShareLink').innerHTML = petShareLast ? `<div class="pt-job" style="flex-wrap:wrap;"><span style="flex:1; min-width:150px; font-size:13px;"><b>ลิงก์ของ ${esc(petShareLast.name)} พร้อมแล้ว</b><small style="display:block; color:var(--muted);">ส่งให้คนนี้คนเดียว ปิดหน้านี้แล้วจะดูลิงก์อีกไม่ได้</small></span><button type="button" class="pt-act" onclick="petShareSend()">ส่งลิงก์</button></div>` : '';
+      if (list) document.getElementById('petShareList').innerHTML = `<h4 class="pt-group">ใช้อยู่ <span>${list.length} คน</span></h4>` + (list.length ? list.map((m) => `<div class="pt-job"><span style="flex:1; min-width:0; overflow-wrap:anywhere; font-size:13.5px;"><b>${esc(m.name)}</b></span><button type="button" class="pt-act soft" data-id="${esc(m.id)}" data-name="${esc(m.name)}" onclick="petShareDel(this.dataset.id, this.dataset.name)">เอาออก</button></div>`).join('') : '<p class="pt-none">ยังไม่มี</p>');
+    }
+    async function petShareCall(cmd) {
+      const msg = document.getElementById('petShareMsg');
+      const btn = document.getElementById('petShareAddBtn');
+      btn.disabled = true;
+      msg.textContent = 'กำลังโหลด…';
+      try {
+        const r = await petFetch(petCfg, null, null, cmd);
+        if (r.ok && Array.isArray(r.members)) { msg.textContent = ''; return r; }
+        msg.textContent = { dup: 'มีชื่อนี้แล้ว ใช้ชื่ออื่นหรือเอาคนเดิมออกก่อน', full: 'เพิ่มได้สูงสุด 30 คน', invalid: 'ใส่ชื่อเพื่อน', busy: 'ระบบกำลังทำงานอยู่ ลองอีกครั้ง', owner: 'เฉพาะเจ้าของเท่านั้นที่เพิ่มเพื่อนได้', auth: petErrText({ message: 'auth' }) }[r.error] || 'ทำรายการไม่สำเร็จ ลองอีกครั้ง';
+      } catch (_) {
+        msg.textContent = 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่';
+      } finally { btn.disabled = false; }
+      return null;
+    }
+    window.openPetShare = async function () {
+      petShareLast = null;
+      document.getElementById('petShareName').value = '';
+      document.getElementById('petShareList').innerHTML = '';
+      renderPetShare();
+      openModal('modal-petshare');
+      const r = await petShareCall({ list: true });
+      if (r) renderPetShare(r.members);
+    };
+    window.petShareAdd = async function (ev) {
+      ev.preventDefault();
+      const el = document.getElementById('petShareName');
+      const name = el.value.replace(/\s+/g, ' ').trim();
+      if (!name) { document.getElementById('petShareMsg').textContent = 'ใส่ชื่อเพื่อน'; el.focus(); return; }
+      const r = await petShareCall({ add: name });
+      if (!r || !r.key) return;
+      el.value = '';
+      petShareLast = { name, link: petInviteLink(name, r.key) };
+      renderPetShare(r.members);
+    };
+    window.petShareDel = function (id, name) {
+      askConfirm(`เอา ${name} ออก?`, 'ลิงก์ของคนนี้จะใช้ไม่ได้ทันที และข้อมูลสัตว์ในเครื่องเขาจะถูกลบเมื่อเปิดแอปครั้งถัดไป', 'เอาออก', async () => {
+        const r = await petShareCall({ del: id });
+        if (!r) return;
+        if (petShareLast && petShareLast.name === name) petShareLast = null;
+        renderPetShare(r.members);
+      });
+    };
+    window.petShareSend = async function () {
+      if (!petShareLast) return;
+      const text = `ลิงก์ดูข้อมูลสัตว์ในวันเวร สำหรับ ${petShareLast.name} คนเดียว อย่าส่งต่อ\n${petShareLast.link}`;
+      try {
+        if (navigator.share) { await navigator.share({ title: 'วันเวร', text }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(text); showToast('คัดลอกแล้ว วางในแชทส่วนตัวของเพื่อนได้เลย'); } catch (_) { window.prompt('คัดลอกลิงก์นี้', petShareLast.link); }
+    };
+
     window.savePetSetup = async function () {
       const msg = document.getElementById('petSetupMsg');
       const btn = document.getElementById('petSetupBtn');
@@ -4839,17 +4983,8 @@
       btn.disabled = true;
       msg.textContent = 'กำลังทดสอบการเชื่อมต่อ…';
       try {
-        const fresh = await petFetch(cfg);
-        petCfg = cfg; petCache = fresh; petError = ''; petLastTry = Date.now();
-        localStorage.setItem(PET_CFG_KEY, JSON.stringify(cfg));
-        localStorage.removeItem(PET_OFF_KEY);
-        scheduleAccountSync();
-        localStorage.setItem(PET_CACHE_KEY, JSON.stringify(fresh));
+        await petConnect(cfg);
         closeModal('modal-petsetup');
-        renderAll();
-        switchTab('pets');
-        showToast(`เชื่อมต่อแล้ว พบ ${fresh.pets.length} คิว`);
-        petLoadPics(cfg).catch(() => {});
       } catch (e) {
         const t = petErrText(e);
         msg.textContent = t === 'เชื่อมต่อไม่ได้' ? 'เชื่อมต่อไม่ได้ ตรวจว่าตอน Deploy เลือก Who has access เป็น Anyone' : t;
@@ -5304,6 +5439,7 @@
       renderAll();
       window.syncLeaveHoursInputFromType();
       checkPetSetupUrl();
+      checkPetInvite();
       checkAccountLink();
       syncPets();
       syncAccount();
