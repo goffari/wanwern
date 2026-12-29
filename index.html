@@ -584,6 +584,7 @@
       <div class="pt-view" role="group" aria-label="มุมมองตาราง" style="margin-top:0; background: var(--surface);"><button type="button" aria-pressed="false" onclick="switchTab('calendar')">ตารางเวร</button><button type="button" aria-pressed="true" onclick="switchTab('team')">ตารางทีม</button></div>
       <!-- ยังไม่มีห้อง: ใส่รหัสเพื่อน หรือสร้างเอง -->
       <div id="teamGateCard" class="soft-card pt-card">
+        <div id="teamQuick" class="hidden"><button type="button" onclick="joinRoomNow(petCfg.room)" class="pt-act" style="width:100%;">เข้าห้องทีมของโรงพยาบาล</button><p class="tm-or">หรือ</p></div>
         <label for="joinCodeInput" style="display:block; font-size:14px; font-weight:700;">ใส่รหัสห้องจากเพื่อน</label>
         <div class="flex gap-2" style="margin-top:8px;">
           <input id="joinCodeInput" type="text" placeholder="รหัสห้องหรือลิงก์" autocomplete="off" class="pt-field flex-1 min-w-0" style="margin:0;" />
@@ -1390,6 +1391,7 @@
     <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 max-h-[90vh] overflow-y-auto" style="background: var(--surface);">
       <div class="pt-head"><h3 style="font-size:18px;">เพื่อนที่ใช้ข้อมูลสัตว์</h3><button type="button" class="pt-x" aria-label="ปิด" onclick="closeModal('modal-petshare')">✕</button></div>
       <p class="pt-sync">เพื่อนจะเห็นและแก้ข้อมูลสัตว์ได้เหมือนคุณ รวมถึงเช็คอินและเช็คเอาท์ สร้างลิงก์แยกให้ทีละคน</p>
+      <p id="petShareRoom" class="pt-sync"></p>
       <form onsubmit="petShareAdd(event)" class="flex gap-2" style="margin-top:12px;">
         <input id="petShareName" type="text" maxlength="30" placeholder="ชื่อเพื่อน" autocomplete="off" class="pt-field flex-1 min-w-0" style="margin:0;" />
         <button type="submit" id="petShareAddBtn" class="pt-act">สร้างลิงก์</button>
@@ -2768,6 +2770,7 @@
     function renderTeam() {
       const sharing = Boolean(appState.teamSharing);
       document.getElementById('teamGateCard')?.classList.toggle('hidden', sharing);
+      document.getElementById('teamQuick')?.classList.toggle('hidden', !(petOn() && petCfg.room));
       // เพื่อนที่นำเข้าด้วยลิงก์แบบเก่ายังดูได้แม้ไม่ได้อยู่ในห้อง
       document.getElementById('teamRoomCard')?.classList.toggle('hidden', !sharing && !Object.keys(appState.teamMembers || {}).length);
       ['teamInvite', 'teamLeave'].forEach((id) => document.getElementById(id)?.classList.toggle('hidden', !sharing));
@@ -3026,7 +3029,7 @@
       if (!appState.teamSharing) { showToast('เข้าร่วมหรือสร้างห้องก่อน'); return; }
       const roomCode = appState.teamCode;
       const base = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
-      const link = `${base}?room=${roomCode}`;
+      const link = `${base}?openExternalBrowser=1&room=${roomCode}`;
       const text = `มาเทียบตารางเวรใน "วันเวร" ด้วยกัน\nรหัสห้อง: ${roomCode}\nกดลิงก์เพื่อเข้าร่วม: ${link}`;
       try {
         if (navigator.share) {
@@ -3050,22 +3053,23 @@
     };
     window.copyTeamCode = window.copyTeamShareInvite;
 
+    async function joinRoomNow(code) {
+      const old = appState.teamCode;
+      if (appState.teamSharing && old && old !== code) await leaveCloudRoomQuiet(old);
+      appState.teamCode = code;
+      appState.teamSharing = true;
+      appState.teamHidden = {};
+      const keep = {};
+      Object.entries(appState.teamMembers || {}).forEach(([id, m]) => { if (m && m.manual) keep[id] = m; });
+      appState.teamMembers = keep;
+      saveState(appState);
+      renderTeam();
+      return syncTeamCloudRoom(true, true);
+    }
+    window.joinRoomNow = joinRoomNow;
     function requestJoinRoom(code) {
       if (code === appState.teamCode && appState.teamSharing) { showToast('คุณอยู่ในห้องนี้อยู่แล้ว'); return; }
-      askConfirm('เข้าร่วมห้องทีมนี้?', `ห้อง ${code}\nตารางงาน วันหยุด และวันลาของคุณจะถูกแชร์ให้ทุกคนในห้อง (ไม่แชร์โน้ต OT เงินเดือน หรือโควตาวันลา) และคุณจะเห็นตารางของเพื่อนในห้อง`, 'เข้าร่วมห้อง', async () => {
-        const old = appState.teamCode;
-        if (appState.teamSharing && old && old !== code) await leaveCloudRoomQuiet(old);
-        appState.teamCode = code;
-        appState.teamSharing = true;
-        appState.teamHidden = {};
-        const keep = {};
-        Object.entries(appState.teamMembers || {}).forEach(([id, m]) => { if (m && m.manual) keep[id] = m; });
-        appState.teamMembers = keep;
-        saveState(appState);
-        switchTab('team');
-        renderTeam();
-        syncTeamCloudRoom(true, true);
-      });
+      askConfirm('เข้าร่วมห้องทีมนี้?', `ห้อง ${code}\nตารางงาน วันหยุด และวันลาของคุณจะถูกแชร์ให้ทุกคนในห้อง (ไม่แชร์โน้ต OT เงินเดือน หรือโควตาวันลา) และคุณจะเห็นตารางของเพื่อนในห้อง`, 'เข้าร่วมห้อง', () => { joinRoomNow(code); switchTab('team'); });
     }
 
     function importManualToken(decoded) {
@@ -5053,8 +5057,10 @@
     }
 
     // ---------- เชิญเพื่อน: ลิงก์มีรหัสของคนนั้นอยู่หลัง # ซึ่งไม่ถูกส่งไปที่เซิร์ฟเวอร์ของเว็บ ----------
+    // ห้องทีมที่แนบไปกับลิงก์: เจ้าของใช้ห้องที่อยู่ตอนนี้ เพื่อนใช้ห้องที่ได้มากับลิงก์ของตัวเอง
+    const petRoom = () => (petCache && petCache.owner ? (appState.teamSharing && SAFE_ROOM.test(String(appState.teamCode || '')) ? appState.teamCode : '') : petCfg.room || '');
     const petInviteLink = (name, key) => {
-      const raw = Array.from(new TextEncoder().encode(JSON.stringify([petCfg.url, key, name])), (c) => String.fromCharCode(c)).join('');
+      const raw = Array.from(new TextEncoder().encode(JSON.stringify([petCfg.url, key, name, petRoom()])), (c) => String.fromCharCode(c)).join('');
       // openExternalBrowser=1 ให้ LINE เปิดในเบราว์เซอร์หลัก ไม่ใช่หน้าต่างใน LINE ที่เก็บข้อมูลแยกกัน
       return `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}?openExternalBrowser=1#pets=${btoa(raw).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
     };
@@ -5063,8 +5069,8 @@
       if (!m) return null;
       try {
         const raw = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
-        const [url, key, name] = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
-        return PET_URL_RE.test(url) && /^[\w-]{16,200}$/.test(key) ? { url, key, name: String(name || '').slice(0, 30) } : null;
+        const [url, key, name, room] = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
+        return PET_URL_RE.test(url) && /^[\w-]{16,200}$/.test(key) ? { url, key, name: String(name || '').slice(0, 30), room: SAFE_ROOM.test(String(room || '')) ? room : '' } : null;
       } catch (_) { return null; }
     }
     function petInviteAccept(text) {
@@ -5072,10 +5078,19 @@
       if (!v) { showToast('ลิงก์เชิญไม่ถูกต้องหรือคัดลอกมาไม่ครบ'); return; }
       if (petOn() && petCfg.key === v.key) { switchTab('pets'); showToast('เครื่องนี้เชื่อมต่ออยู่แล้ว'); return; }
       if (petOn() && petCache && petCache.owner) { showToast(`ลิงก์นี้สำหรับ ${v.name || 'เพื่อน'} เครื่องนี้เชื่อมอยู่แล้ว`); return; }
-      askConfirm('เชื่อมข้อมูลสัตว์ของโรงพยาบาล?', `ลิงก์นี้ออกให้ ${v.name || 'คุณ'} คุณจะเห็นและแก้ข้อมูลสัตว์ฝากเลี้ยงและแอดมิทได้ ทุกครั้งที่แก้จะบันทึกชื่อนี้ไว้`, 'เชื่อมต่อ', async () => {
+      askConfirm('เชื่อมข้อมูลสัตว์ของโรงพยาบาล?', `ลิงก์นี้ออกให้ ${v.name || 'คุณ'} คุณจะเห็นและแก้ข้อมูลสัตว์ฝากเลี้ยงและแอดมิทได้ ทุกครั้งที่แก้จะบันทึกชื่อนี้ไว้${v.room ? ' และเข้าห้องทีม: คนในห้องจะเห็นกะงาน วันหยุด และประเภทวันลาของคุณ แต่ไม่เห็นโน้ต OT และเงินเดือน' : ''}`, 'เชื่อมต่อ', async () => {
         showToast('กำลังเชื่อมต่อ…');
         try {
-          await petConnect({ url: v.url, key: v.key, at: Date.now(), uid: accSession()?.uid || '' });
+          await petConnect({ url: v.url, key: v.key, room: v.room, at: Date.now(), uid: accSession()?.uid || '' });
+          if (!appState.onboarded && v.name) {
+            appState.userName = v.name;
+            const inp = document.getElementById('obNameInput');
+            if (inp && !inp.value) inp.value = v.name;
+          }
+          if (v.room && !(appState.teamSharing && appState.teamCode === v.room)) {
+            if (appState.teamSharing && Object.keys(appState.teamMembers || {}).length) requestJoinRoom(v.room); // อยู่กับเพื่อนอีกห้องแล้ว: ถามก่อนย้าย
+            else if (installKind() !== 'ios') joinRoomNow(v.room); // iPhone รอเข้าจากแอปบนหน้าจอโฮม ไม่อย่างนั้นจะมีชื่อซ้ำสองคน
+          }
           document.getElementById('petInviteInput').value = '';
         } catch (e) {
           document.getElementById('petInviteInput').value = text; // ให้กดลองใหม่ได้จากหน้าเพิ่มเติม
@@ -5118,6 +5133,7 @@
     }
     window.openPetShare = async function () {
       petShareLast = null;
+      document.getElementById('petShareRoom').textContent = petRoom() ? `ลิงก์นี้พาเข้าห้องทีม ${petRoom()} ให้ด้วย ไม่ต้องส่งรหัสห้องแยก` : 'คุณยังไม่มีห้องทีม ลิงก์จะให้แค่ข้อมูลสัตว์ ถ้าอยากเห็นเวรกันด้วย สร้างห้องในตารางทีมก่อน';
       document.getElementById('petShareName').value = '';
       document.getElementById('petShareList').innerHTML = '';
       renderPetShare();
@@ -5146,7 +5162,7 @@
     };
     window.petShareSend = async function () {
       if (!petShareLast) return;
-      const text = `ลิงก์ดูข้อมูลสัตว์ในวันเวร สำหรับ ${petShareLast.name} คนเดียว อย่าส่งต่อ\n${petShareLast.link}`;
+      const text = `ลิงก์เข้าใช้วันเวร (ข้อมูลสัตว์และตารางทีม) สำหรับ ${petShareLast.name} คนเดียว อย่าส่งต่อ\n${petShareLast.link}`;
       try {
         if (navigator.share) { await navigator.share({ title: 'วันเวร', text }); return; }
       } catch (e) { if (e && e.name === 'AbortError') return; }
