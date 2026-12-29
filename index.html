@@ -1306,7 +1306,7 @@
   <div id="modal-petsetup" onclick="closeModal('modal-petsetup')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
     <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 max-h-[90vh] overflow-y-auto" style="background: var(--surface);">
       <div class="pt-head"><h3 style="font-size:16px;">เชื่อมตารางห้องพัก</h3><button type="button" class="pt-x" aria-label="ปิด" onclick="closeModal('modal-petsetup')">✕</button></div>
-      <p class="pt-sync">อ่านอย่างเดียว ลิงก์ รหัส และข้อมูลสัตว์เก็บในเครื่องนี้เท่านั้น ไม่แชร์กับทีม</p>
+      <p class="pt-sync">อ่านอย่างเดียว ไม่แชร์กับทีม ถ้าเข้าสู่ระบบไว้ เครื่องอื่นในบัญชีเดียวกันจะเชื่อมให้เอง</p>
       <label class="pt-line" style="display:block;"><small>ลิงก์ตัวเชื่อม (ลงท้ายด้วย /exec)</small><input id="petUrlInput" class="pt-field" type="url" autocomplete="off" /></label>
       <label class="pt-line" style="display:block;"><small>รหัสเชื่อมต่อ</small><input id="petKeyInput" class="pt-field" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>
       <p id="petSetupMsg" role="status" class="pt-sub"></p>
@@ -1321,7 +1321,7 @@
       <div class="pt-head"><h3 id="accTitle" style="font-size:18px;"></h3><button type="button" class="pt-x" aria-label="ปิด" onclick="closeModal('modal-account')">✕</button></div>
       <label class="pt-line" style="display:block;"><small>อีเมล</small><input id="accEmail" class="pt-field" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" /></label>
       <label id="accPassWrap" class="pt-line"><small id="accPassHint">รหัสผ่าน</small><input id="accPass" class="pt-field" type="password" /></label>
-      <p id="accPrivacy" class="pt-sync">สิ่งที่เก็บในบัญชี: ตารางเวร วันลา โน้ต งานที่ต้องทำ รูปโปรไฟล์ และเงินเดือนถ้ากรอกไว้ ผู้ใช้คนอื่นเปิดดูไม่ได้ แต่ผู้ดูแลฐานข้อมูลเข้าถึงได้ ข้อมูลสัตว์ไม่ถูกเก็บในบัญชี</p>
+      <p id="accPrivacy" class="pt-sync">สิ่งที่เก็บในบัญชี: ตารางเวร วันลา โน้ต งานที่ต้องทำ รูปโปรไฟล์ และเงินเดือนถ้ากรอกไว้ ผู้ใช้คนอื่นเปิดดูไม่ได้ แต่ผู้ดูแลฐานข้อมูลเข้าถึงได้ ข้อมูลสัตว์ไม่ถูกเก็บในบัญชี เก็บแค่ลิงก์กับรหัสเชื่อมต่อถ้าตั้งไว้</p>
       <p id="accMsg" role="status" class="pt-sub"></p>
       <button id="accSubmit" type="submit" class="w-full py-3 rounded-full text-xs font-bold text-white shadow-sm" style="background: var(--primary);"></button>
       <div style="display:flex; justify-content:space-between; gap:10px; margin-top:6px;">
@@ -4184,6 +4184,7 @@
     const PET_CFG_KEY = 'wanwern_pets_cfg_v1';
     const PET_CACHE_KEY = 'wanwern_pets_cache_v1';
     const PET_PICS_KEY = 'wanwern_pets_pics_v1';
+    const PET_OFF_KEY = 'wanwern_pets_off_v1'; // เวลาที่กดเลิกเชื่อมต่อ ให้เครื่องอื่นในบัญชีเลิกตาม
     const PET_URL_RE = /^https:\/\/script\.google\.com\/(a\/(macros\/)?[\w.-]+\/)?(macros\/)?s\/[\w-]+\/exec$/;
     const PET_STALE_MS = 30 * 60000;
     const PET_KIND = { board: ['ฝากเลี้ยง', '#DDEBFA', '#1E4E79'], ipd: ['แอดมิท', '#FDECE4', '#9A3412'] };
@@ -4531,7 +4532,7 @@
     window.savePetSetup = async function () {
       const msg = document.getElementById('petSetupMsg');
       const btn = document.getElementById('petSetupBtn');
-      const cfg = { url: document.getElementById('petUrlInput').value.trim(), key: document.getElementById('petKeyInput').value.trim() };
+      const cfg = { url: document.getElementById('petUrlInput').value.trim(), key: document.getElementById('petKeyInput').value.trim(), at: Date.now(), uid: accSession()?.uid || '' };
       if (!PET_URL_RE.test(cfg.url)) { msg.textContent = 'ลิงก์ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec'; return; }
       if (!cfg.key) { msg.textContent = 'ใส่รหัสเชื่อมต่อ'; return; }
       btn.disabled = true;
@@ -4540,6 +4541,8 @@
         const fresh = await petFetch(cfg);
         petCfg = cfg; petCache = fresh; petError = ''; petLastTry = Date.now();
         localStorage.setItem(PET_CFG_KEY, JSON.stringify(cfg));
+        localStorage.removeItem(PET_OFF_KEY);
+        scheduleAccountSync();
         localStorage.setItem(PET_CACHE_KEY, JSON.stringify(fresh));
         closeModal('modal-petsetup');
         renderAll();
@@ -4557,17 +4560,47 @@
       petCfg = null; petCache = null; petError = ''; petPics = {};
       localStorage.removeItem(PET_PICS_KEY);
       localStorage.removeItem(PET_CFG_KEY);
+      localStorage.removeItem(PET_OFF_KEY);
       localStorage.removeItem(PET_CACHE_KEY);
     }
     window.disconnectPets = function () {
       closeModal('modal-petsetup');
-      askConfirm('เลิกเชื่อมต่อ?', 'ข้อมูลสัตว์จะถูกลบออกจากเครื่องนี้ ข้อมูลในตารางห้องพักไม่เปลี่ยน', 'เลิกเชื่อมต่อ', () => {
+      askConfirm('เลิกเชื่อมต่อ?', accSession() ? 'เลิกเชื่อมทุกเครื่องที่ใช้บัญชีนี้ ข้อมูลในตารางห้องพักไม่เปลี่ยน' : 'ข้อมูลสัตว์จะถูกลบออกจากเครื่องนี้ ข้อมูลในตารางห้องพักไม่เปลี่ยน', 'เลิกเชื่อมต่อ', () => {
+        const uid = petCfg?.uid || accSession()?.uid || '';
         forgetPets();
+        if (uid) localStorage.setItem(PET_OFF_KEY, JSON.stringify({ off: true, at: Date.now(), uid }));
+        scheduleAccountSync();
         renderAll();
         switchTab('home');
         showToast('เลิกเชื่อมต่อแล้ว');
       });
     };
+    // เทียบการเชื่อมต่อในเครื่องกับในบัญชี: อันที่ตั้งล่าสุดชนะ (แยกจากตารางเวร จึงไม่ทำให้ขึ้นถามว่าข้อมูลไม่ตรงกัน)
+    // คืน { record: ที่ต้องเก็บในบัญชี, push: ต้องส่งขึ้นไหม }
+    function petReconcile(remote, uid) {
+      const valid = remote && Number(remote.at) > 0 && (remote.off === true || (PET_URL_RE.test(String(remote.url || '')) && /^[\w-]{8,200}$/.test(String(remote.key || ''))));
+      const far = valid ? (remote.off ? { off: true, at: Number(remote.at) } : { url: remote.url, key: remote.key, at: Number(remote.at) }) : null;
+      const mine = petOn() ? petCfg : petRead(PET_OFF_KEY);
+      // เครื่องที่ใช้ร่วมกัน: ไม่เอาการเชื่อมของบัญชีอื่นขึ้นบัญชีนี้
+      const near = mine && (!mine.uid || mine.uid === uid) ? { ...(mine.off ? { off: true } : { url: mine.url, key: mine.key }), at: Number(mine.at) || 1 } : null;
+      if (far && (!near || far.at > near.at)) {
+        forgetPets();
+        if (far.off) localStorage.setItem(PET_OFF_KEY, JSON.stringify({ ...far, uid }));
+        else {
+          petCfg = { ...far, uid };
+          localStorage.setItem(PET_CFG_KEY, JSON.stringify(petCfg));
+          petLastTry = 0;
+          setTimeout(() => syncPets(), 0);
+        }
+        renderPets();
+        return { record: far, push: false };
+      }
+      if (near && petOn() && petCfg.uid !== uid) {
+        Object.assign(petCfg, { at: near.at, uid });
+        localStorage.setItem(PET_CFG_KEY, JSON.stringify(petCfg));
+      }
+      return { record: near || far, push: Boolean(near) && (!far || near.at > far.at) };
+    }
     function checkPetSetupUrl() {
       if (new URLSearchParams(window.location.search).get('pets') !== 'setup') return;
       window.history.replaceState({}, document.title, window.location.pathname);
@@ -4692,7 +4725,7 @@
     async function accSyncOnce() {
       const s = await accToken();
       const base = `/rest/v1/ww_accounts?user_id=eq.${s.uid}`;
-      const head = (await accCall(`${base}&select=rev`, { token: s.access }))[0];
+      const head = (await accCall(`${base}&select=rev,pets:data->pets`, { token: s.access }))[0];
       const saved = accRead(ACC_META_KEY);
       const meta = saved && saved.uid === s.uid ? saved : null;
       const snap = accSnapshot();
@@ -4700,9 +4733,11 @@
       const dirty = !meta || meta.hash !== hash;
       const done = (rev) => accWrite(ACC_META_KEY, { uid: s.uid, rev, hash, at: Date.now() });
 
+      const link = petReconcile(head && head.pets, s.uid);
+      const full = link.record ? { ...snap, pets: link.record } : snap;
       if (!head) {
         if (!appState.onboarded) return 'empty';
-        const row = (await accCall('/rest/v1/ww_accounts?select=rev', { method: 'POST', token: s.access, prefer: 'return=representation', body: { data: snap } }))[0];
+        const row = (await accCall('/rest/v1/ww_accounts?select=rev', { method: 'POST', token: s.access, prefer: 'return=representation', body: { data: full } }))[0];
         done(row.rev);
         return 'ok';
       }
@@ -4711,18 +4746,20 @@
         const row = (await accCall(`${base}&select=rev,updated_at,data`, { token: s.access }))[0];
         if (!row) throw accError('changed', 409);
         baseRev = row.rev;
-        if (accHash(accStable(row.data)) === hash) { done(row.rev); return 'ok'; }
+        const { pets, ...rest } = row.data || {};
+        const same = accHash(accStable(rest)) === hash;
+        if (same && !link.push) { done(row.rev); return 'ok'; }
         const mustAsk = meta ? dirty : accHasLocal();
-        const side = mustAsk ? await accAskSide(row) : 'cloud';
+        const side = same ? 'local' : mustAsk ? await accAskSide(row) : 'cloud';
         if (side === 'later') return 'later';
         if (accSession()?.uid !== s.uid) return 'later';
-        if (side === 'cloud') { accApply(row.data, row.rev, s.uid); return 'pulled'; }
-      } else if (!dirty) {
+        if (side === 'cloud') { accApply(row.data, row.rev, s.uid); if (link.push) accAgain = true; return 'pulled'; }
+      } else if (!dirty && !link.push) {
         accWrite(ACC_META_KEY, { ...meta, at: Date.now() });
         return 'ok';
       }
       if (!appState.onboarded) return 'empty'; // กันเครื่องว่างไปทับข้อมูลในบัญชี
-      const up = await accCall(`${base}&rev=eq.${baseRev}&select=rev`, { method: 'PATCH', token: s.access, prefer: 'return=representation', body: { data: snap } });
+      const up = await accCall(`${base}&rev=eq.${baseRev}&select=rev`, { method: 'PATCH', token: s.access, prefer: 'return=representation', body: { data: full } });
       if (!up || !up.length) throw accError('changed', 409);
       done(up[0].rev);
       return 'ok';
