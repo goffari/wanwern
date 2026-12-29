@@ -160,6 +160,32 @@
     .pt-facts p { margin: 0; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
     .pt-none { font-weight: 400; color: var(--muted); }
     .pt-care { margin: 0; padding: 9px 12px; border-radius: 14px; background: #F9ECCB; color: #5C4506; font-size: 13px; font-weight: 700; }
+    .pt-view { display: flex; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 99px; background: var(--surface-soft); }
+    .pt-view button { flex: 1; padding: 9px 4px; border-radius: 99px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .pt-view button[aria-pressed="true"] { background: var(--primary); color: #fff; }
+    .pt-rnav { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+    .pt-rnav b { flex: 1; font-size: 13px; }
+    .pt-rnav button { min-width: 38px; height: 36px; padding: 0 12px; border-radius: 99px; font-size: 13px; font-weight: 700; background: var(--surface-soft); color: var(--ink); }
+    .pt-rnav button:first-child { order: 1; } .pt-rnav button:nth-of-type(2) { order: 2; } .pt-rnav button:last-child { order: 3; }
+    .pt-rooms { overflow-x: auto; border: 1px solid rgba(128, 128, 128, 0.22); border-radius: 16px; overscroll-behavior-x: contain; }
+    .pt-rgrid { display: grid; position: relative; width: max-content; }
+    .pt-rname { position: sticky; left: 0; z-index: 3; width: 104px; display: flex; flex-direction: column; justify-content: center; padding: 4px 6px 4px 12px; background: var(--surface); border-right: 1px solid rgba(128, 128, 128, 0.22); border-bottom: 1px solid rgba(128, 128, 128, 0.15); font-size: 11.5px; line-height: 1.25; overflow-wrap: anywhere; }
+    .pt-rname.whole { padding-left: 8px; font-weight: 800; background: var(--surface-soft); }
+    .pt-rname i { font-style: normal; font-size: 10.5px; font-weight: 700; color: #15803D; }
+    body.dark-mode .pt-rname i { color: #86EFAC; }
+    .pt-rtrack { position: relative; border-bottom: 1px solid rgba(128, 128, 128, 0.15); background-image: linear-gradient(90deg, transparent 43px, rgba(128, 128, 128, 0.16) 43px); background-size: 44px 100%; }
+    .pt-rtrack.whole { background-color: var(--surface-soft); }
+    .pt-rhead { display: flex; border-bottom: 1px solid rgba(128, 128, 128, 0.22); }
+    .pt-rhead span { width: 44px; padding: 5px 0; text-align: center; font-size: 13px; font-weight: 800; line-height: 1.2; }
+    .pt-rhead small { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+    .pt-rhead .we { color: #BE123C; } body.dark-mode .pt-rhead .we { color: #FDA4AF; }
+    .pt-rhead .now { background: var(--primary); color: #fff; } .pt-rhead .now small { color: #fff; }
+    .pt-rnow { position: absolute; top: 0; bottom: 0; background: var(--primary); opacity: 0.09; pointer-events: none; }
+    .pt-bar { position: absolute; z-index: 1; height: 28px; border-radius: 9px; font-size: 11.5px; font-weight: 700; text-align: left; overflow: clip; box-sizing: border-box; }
+    .pt-bar span { position: sticky; left: 104px; display: inline-block; max-width: 100%; padding: 0 7px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+    .pt-shade { position: absolute; top: 4px; bottom: 4px; border-radius: 9px; background: repeating-linear-gradient(135deg, rgba(128, 128, 128, 0.22) 0 5px, rgba(128, 128, 128, 0.08) 5px 10px); }
+    .pt-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
+    .pt-key i { display: inline-block; width: 11px; height: 11px; margin-right: 4px; border-radius: 4px; vertical-align: -1px; }
     .pt-empty { text-align: center; font-size: 12px; color: var(--muted); padding: 24px 0; }
     .pt-alert { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: #FFE4E6; color: #9F1239; font-size: 13px; overflow-wrap: anywhere; }
     .pt-line { margin-top: 12px; }
@@ -562,6 +588,7 @@
           </span>
         </div>
         <p id="petTabSync" class="pt-sync" style="margin-top:2px;"></p>
+        <div id="petTabView" class="pt-view" role="group" aria-label="มุมมอง"></div>
         <div id="petTabBody"></div>
       </div>
     </section>
@@ -4187,6 +4214,12 @@
       }));
     }
 
+    // [{zone, name}] name ว่าง = ตัวห้อง ; null = ตัวเชื่อมรุ่นเก่าที่ยังไม่ส่งรายชื่อห้อง
+    function petCleanRooms(raw) {
+      if (!Array.isArray(raw)) return null;
+      return raw.slice(0, 300).filter((r) => r && r.zone).map((r) => ({ zone: String(r.zone).slice(0, 80), name: String(r.name || '').slice(0, 60) }));
+    }
+
     // สัตว์ที่อยู่ (หรือมีคิว) ในวันนั้น: นับวันรับกลับด้วย และตัวที่เลยกำหนดแต่ยังไม่เช็คเอาท์นับถึงวันนี้
     function petsOnDay(key) {
       const t = todayKey();
@@ -4225,7 +4258,7 @@
         const data = await res.json();
         if (!data || data.error || !data.ok) throw new Error(data && data.error === 'auth' ? 'auth' : 'sheet');
         if (pics) return data.pics && typeof data.pics === 'object' ? data.pics : {};
-        return { at: Date.now(), today: String(data.today || ''), pets: petCleanList(data.pets) };
+        return { at: Date.now(), today: String(data.today || ''), pets: petCleanList(data.pets), rooms: petCleanRooms(data.rooms) };
       } finally {
         clearTimeout(timer);
       }
@@ -4360,6 +4393,13 @@
       const body = document.getElementById('petTabBody');
       if (body) {
         document.getElementById('petTabSync').innerHTML = sync;
+        document.getElementById('petTabView').innerHTML = [['pets', 'รายตัว'], ['rooms', 'ตารางห้อง']].map(([k, l]) => `<button type="button" aria-pressed="${petView === k}" onclick="setPetView('${k}')">${l}</button>`).join('');
+        if (petView === 'rooms' && petCache) {
+          const x = document.getElementById('roomGrid')?.scrollLeft || 0;
+          body.innerHTML = roomTable();
+          document.getElementById('roomGrid').scrollLeft = x;
+          return;
+        }
         const open = new Set([...body.querySelectorAll('details[open]')].map((d) => d.dataset.k));
         const kindRank = { cat: 0, dog: 1, exo: 2 }; // แมวก่อน แล้วสุนัข แล้วสัตว์พิเศษ
         const order = (a, b) => kindRank[a.species] - kindRank[b.species] || (b.status === 'in') - (a.status === 'in') || a.in.localeCompare(b.in) || a.room.localeCompare(b.room, 'th');
@@ -4373,6 +4413,81 @@
           + group('ฝากเลี้ยง', current.filter((p) => p.purpose === 'board'))
           + (gone.length ? fold('gone', `กลับแล้ว ${gone.length} ตัว`, `<div class="pt-grid">${gone.map(petCard).join('')}</div>`) : '');
       }
+    }
+
+    // ---------- ตารางห้อง (ดูอย่างเดียว) ----------
+    const ROOM_SEP = ' · ';
+    const ROOM_DAYS = 14;
+    const ROOM_W = 44;
+    const ROOM_PAINT = { dog: ['#2F6699', '#CFE2F3', '#173F63'], cat: ['#6B4FA0', '#E0D5F3', '#3A2468'], exo: ['#3B7350', '#CFE6D6', '#1D4A2E'] };
+    let petView = 'pets';
+    let roomFrom = null; // เลขวันแรกที่แสดง ; null = เริ่มเมื่อวาน
+    const dayNo = (k) => Math.round(Date.parse(k + 'T00:00:00Z') / 864e5);
+    const roomRelated = (a, b) => a === b || a.startsWith(b + ROOM_SEP) || b.startsWith(a + ROOM_SEP);
+    // ช่วงที่ใช้ห้อง นับวันรับกลับด้วย ; ตัวที่เลยกำหนดแต่ยังไม่เช็คเอาท์นับถึงวันนี้
+    function roomSpan(p) {
+      const t = dayNo(todayKey());
+      return [dayNo(p.in), p.status === 'in' ? Math.max(dayNo(p.out), t) : dayNo(p.out)];
+    }
+    window.setPetView = function (v) { petView = v; renderPets(); };
+    window.moveRooms = function (step) {
+      roomFrom = step ? (roomFrom ?? dayNo(todayKey()) - 1) + step : null;
+      const g = document.getElementById('roomGrid');
+      if (g) g.scrollLeft = 0;
+      renderPets();
+    };
+    function roomTable() {
+      const t = dayNo(todayKey());
+      const lo = roomFrom ?? t - 1;
+      const all = petAll().filter((p) => p.room);
+      const listed = Array.isArray(petCache.rooms) && petCache.rooms.length > 0;
+      const ids = listed ? petCache.rooms.map((r) => (r.name ? r.zone + ROOM_SEP + r.name : r.zone)) : [];
+      // ห้องที่มีคิวแต่ไม่อยู่ในรายชื่อ ต้องเห็นด้วย ไม่ให้สัตว์หายไปจากตาราง
+      all.forEach((p) => { if (!ids.includes(p.room)) ids.push(p.room); });
+      const zones = [];
+      ids.forEach((id) => {
+        const [zone, ...rest] = id.split(ROOM_SEP);
+        let z = zones.find((x) => x.zone === zone);
+        if (!z) zones.push(z = { zone, cages: [] });
+        if (rest.length) z.cages.push(rest.join(ROOM_SEP));
+      });
+      const live = all.filter((p) => p.status !== 'out' && !(p.status !== 'in' && dayNo(p.out) < t));
+      const busyToday = (id) => live.some((p) => { const [a, b] = roomSpan(p); return roomRelated(id, p.room) && a <= t && t <= b; });
+      const units = zones.flatMap((z) => (z.cages.length ? z.cages.map((c) => z.zone + ROOM_SEP + c) : [z.zone]));
+      const free = units.filter((u) => !busyToday(u)).length;
+      const days = Array.from({ length: ROOM_DAYS }, (_, i) => lo + i);
+      const DOW = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+      const at = (n) => new Date(n * 864e5);
+      const width = ROOM_DAYS * ROOM_W;
+      const row = (id, label, whole, hasCages) => {
+        const bars = all.filter((p) => p.room === id).map((p) => [p, ...roomSpan(p)]).filter(([, a, b]) => b >= lo && a < lo + ROOM_DAYS).sort((x, y) => x[1] - y[1]);
+        const shade = whole ? [] : live.filter((p) => id.startsWith(p.room + ROOM_SEP)).map((p) => roomSpan(p)).filter(([a, b]) => b >= lo && a < lo + ROOM_DAYS);
+        const lanes = [];
+        const box = (a, b) => { const x = Math.max(a, lo); const y = Math.min(b + 1, lo + ROOM_DAYS); return `left:${(x - lo) * ROOM_W + 2}px;width:${(y - x) * ROOM_W - 4}px;`; };
+        const html = bars.map(([p, a, b]) => {
+          let i = lanes.findIndex((end) => end < a);
+          if (i < 0) i = lanes.length;
+          lanes[i] = b;
+          const [deep, soft, ink] = ROOM_PAINT[p.species];
+          const look = p.status === 'in' ? `background:${deep};color:#fff;` : p.status === 'out' ? 'background:#DAD6D0;color:#5F5A54;' : `background:${soft};color:${ink};border:1.5px ${p.status === 'pending' ? 'dashed' : 'solid'} ${deep};`;
+          return `<button type="button" class="pt-bar" data-pet="${esc(p.id)}" onclick="openPetDetail(this.dataset.pet)" style="${box(a, b)}top:${4 + i * 32}px;${look}"><span>${esc(p.pet)}</span></button>`;
+        }).join('');
+        const state = hasCages && !bars.length ? '' : busyToday(id) ? '' : '<i>ว่าง</i>';
+        return `<div class="pt-rname${whole ? ' whole' : ''}"><span>${esc(label)}</span>${state}</div>
+          <div class="pt-rtrack${whole ? ' whole' : ''}" style="width:${width}px;min-height:${Math.max(1, lanes.length) * 32 + 6}px;">${shade.map(([a, b]) => `<span class="pt-shade" style="${box(a, b)}"></span>`).join('')}${html}</div>`;
+      };
+      const head = days.map((n) => `<span class="${n === t ? 'now' : at(n).getUTCDay() % 6 ? '' : 'we'}"><small>${DOW[at(n).getUTCDay()]}</small>${at(n).getUTCDate()}</span>`).join('');
+      const a = at(lo), b = at(lo + ROOM_DAYS - 1);
+      const title = `${a.getUTCDate()} ${THAI_MONTHS[a.getUTCMonth()]} – ${b.getUTCDate()} ${THAI_MONTHS[b.getUTCMonth()]}`;
+      return `
+        <div class="pt-rnav"><button type="button" aria-label="ย้อนกลับ 7 วัน" onclick="moveRooms(-7)">‹</button><b>${title}</b><button type="button" onclick="moveRooms(0)">วันนี้</button><button type="button" aria-label="ถัดไป 7 วัน" onclick="moveRooms(7)">›</button></div>
+        ${listed ? `<p class="pt-sub">วันนี้ว่าง ${free} จาก ${units.length} ห้อง/กรง</p>` : '<p class="pt-care" style="margin:10px 0;font-weight:500;">แสดงเฉพาะห้องที่มีคิว ถ้าอยากเห็นห้องว่างด้วย ต้องอัปเดตตัวเชื่อม</p>'}
+        <div id="roomGrid" class="pt-rooms"><div class="pt-rgrid" style="grid-template-columns:104px ${width}px;">
+          <div class="pt-rname pt-rcorner"></div><div class="pt-rhead">${head}</div>
+          ${zones.map((z) => row(z.zone, z.zone, true, z.cages.length > 0) + z.cages.map((c) => row(z.zone + ROOM_SEP + c, c, false, false)).join('')).join('')}
+          ${lo <= t && t < lo + ROOM_DAYS ? `<div class="pt-rnow" style="left:${104 + (t - lo) * ROOM_W}px;width:${ROOM_W}px;"></div>` : ''}
+        </div></div>
+        <div class="pt-key"><span><i style="background:#6B4FA0"></i>แมว</span><span><i style="background:#2F6699"></i>สุนัข</span><span><i style="background:#3B7350"></i>อื่นๆ</span><span>สีเข้ม = พักอยู่</span><span>สีอ่อน = จองไว้</span></div>`;
     }
 
     window.openPetDetail = function (id) {
