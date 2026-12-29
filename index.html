@@ -4361,7 +4361,8 @@
       if (body) {
         document.getElementById('petTabSync').innerHTML = sync;
         const open = new Set([...body.querySelectorAll('details[open]')].map((d) => d.dataset.k));
-        const order = (a, b) => (b.status === 'in') - (a.status === 'in') || a.in.localeCompare(b.in) || a.room.localeCompare(b.room, 'th');
+        const kindRank = { cat: 0, dog: 1, exo: 2 }; // แมวก่อน แล้วสุนัข แล้วสัตว์พิเศษ
+        const order = (a, b) => kindRank[a.species] - kindRank[b.species] || (b.status === 'in') - (a.status === 'in') || a.in.localeCompare(b.in) || a.room.localeCompare(b.room, 'th');
         const current = all.filter((p) => p.status === 'in' || ((p.status === 'pending' || p.status === 'confirmed') && p.out >= t)).sort(order);
         const gone = all.filter((p) => p.status === 'out').sort((a, b) => b.out.localeCompare(a.out));
         const group = (title, list) => `<h4 class="pt-group">${title} <span>${list.length} ตัว</span></h4>${list.length ? `<div class="pt-grid">${list.map(petCard).join('')}</div>` : '<p class="pt-empty">ไม่มีรายการ</p>'}`;
