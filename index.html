@@ -4436,7 +4436,7 @@
       const body = document.getElementById('petTabBody');
       if (body) {
         document.getElementById('petTabSync').innerHTML = sync;
-        document.getElementById('petTabView').innerHTML = [['pets', 'รายตัว'], ['rooms', 'ตารางห้อง'], ['today', 'เช็คอิน-เช็คเอาท์']].map(([k, l]) => `<button type="button" aria-pressed="${petView === k}" onclick="setPetView('${k}')">${l}</button>`).join('');
+        document.getElementById('petTabView').innerHTML = [['pets', 'รายตัว'], ['today', 'เช็คอิน-เช็คเอาท์'], ['rooms', 'ตารางห้อง']].map(([k, l]) => `<button type="button" aria-pressed="${petView === k}" onclick="setPetView('${k}')">${l}</button>`).join('');
         if (petView === 'rooms' && petCache) {
           const x = document.getElementById('roomGrid')?.scrollLeft || 0;
           body.innerHTML = roomTable();
