@@ -4463,7 +4463,7 @@
       const body = document.getElementById('petTabBody');
       if (body) {
         document.getElementById('petTabSync').innerHTML = sync;
-        document.getElementById('petTabView').innerHTML = [['pets', 'รายตัว'], ['rooms', 'ตารางห้อง'], ['today', `งานวันนี้${petTodo(true) ? ` ${petTodo(true)}` : ''}`]].map(([k, l]) => `<button type="button" aria-pressed="${petView === k}" onclick="setPetView('${k}')">${l}</button>`).join('');
+        document.getElementById('petTabView').innerHTML = [['pets', 'รายตัว'], ['rooms', 'ตารางห้อง'], ['today', `เข้า-ออก${petTodo(true) ? ` ${petTodo(true)}` : ''}`]].map(([k, l]) => `<button type="button" aria-pressed="${petView === k}" onclick="setPetView('${k}')">${l}</button>`).join('');
         if (petView === 'rooms' && petCache) {
           const x = document.getElementById('roomGrid')?.scrollLeft || 0;
           body.innerHTML = roomTable();
@@ -4586,13 +4586,13 @@
       const outs = here.filter((p) => p.out <= t);
       const meds = here.flatMap((p) => p.meds.map((m) => [p, m])).sort((a, b) => (a[1].time || '99').localeCompare(b[1].time || '99'));
       const left = meds.filter(([, m]) => !petMedDone(m)).length;
-      if (countOnly) return left + ins.length + outs.length;
+      if (countOnly) return ins.length + outs.length;
       const care = here.filter((p) => p.diet || p.close || p.allergy);
       const who = (list, note) => list.map((p) => `<div class="pt-job"><button type="button" class="pt-jobmain" data-pet="${esc(p.id)}" onclick="openPetDetail(this.dataset.pet)">${petFace(p, 44)}<span><b>${esc(p.pet)}</b><small>${esc(p.room)}</small><small${note(p)[1] ? ' class="pt-warn"' : ''}>${note(p)[0]}</small></span></button>${petActs(p).split('</button>')[0]}${petCan() ? '</button>' : ''}</div>`).join('');
       const part = (title, n, html) => `<h4 class="pt-group">${title} <span>${n}</span></h4>${html}`;
-      return part('ยา/หัตถการ', meds.length ? `เหลือ ${left} จาก ${meds.length}` : '', meds.length ? meds.map(([p, m]) => petMedRow(p, m, true)).join('') : '<p class="pt-none">วันนี้ไม่มียาที่ต้องให้</p>')
-        + part('รอเช็คอิน', `${ins.length} ตัว`, ins.length ? who(ins, (p) => [`${PET_KIND[p.purpose][0]} · ${petShort(p.in)} – ${petShort(p.out)}${p.in < t ? ' · เลยวันเข้า' : ''}`, false]) : '<p class="pt-none">ไม่มี</p>')
-        + part('กลับวันนี้', `${outs.length} ตัว`, outs.length ? who(outs, (p) => [p.out < t ? `เลยกำหนดตั้งแต่ ${petShort(p.out)}` : 'ครบกำหนดวันนี้', p.out < t]) : '<p class="pt-none">ไม่มี</p>')
+      return part('รอเช็คอิน', `${ins.length} ตัว`, ins.length ? who(ins, (p) => [`${PET_KIND[p.purpose][0]} · ${petShort(p.in)} – ${petShort(p.out)}${p.in < t ? ' · เลยวันเข้า' : ''}`, false]) : '<p class="pt-none">ไม่มี</p>')
+        + part('รอเช็คเอาท์', `${outs.length} ตัว`, outs.length ? who(outs, (p) => [p.out < t ? `เลยกำหนดตั้งแต่ ${petShort(p.out)}` : 'ครบกำหนดวันนี้', p.out < t]) : '<p class="pt-none">ไม่มี</p>')
+        + (meds.length ? part('ยา/หัตถการ', `เหลือ ${left} จาก ${meds.length}`, meds.map(([p, m]) => petMedRow(p, m, true)).join('')) : '')
         + (care.length ? part('อาหารและการดูแล', `${care.length} ตัว`, care.map((p) => `<button type="button" class="pt-row" data-pet="${esc(p.id)}" onclick="openPetDetail(this.dataset.pet)"><span class="pt-main"><b>${esc(p.pet)}</b><small>${esc(p.room)}</small>${p.allergy ? `<small class="pt-warn">แพ้/ห้ามให้: ${esc(p.allergy)}</small>` : ''}${p.diet ? `<small>อาหาร: ${esc(p.diet)}</small>` : ''}</span>${p.close ? `<span class="pt-side">${petChip('ดูแลใกล้ชิด', '#F9ECCB', '#5C4506')}</span>` : ''}</button>`).join('')) : '');
     }
     const petClashText = (r) => `ชนกับ ${(r.with || []).map((x) => `${x.pet} (${petShort(x.in)} – ${petShort(x.out)})`).join(', ')}`;
