@@ -161,6 +161,7 @@
     .pt-none { font-weight: 400; color: var(--muted); }
     .pt-care { margin: 0; padding: 9px 12px; border-radius: 14px; background: #F9ECCB; color: #5C4506; font-size: 13px; font-weight: 700; }
     .pt-view { display: flex; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 99px; background: var(--surface-soft); }
+    #petTabView button { flex: 1 1 auto; white-space: nowrap; }
     .pt-view button { flex: 1; padding: 9px 4px; border-radius: 99px; font-size: 13px; font-weight: 700; color: var(--muted); }
     .pt-view button[aria-pressed="true"] { background: var(--primary); color: #fff; }
     .pt-rnav { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
@@ -201,6 +202,21 @@
     .pt-checks input { width: 20px; height: 20px; accent-color: var(--primary); }
     .pt-savebar { position: sticky; bottom: 0; margin: 16px -20px 0; padding: 12px 20px 24px; background: var(--surface); border-top: 1px solid rgba(128, 128, 128, 0.18); }
     .pt-field option { color: #1F2421; }
+    .pt-day { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(120,120,120,0.18); }
+    .pt-day:first-child { margin-top: 14px; padding-top: 0; border-top: 0; }
+    .pt-day h4 { margin: 0; font-size: 15px; font-weight: 800; }
+    .pt-day h4 em { font-style: normal; font-size: 11px; font-weight: 700; margin-left: 6px; padding: 2px 9px; border-radius: 99px; background: var(--primary); color: #fff; }
+    .pt-day h5 { margin: 10px 0 0; font-size: 13px; font-weight: 700; }
+    .pt-day h5 span { font-weight: 600; color: var(--muted); }
+    .pt-day p.pt-none { margin-top: 4px; }
+    .pt-jobmain small.pt-todo { color: #5C4506; font-weight: 700; }
+    .pt-key { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-top: 14px; padding: 14px; border-radius: 18px; background: var(--primary-light); }
+    .pt-key small { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .pt-key p { margin: 0; color: var(--ink); font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+    .pt-key p.pt-none { color: var(--muted); font-size: 13px; font-weight: 400; }
+    .pt-key .wide { grid-column: 1 / -1; }
+    .pt-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pt-quick button { padding: 7px 13px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--surface-soft); }
     .tm-or { margin: 12px 0; text-align: center; font-size: 12px; color: var(--muted); }
     .tm-note { margin: 12px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
     .tm-invite { width: 100%; padding: 11px; border-radius: 14px; border: 1.5px dashed rgba(120,120,120,0.35); font-size: 12px; font-weight: 700; color: var(--primary); }
@@ -1323,16 +1339,18 @@
         <button type="button" id="peNoPic" class="text-[11px] font-bold text-rose-600 py-1" onclick="petPicClear()">เอารูปออก</button></div>
       <label class="pt-line" style="display:block;"><small>ชื่อสัตว์</small><input id="pe-pet" class="pt-field" type="text" autocomplete="off" maxlength="80" /></label>
       <div class="pt-two"><label class="pt-line" style="display:block;"><small>ชนิดสัตว์</small><select id="pe-species" class="pt-field"><option value="cat">แมว</option><option value="dog">สุนัข</option><option value="exo">สัตว์พิเศษ</option></select></label><label class="pt-line" style="display:block;"><small>ประเภทการเข้าพัก</small><select id="pe-purpose" class="pt-field"><option value="board">ฝากเลี้ยง</option><option value="ipd">แอดมิท</option></select></label></div>
-      <div id="peStay"><div class="pt-two"><label class="pt-line" style="display:block;"><small>วันเข้า</small><input id="pe-in" class="pt-field" type="date" onchange="petDates('in')" /></label><label class="pt-line" style="display:block;"><small>วันรับกลับ</small><input id="pe-out" class="pt-field" type="date" onchange="petDates('out')" /></label></div>
+      <div id="peStay"><div class="pt-two"><label class="pt-line" style="display:block;"><small>วันที่เช็คอิน</small><input id="pe-in" class="pt-field" type="date" onchange="petDates('in')" /></label><label class="pt-line" style="display:block;"><small>วันที่เช็คเอาท์</small><input id="pe-out" class="pt-field" type="date" onchange="petDates('out')" /></label></div>
         <label class="pt-line" style="display:block;"><small>ห้อง/กรง (ว่างตามช่วงวันที่เลือก)</small><select id="pe-room" class="pt-field" onchange="petEdit.force = false"></select></label>
         <div class="pe-new"><label class="pt-line" style="display:block;"><small>สถานะ</small><select id="pe-status" onchange="petEdit.statusSet = true" class="pt-field"><option value="in">เข้าพักแล้ว</option><option value="confirmed">จองไว้ ยังไม่เข้า</option><option value="pending">รอเจ้าของยืนยัน</option></select></label></div></div>
+      <label class="pt-line" style="display:block;"><small>ก่อนกลับต้องทำอะไร</small><input id="pe-before" class="pt-field" type="text" autocomplete="off" maxlength="200" placeholder="เช่น อาบน้ำ ตัดเล็บ" /></label>
+      <div class="pt-quick"><button type="button" onclick="petBeforeAdd('อาบน้ำ')">+ อาบน้ำ</button><button type="button" onclick="petBeforeAdd('ตัดขน')">+ ตัดขน</button><button type="button" onclick="petBeforeAdd('ตัดเล็บ')">+ ตัดเล็บ</button></div>
       <details id="peMore" class="pt-fold"><summary>รายละเอียดเพิ่มเติม (HN อาการ อาหาร ยา)</summary>
       <div class="pt-two"><label class="pt-line" style="display:block;"><small>HN</small><input id="pe-hn" class="pt-field" type="text" autocomplete="off" maxlength="40" /></label><label class="pt-line" style="display:block;"><small>สายพันธุ์</small><input id="pe-breed" class="pt-field" type="text" autocomplete="off" maxlength="80" /></label><label class="pt-line" style="display:block;"><small>เพศ</small><select id="pe-sex" class="pt-field"><option value="">ไม่ระบุ</option><option value="m">ผู้</option><option value="f">เมีย</option></select></label><label class="pt-line" style="display:block;"><small>ทำหมัน</small><select id="pe-neuter" class="pt-field"><option value="">ไม่ระบุ</option><option value="yes">ทำหมันแล้ว</option><option value="no">ยังไม่ทำหมัน</option></select></label><label class="pt-line" style="display:block;"><small>น้ำหนัก (กก.)</small><input id="pe-weight" class="pt-field" type="text" autocomplete="off" inputmode="decimal" maxlength="8" /></label><label class="pt-line" style="display:block;"><small>เจ้าของ</small><input id="pe-owner" class="pt-field" type="text" autocomplete="off" maxlength="80" /></label></div>
       <div class="pe-new"><label class="pt-line" style="display:block;"><small>เบอร์โทรเจ้าของ (เก็บในระบบห้องพัก ไม่แสดงในวันเวร)</small><input id="pe-phone" class="pt-field" type="tel" autocomplete="off" maxlength="30" /></label></div>
       <label class="pt-line" style="display:block;"><small>สัตวแพทย์เจ้าของเคส</small><input id="pe-vet" class="pt-field" type="text" autocomplete="off" maxlength="80" /></label><label class="pt-line" style="display:block;"><small>อาการ</small><textarea id="pe-symptom" class="pt-field" rows="2" maxlength="1000"></textarea></label><label class="pt-line" style="display:block;"><small>แพ้/ห้ามให้</small><textarea id="pe-allergy" class="pt-field" rows="2" maxlength="500"></textarea></label><label class="pt-line" style="display:block;"><small>การให้อาหาร</small><textarea id="pe-diet" class="pt-field" rows="2" maxlength="500"></textarea></label>
       <div class="pt-line"><small>ยา/หัตถการ (ทุกวันที่พัก)</small><div id="peMeds"></div><button type="button" class="pt-editbtn" onclick="petMedAdd()">+ เพิ่มยา/หัตถการ</button></div>
       <div class="pt-line pt-checks"><label><input id="pe-close" type="checkbox" /> ต้องดูแลใกล้ชิด</label><label><input id="pe-urgent" type="checkbox" /> เคสด่วน</label></div>
-      <label class="pt-line" style="display:block;"><small>หมายเหตุ</small><textarea id="pe-note" class="pt-field" rows="2" maxlength="2000"></textarea></label></details>
+      <label class="pt-line" style="display:block;"><small>หมายเหตุ</small><textarea id="pe-note" class="pt-field" rows="2" maxlength="1750"></textarea></label></details>
       <div class="pt-savebar"><p id="peMsg" role="status" class="pt-sub" style="margin:0 0 8px;"></p>
         <button id="peSave" type="submit" class="w-full py-3 rounded-full text-xs font-bold text-white shadow-sm" style="background: var(--primary);">บันทึก</button></div>
     </form>
@@ -4341,7 +4359,7 @@
     function petCard(p) {
       const t = todayKey();
       const late = p.status === 'in' && p.out < t;
-      const state = late ? 'เลยกำหนดกลับ' : p.status === 'in' ? (p.out === t ? 'กลับวันนี้' : 'พักอยู่') : p.status === 'out' ? 'กลับแล้ว' : p.in > t ? `เข้า ${petShort(p.in)}` : 'รอเช็คอิน';
+      const state = p.status === 'in' ? `เช็คเอาท์ ${p.out === t ? 'วันนี้' : petShort(p.out)}` : p.status === 'out' ? 'กลับแล้ว' : p.in > t ? `เข้า ${petShort(p.in)}` : 'รอเช็คอิน';
       return `
         <button type="button" class="pt-card2" data-pet="${esc(p.id)}" onclick="openPetDetail(this.dataset.pet)">
           ${petFace(p, 72)}
@@ -4353,13 +4371,12 @@
     }
     function petRow(p) {
       const [kind, bg, fg] = PET_KIND[p.purpose];
-      const late = p.status === 'in' && p.out < todayKey();
       return `
         <button type="button" class="pt-row" data-pet="${esc(p.id)}" onclick="openPetDetail(this.dataset.pet)">
           <span class="pt-main">
             <b>${esc(p.pet)}</b>
             <small>${esc(p.room || 'ไม่ระบุห้อง')}</small>
-            <small>${petShort(p.in)} – ${petShort(p.out)}${late ? ' <em>เลยกำหนด</em>' : ''}</small>
+            <small>${petShort(p.in)} – ${petShort(p.out)}</small>
             ${p.allergy ? `<small class="pt-warn">แพ้/ห้ามให้: ${esc(p.allergy)}</small>` : ''}
           </span>
           <span class="pt-side">${petChip(kind, bg, fg)}${petChip(PET_STATUS[p.status], 'var(--surface)', 'var(--muted)')}</span>
@@ -4393,7 +4410,7 @@
       const t = todayKey();
       const all = petAll();
       const here = all.filter((p) => p.status === 'in');
-      const ins = all.filter((p) => (p.status === 'pending' || p.status === 'confirmed') && p.in <= t && p.out >= t);
+      const ins = all.filter((p) => (p.status === 'pending' || p.status === 'confirmed') && p.in <= t);
       const outs = here.filter((p) => p.out <= t);
       const nowHm = `${pad2(new Date().getHours())}:${pad2(new Date().getMinutes())}`;
       const meds = petMedsToday();
@@ -4409,8 +4426,8 @@
           <div class="pt-stats">
             <div><b>${here.filter((p) => p.purpose === 'board').length}</b><small>ฝากเลี้ยง</small></div>
             <div><b>${here.filter((p) => p.purpose === 'ipd').length}</b><small>แอดมิท</small></div>
-            <div><b>${ins.length}</b><small>รอเข้า</small></div>
-            <div><b>${outs.length}</b><small>รอกลับ</small></div>
+            <div><b>${ins.length}</b><small>รอเช็คอิน</small></div>
+            <div><b>${outs.length}</b><small>รอเช็คเอาท์</small></div>
           </div>
           ${meds.length ? `<p class="pt-sub">ยา/หัตถการที่ยังไม่ติ๊กวันนี้ ${meds.length} รายการ</p>${meds.slice(0, 3).map(medRow).join('')}` : ''}
           <p class="pt-sync">${sync}</p>`;
@@ -4419,7 +4436,7 @@
       const body = document.getElementById('petTabBody');
       if (body) {
         document.getElementById('petTabSync').innerHTML = sync;
-        document.getElementById('petTabView').innerHTML = [['pets', 'รายตัว'], ['rooms', 'ตารางห้อง'], ['today', 'เข้า-ออก']].map(([k, l]) => `<button type="button" aria-pressed="${petView === k}" onclick="setPetView('${k}')">${l}</button>`).join('');
+        document.getElementById('petTabView').innerHTML = [['pets', 'รายตัว'], ['rooms', 'ตารางห้อง'], ['today', 'เช็คอิน-เช็คเอาท์']].map(([k, l]) => `<button type="button" aria-pressed="${petView === k}" onclick="setPetView('${k}')">${l}</button>`).join('');
         if (petView === 'rooms' && petCache) {
           const x = document.getElementById('roomGrid')?.scrollLeft || 0;
           body.innerHTML = roomTable();
@@ -4427,17 +4444,13 @@
           return;
         }
         if (petView === 'today' && petCache) { body.innerHTML = petTodo(); return; }
-        const open = new Set([...body.querySelectorAll('details[open]')].map((d) => d.dataset.k));
         const kindRank = { cat: 0, dog: 1, exo: 2 }; // แมวก่อน แล้วสุนัข แล้วสัตว์พิเศษ
-        const order = (a, b) => kindRank[a.species] - kindRank[b.species] || (b.status === 'in') - (a.status === 'in') || a.in.localeCompare(b.in) || a.room.localeCompare(b.room, 'th');
-        const current = all.filter((p) => p.status === 'in' || ((p.status === 'pending' || p.status === 'confirmed') && p.out >= t)).sort(order);
-        const gone = all.filter((p) => p.status === 'out').sort((a, b) => b.out.localeCompare(a.out));
+        const order = (a, b) => kindRank[a.species] - kindRank[b.species] || a.in.localeCompare(b.in) || a.room.localeCompare(b.room, 'th');
+        const current = here.slice().sort(order); // เฉพาะที่เช็คอินแล้ว ตัวที่ยังไม่มาอยู่ในช่องเช็คอิน-เช็คเอาท์
         const group = (title, list) => `<h4 class="pt-group">${title} <span>${list.length} ตัว</span></h4>${list.length ? `<div class="pt-grid">${list.map(petCard).join('')}</div>` : '<p class="pt-empty">ไม่มีรายการ</p>'}`;
-        const fold = (k, title, inner) => `<details class="pt-fold" data-k="${k}"${open.has(k) ? ' open' : ''}><summary>${title}</summary>${inner}</details>`;
         body.innerHTML = !petCache ? '<p class="pt-empty">ยังไม่มีข้อมูล</p>'
           : group('แอดมิท (Admit)', current.filter((p) => p.purpose === 'ipd'))
-          + group('ฝากเลี้ยง', current.filter((p) => p.purpose === 'board'))
-          + (gone.length ? fold('gone', `กลับแล้ว ${gone.length} ตัว`, `<div class="pt-grid">${gone.map(petCard).join('')}</div>`) : '');
+          + group('ฝากเลี้ยง', current.filter((p) => p.purpose === 'board'));
       }
     }
 
@@ -4516,13 +4529,22 @@
         <div class="pt-key"><span><i style="background:#6B4FA0"></i>แมว</span><span><i style="background:#2F6699"></i>สุนัข</span><span><i style="background:#3B7350"></i>อื่นๆ</span><span>สีเข้ม = พักอยู่</span><span>สีอ่อน = จองไว้</span>${petCan() ? '<span>แตะช่องว่างเพื่อลงคิว</span>' : ''}</div>`;
     }
 
-    // ---------- งานวันนี้ + ปุ่มเช็คอิน/เอาท์ + ติ๊กยา ----------
+    // "ก่อนกลับ: อาบน้ำ" เก็บเป็นบรรทัดหนึ่งในหมายเหตุ ทีมจึงเห็นในระบบห้องพักด้วยโดยไม่ต้องเพิ่มคอลัมน์
+    const PET_BEFORE = /^[ \t]*ก่อนกลับ[ \t]*:[ \t]*(.*)$/m;
+    function petSplit(p) {
+      const note = String(p.note || '');
+      const m = note.match(PET_BEFORE);
+      return m ? { ...p, before: m[1].trim(), note: note.replace(PET_BEFORE, '').replace(/\n{2,}/g, '\n').trim() } : { ...p, before: '', note };
+    }
+    const petJoinNote = (before, note) => [before.replace(/\s+/g, ' ').trim() && `ก่อนกลับ: ${before.replace(/\s+/g, ' ').trim()}`, note.trim()].filter(Boolean).join('\n');
+
+    // ---------- ปุ่มเช็คอิน/เอาท์ + ติ๊กยา ----------
     const petDoing = new Set(); // กันกดซ้ำระหว่างรอ
-    function petActs(p) {
+    function petActs(p, only) {
       if (!petCan()) return '';
       const b = (act, label, cls = '') => `<button type="button" class="pt-act ${cls}" data-pet="${esc(p.id)}" ${petDoing.has(p.id) ? 'disabled' : ''} onclick="event.stopPropagation(); petMove(this.dataset.pet, '${act}')">${label}</button>`;
       if (p.status === 'in') return b('out', 'เช็คเอาท์');
-      if (p.status === 'pending' || p.status === 'confirmed') return b('in', 'เช็คอิน') + b('cancelled', 'ยกเลิกคิว', 'soft');
+      if (p.status === 'pending' || p.status === 'confirmed') return b('in', 'เช็คอิน') + (only ? '' : b('cancelled', 'ยกเลิกคิว', 'soft'));
       return '';
     }
     function petMedRow(p, m, named) {
@@ -4535,20 +4557,31 @@
       return can ? `<button type="button" class="pt-tick${done ? ' done' : late ? ' late' : ''}" aria-pressed="${Boolean(done)}" data-pet="${esc(p.id)}" data-k="${esc(m.k)}" ${petDoing.has(p.id) ? 'disabled' : ''} onclick="petTick(this.dataset.pet, this.dataset.k)"><em>${done ? '✓' : ''}</em>${inner}${state}</button>`
         : `<div class="pt-tick${done ? ' done' : late ? ' late' : ''}">${inner}${state}</div>`;
     }
+    // จัดกลุ่มตามวันที่ลงไว้ ; วันที่ผ่านมาแล้วเหลือเฉพาะตัวที่ยังไม่ได้กดเช็คอิน/เช็คเอาท์
     function petTodo() {
       const t = todayKey();
-      const here = petAll().filter((p) => p.status === 'in');
-      const ins = petAll().filter((p) => (p.status === 'pending' || p.status === 'confirmed') && p.in <= t && p.out >= t);
-      const outs = here.filter((p) => p.out <= t);
-      const meds = here.flatMap((p) => p.meds.map((m) => [p, m])).sort((a, b) => (a[1].time || '99').localeCompare(b[1].time || '99'));
-      const left = meds.filter(([, m]) => !petMedDone(m)).length;
-      const care = here.filter((p) => p.diet || p.close || p.allergy);
-      const who = (list, note) => list.map((p) => `<div class="pt-job"><button type="button" class="pt-jobmain" data-pet="${esc(p.id)}" onclick="openPetDetail(this.dataset.pet)">${petFace(p, 44)}<span><b>${esc(p.pet)}</b><small>${esc(p.room)}</small><small${note(p)[1] ? ' class="pt-warn"' : ''}>${note(p)[0]}</small></span></button>${petActs(p).split('</button>')[0]}${petCan() ? '</button>' : ''}</div>`).join('');
-      const part = (title, n, html) => `<h4 class="pt-group">${title} <span>${n}</span></h4>${html}`;
-      return part('รอเช็คอิน', `${ins.length} ตัว`, ins.length ? who(ins, (p) => [`${PET_KIND[p.purpose][0]} · ${petShort(p.in)} – ${petShort(p.out)}${p.in < t ? ' · เลยวันเข้า' : ''}`, false]) : '<p class="pt-none">ไม่มี</p>')
-        + part('รอเช็คเอาท์', `${outs.length} ตัว`, outs.length ? who(outs, (p) => [p.out < t ? `เลยกำหนดตั้งแต่ ${petShort(p.out)}` : 'ครบกำหนดวันนี้', p.out < t]) : '<p class="pt-none">ไม่มี</p>')
-        + (meds.length ? part('ยา/หัตถการ', `เหลือ ${left} จาก ${meds.length}`, meds.map(([p, m]) => petMedRow(p, m, true)).join('')) : '')
-        + (care.length ? part('อาหารและการดูแล', `${care.length} ตัว`, care.map((p) => `<button type="button" class="pt-row" data-pet="${esc(p.id)}" onclick="openPetDetail(this.dataset.pet)"><span class="pt-main"><b>${esc(p.pet)}</b><small>${esc(p.room)}</small>${p.allergy ? `<small class="pt-warn">แพ้/ห้ามให้: ${esc(p.allergy)}</small>` : ''}${p.diet ? `<small>อาหาร: ${esc(p.diet)}</small>` : ''}</span>${p.close ? `<span class="pt-side">${petChip('ดูแลใกล้ชิด', '#F9ECCB', '#5C4506')}</span>` : ''}</button>`).join('')) : '');
+      const days = { [t]: { ins: [], outs: [] } };
+      const put = (day, k, p) => (days[day] ||= { ins: [], outs: [] })[k].push(p);
+      petAll().forEach((p) => {
+        if (p.status === 'in') put(p.out, 'outs', p);
+        else if (p.status === 'pending' || p.status === 'confirmed') {
+          put(p.in, 'ins', p);
+          if (p.out >= t) put(p.out, 'outs', p);
+        }
+      });
+      const row = (p, k, day) => {
+        const { before } = petSplit(p);
+        const kind = PET_KIND[p.purpose][0];
+        const act = day > t || (k === 'outs' && p.status !== 'in') ? '' : petActs(p, k === 'ins' ? 'in' : 'out');
+        return `<div class="pt-job"><button type="button" class="pt-jobmain" data-pet="${esc(p.id)}" onclick="openPetDetail(this.dataset.pet)">${petFace(p, 44)}<span><b>${esc(p.pet)}</b><small>${esc(p.room || 'ไม่ระบุห้อง')}</small><small>${kind} · ${k === 'ins' ? `เช็คเอาท์ ${petShort(p.out)}` : `เช็คอิน ${petShort(p.in)}`}</small>${k === 'outs' && before ? `<small class="pt-todo">ก่อนกลับ: ${esc(before)}</small>` : ''}</span></button>${act}</div>`;
+      };
+      const part = (title, list, k, day) => (list.length || day === t
+        ? `<h5>${title} <span>${list.length} ตัว</span></h5>${list.length ? list.sort((a, b) => a.room.localeCompare(b.room, 'th')).map((p) => row(p, k, day)).join('') : '<p class="pt-none">ไม่มี</p>'}` : '');
+      const weekday = (day) => new Date(day + 'T00:00:00Z').toLocaleDateString('th-TH', { weekday: 'long', timeZone: 'UTC' });
+      const gone = petAll().filter((p) => p.status === 'out').sort((a, b) => b.out.localeCompare(a.out));
+      const open = document.querySelector('#petTabBody details[data-k="gone"]')?.open;
+      return Object.keys(days).sort().map((day) => `<section class="pt-day"><h4>${weekday(day)}ที่ ${petShort(day)}${day === t ? '<em>วันนี้</em>' : dayNo(day) === dayNo(t) + 1 ? '<em>พรุ่งนี้</em>' : ''}</h4>${part('เช็คอิน', days[day].ins, 'ins', day)}${part('เช็คเอาท์', days[day].outs, 'outs', day)}</section>`).join('')
+        + (gone.length ? `<details class="pt-fold" data-k="gone"${open ? ' open' : ''}><summary>เช็คเอาท์แล้ว ${gone.length} ตัว</summary><div class="pt-grid">${gone.map(petCard).join('')}</div></details>` : '');
     }
     const petClashText = (r) => `ชนกับ ${(r.with || []).map((x) => `${x.pet} (${petShort(x.in)} – ${petShort(x.out)})`).join(', ')}`;
     function petRedraw(id) {
@@ -4643,8 +4676,9 @@
     };
 
     window.openPetDetail = function (id, keepScroll) {
-      const p = petAll().find((x) => x.id === id);
-      if (!p) return;
+      const raw = petAll().find((x) => x.id === id);
+      if (!raw) return;
+      const p = petSplit(raw);
       const [kind, bg, fg] = PET_KIND[p.purpose];
       const line = (k, v) => (v ? `<div class="pt-line"><small>${k}</small><p>${esc(v)}</p></div>` : '');
       const meds = p.meds.slice().sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
@@ -4657,12 +4691,17 @@
           <div><h3>${esc(p.pet)}</h3><small>HN ${p.hn ? esc(p.hn) : 'ยังไม่ระบุ'}</small>
             <div class="pt-chips">${petChip(kind, bg, fg)}${petChip(PET_STATUS[p.status], 'var(--surface-soft)', 'var(--ink)')}${p.urgent ? petChip('เคสด่วน', '#FFE4E6', '#9F1239') : ''}</div></div>
           <button type="button" class="pt-x" aria-label="ปิด" onclick="closeModal('modal-pet')">✕</button></div>
+        <div class="pt-key">
+          <div><small>ห้องที่อยู่</small><p>${esc(p.room || 'ไม่ระบุห้อง')}</p></div>
+          <div><small>วันที่เช็คเอาท์</small><p>${petShort(p.out)}</p></div>
+          <div class="wide"><small>ก่อนกลับ</small>${p.before ? `<p>${esc(p.before)}</p>` : '<p class="pt-none">ไม่มีรายการ</p>'}</div>
+        </div>
         <div class="pt-acts">${petActs(p)}${petCache.edit ? `<button type="button" class="pt-editbtn" data-pet="${esc(p.id)}" onclick="openPetEdit(this.dataset.pet)">แก้ไขข้อมูลและรูป</button>` : ''}</div>
         ${p.allergy ? `<p class="pt-alert"><b>แพ้/ห้ามให้:</b> ${esc(p.allergy)}</p>` : ''}
         <h4 class="pt-group">ข้อมูลสัตว์</h4>
         <div class="pt-facts">${fact('ชนิดสัตว์', PET_SPECIES[p.species])}${fact('สายพันธุ์', p.breed)}${fact('เพศ', { m: 'ผู้', f: 'เมีย' }[p.sex])}${fact('ทำหมัน', { yes: 'ทำหมันแล้ว', no: 'ยังไม่ทำหมัน' }[p.neuter])}${fact('น้ำหนัก', p.weight && `${p.weight} กก.`)}${fact('เจ้าของ', p.owner)}</div>
         <h4 class="pt-group">การเข้าพัก</h4>
-        <div class="pt-facts">${fact(p.purpose === 'ipd' ? 'วันที่แอดมิท' : 'วันที่ฝาก', petShort(p.in))}${fact('วันที่รับกลับ', petShort(p.out))}${fact('ห้อง/กรง', p.room)}${fact('ระยะเวลา', `${days} คืน`)}${fact('สัตวแพทย์เจ้าของเคส', p.vet)}</div>
+        <div class="pt-facts">${fact('วันที่เช็คอิน', petShort(p.in))}${fact('ระยะเวลา', `${days} คืน`)}${fact('สัตวแพทย์เจ้าของเคส', p.vet)}</div>
         ${line('อาการ', p.symptom)}
         ${line('หมายเหตุ', p.note)}
         <h4 class="pt-group">การดูแล</h4>
@@ -4678,7 +4717,7 @@
 
     // ---------- แก้ข้อมูลสัตว์ ส่งเฉพาะช่องที่เปลี่ยน ----------
     let petEdit = null; // { base: ข้อมูลตอนเปิด, pic: undefined | '' | dataURL, meds, busy }
-    const PET_TEXT = ['pet', 'breed', 'weight', 'hn', 'owner', 'vet', 'symptom', 'allergy', 'diet', 'note'];
+    const PET_TEXT = ['pet', 'breed', 'weight', 'hn', 'owner', 'vet', 'symptom', 'allergy', 'diet', 'note', 'before'];
     const PET_PICK = ['species', 'sex', 'neuter', 'purpose'];
     const PET_STAY = ['room', 'in', 'out'];
     const petFields = () => PET_TEXT.concat(PET_PICK, petCan() ? PET_STAY : []);
@@ -4731,7 +4770,8 @@
     };
     window.petPicClear = function () { petEdit.pic = petEdit.base.pic ? '' : undefined; petEditFace(); };
 
-    function petForm(p, isNew) {
+    function petForm(raw, isNew) {
+      const p = petSplit(raw);
       petEdit = { base: p, isNew, pic: undefined, busy: false, force: false, statusSet: false, meds: p.meds.map((m) => ({ time: m.time, text: m.text })) };
       PET_TEXT.concat(PET_PICK, ['in', 'out']).forEach((k) => { petEl(k).value = p[k]; });
       petEl('close').checked = p.close;
@@ -4765,6 +4805,17 @@
       petForm({ id: 'w' + randomChars(18, 'abcdefghijklmnopqrstuvwxyz0123456789'), v: 0, pet: '', species: zone.includes('สุนัข') ? 'dog' : 'cat', breed: '', weight: '', hn: '', owner: '', vet: '', symptom: '', allergy: '', diet: '', note: '', sex: '', neuter: '', purpose, room: at.room || '',
         in: start, out: at.out || new Date((dayNo(start) + 1) * 864e5).toISOString().slice(0, 10), status: start === t ? 'in' : 'confirmed', close: false, urgent: false, pic: '', meds: [] }, true);
     };
+    window.petBeforeAdd = function (x) {
+      const el = petEl('before');
+      const has = el.value.split(',').map((s) => s.trim()).filter(Boolean);
+      if (!has.includes(x)) el.value = has.concat(x).join(', ');
+    };
+    // ช่อง "ก่อนกลับ" ไม่มีคอลัมน์ในชีต ตอนส่งจึงรวมกลับเข้าหมายเหตุ
+    function petWire(set) {
+      if (!('before' in set) && !('note' in set)) return set;
+      const { before, ...rest } = set;
+      return { ...rest, note: petJoinNote(petEl('before').value, petEl('note').value) };
+    }
     function petChanges() {
       const { base } = petEdit;
       const set = {};
@@ -4801,10 +4852,10 @@
       const need = (k, text) => { msg.textContent = text; petEl(k).focus(); };
       if (isNew && !set.pet) { need('pet', 'ใส่ชื่อสัตว์'); return; }
       if (petCan()) {
-        if (!petEl('in').value) { need('in', 'เลือกวันเข้า'); return; }
-        if (!petEl('out').value || petEl('out').value < petEl('in').value) { need('out', 'วันรับกลับต้องไม่ก่อนวันเข้า'); return; }
+        if (!petEl('in').value) { need('in', 'เลือกวันเช็คอิน'); return; }
+        if (!petEl('out').value || petEl('out').value < petEl('in').value) { need('out', 'วันเช็คเอาท์ต้องไม่ก่อนวันเช็คอิน'); return; }
         if (!petEl('room').value) { need('room', 'เลือกห้อง'); return; }
-        if ((isNew ? set.status : base.status) === 'in' && petEl('in').value > todayKey()) { need('in', 'เข้าพักอยู่แล้ว วันเข้าต้องไม่เป็นวันในอนาคต'); return; }
+        if ((isNew ? set.status : base.status) === 'in' && petEl('in').value > todayKey()) { need('in', 'เข้าพักอยู่แล้ว วันเช็คอินต้องไม่เป็นวันในอนาคต'); return; }
       }
       if ('pet' in set && !set.pet) { msg.textContent = 'ใส่ชื่อสัตว์'; petEl('pet').focus(); return; }
       if ('weight' in set && set.weight !== '' && !(Number(set.weight) > 0 && Number(set.weight) < 2000)) { msg.textContent = 'น้ำหนักไม่ถูกต้อง'; petEl('weight').focus(); return; }
@@ -4814,7 +4865,7 @@
       btn.disabled = true;
       msg.textContent = 'กำลังบันทึก…';
       try {
-        const r = await petFetch(cfg, null, { id: base.id, v: base.v, by: appState.userName, set, ...(isNew ? { add: true } : {}), ...(petEdit.force ? { force: true } : {}), ...(pic === undefined ? {} : { pic }) });
+        const r = await petFetch(cfg, null, { id: base.id, v: base.v, by: appState.userName, set: petWire(set), ...(isNew ? { add: true } : {}), ...(petEdit.force ? { force: true } : {}), ...(pic === undefined ? {} : { pic }) });
         if (petCfg !== cfg) return;
         if (r.saved && r.pet) {
           const fresh = petPut(r.pet, base.id);
@@ -4834,7 +4885,7 @@
         }
         if (r.error === 'stale' && r.pet) {
           // เทียบกับข้อมูลใหม่ แต่คงเฉพาะช่องที่ผู้ใช้แก้ ช่องอื่นอัปเดตตามทีม
-          const fresh = petPut(r.pet);
+          const fresh = petSplit(petPut(r.pet));
           petFields().forEach((k) => { if (!(k in set) && k !== 'room') petEl(k).value = fresh[k]; });
           ['close', 'urgent'].forEach((k) => { if (!(k in set)) petEl(k).checked = fresh[k]; });
           if (!set.meds) { petEdit.meds = fresh.meds.map((m) => ({ time: m.time, text: m.text })); petEditMeds(); }
