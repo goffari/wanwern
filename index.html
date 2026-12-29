@@ -201,6 +201,12 @@
     .pt-checks input { width: 20px; height: 20px; accent-color: var(--primary); }
     .pt-savebar { position: sticky; bottom: 0; margin: 16px -20px 0; padding: 12px 20px 24px; background: var(--surface); border-top: 1px solid rgba(128, 128, 128, 0.18); }
     .pt-field option { color: #1F2421; }
+    .tm-or { margin: 12px 0; text-align: center; font-size: 12px; color: var(--muted); }
+    .tm-note { margin: 12px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+    .tm-invite { width: 100%; padding: 11px; border-radius: 14px; border: 1.5px dashed rgba(120,120,120,0.35); font-size: 12px; font-weight: 700; color: var(--primary); }
+    .tm-invite span { font-weight: 500; color: var(--muted); margin-left: 4px; }
+    .tm-leave { display: block; margin-left: auto; margin-right: auto; padding: 10px 16px; font-size: 11.5px; color: var(--muted); }
+    .tm-invite.hidden, .tm-leave.hidden { display: none; }
     .pt-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
     .pt-acts .pt-editbtn { margin: 0; }
     .pt-act { padding: 10px 18px; border-radius: 99px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; flex: none; }
@@ -545,74 +551,30 @@
     <!-- ==================== TAB 3: TEAM ==================== -->
     <section id="view-team" class="hidden space-y-4">
       <div class="pt-view" role="group" aria-label="มุมมองตาราง" style="margin-top:0; background: var(--surface);"><button type="button" aria-pressed="false" onclick="switchTab('calendar')">ตารางเวร</button><button type="button" aria-pressed="true" onclick="switchTab('team')">ตารางทีม</button></div>
-      <!-- เปิดใช้ระบบทีม (ยังไม่แชร์) -->
-      <div id="teamGateCard" class="soft-card p-4 space-y-3">
-        <div>
-          <h2 class="text-base font-extrabold">ระบบทีม</h2>
-          <p class="text-[11px] leading-relaxed" style="color: var(--muted);">เทียบตารางงาน วันหยุด และวันลากับเพื่อนร่วมงานในห้องเดียวกัน</p>
+      <!-- ยังไม่มีห้อง: ใส่รหัสเพื่อน หรือสร้างเอง -->
+      <div id="teamGateCard" class="soft-card pt-card">
+        <label for="joinCodeInput" style="display:block; font-size:14px; font-weight:700;">ใส่รหัสห้องจากเพื่อน</label>
+        <div class="flex gap-2" style="margin-top:8px;">
+          <input id="joinCodeInput" type="text" placeholder="รหัสห้องหรือลิงก์" autocomplete="off" class="pt-field flex-1 min-w-0" style="margin:0;" />
+          <button type="button" onclick="joinTeamByCode()" class="pt-act">เข้าร่วม</button>
         </div>
-        <div class="p-3 rounded-2xl text-[11px] leading-relaxed space-y-0.5" style="background: var(--surface-soft);">
-          <p class="font-extrabold">เมื่อเปิดใช้ เพื่อนในห้องจะเห็นเฉพาะ</p>
-          <p>• กะงานและเวลาเข้า–ออก · วันหยุด · วันลาพร้อมประเภทลา (เช่น ลาป่วย ลากิจ)</p>
-          <p class="font-extrabold pt-1.5">เพื่อนจะไม่เห็น</p>
-          <p>• โน้ตส่วนตัว · OT · เงินเดือน/เบี้ยเลี้ยง · เหตุผลและโควตาวันลา</p>
-          <p class="pt-1.5" style="color: var(--muted);">ใครมีรหัสห้องแล้วเข้าร่วมจะเห็นตารางของคุณ ปิดแชร์ได้ทุกเมื่อ</p>
-        </div>
-        <button type="button" onclick="enableTeamSharing()" class="w-full py-3 rounded-full text-xs font-bold text-white shadow-sm" style="background: var(--primary);">เปิดใช้ระบบทีม</button>
+        <p class="tm-or">หรือ</p>
+        <button type="button" onclick="enableTeamSharing()" class="pt-editbtn" style="width:100%; margin:0;">สร้างห้องเอง</button>
+        <p class="tm-note">คนในห้องจะเห็นกะงาน วันหยุด และประเภทวันลาของคุณ แต่ไม่เห็นโน้ต OT และเงินเดือน</p>
       </div>
 
-      <!-- ห้องของฉัน (กำลังแชร์) -->
-      <div id="teamRoomCard" class="hidden soft-card p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <h2 class="text-base font-extrabold">ตารางทีม & วันหยุดตรงกัน</h2>
-            <p id="teamSyncStatus" class="text-[10.5px]" style="color: var(--muted);">ยังไม่ได้ซิงค์</p>
-          </div>
-          <button type="button" onclick="syncTeamCloudRoom(true)" id="teamCloudSyncBtn" class="px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 shrink-0" style="background: var(--primary-light); color: var(--primary);">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            <span>ซิงค์</span>
-          </button>
-        </div>
-
-        <div class="p-3 rounded-2xl" style="background: var(--primary-light);">
-          <p class="text-[10.5px] font-bold" style="color: var(--muted);">รหัสห้องทีมของคุณ</p>
-          <p id="teamCodeDisplay" class="font-num text-base font-extrabold tracking-wider break-all" style="color: var(--primary);">—</p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="copyTeamShareInvite()" class="py-2.5 rounded-full text-xs font-bold text-white" style="background: var(--primary);">ชวนเพื่อน</button>
-          <button type="button" onclick="generateNewTeamCode()" class="py-2.5 rounded-full text-xs font-bold" style="background: var(--surface-soft); color: var(--ink);">ห้องใหม่</button>
-        </div>
-        <button type="button" onclick="stopTeamSharing()" class="w-full text-[11px] font-bold text-rose-600 py-1">หยุดแชร์และออกจากห้อง</button>
-      </div>
-
-      <!-- เข้าร่วมห้องเพื่อน -->
-      <div class="soft-card p-4 space-y-1.5">
-        <label class="block text-[10.5px] font-bold" style="color: var(--muted);">เข้าร่วมห้องของเพื่อน: วางรหัสห้อง (WW-XXXXXXXXXX) หรือลิงก์ที่เพื่อนส่งมา</label>
-        <div class="flex gap-2">
-          <input id="joinCodeInput" type="text" placeholder="วางรหัสห้องหรือลิงก์" autocomplete="off" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-black/10 text-xs font-bold bg-transparent" />
-          <button type="button" onclick="joinTeamByCode()" class="px-4 py-2 rounded-xl text-xs font-bold text-white shrink-0" style="background: var(--primary);">เข้าร่วม</button>
-        </div>
-      </div>
-
-      <div class="soft-card p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold">วันหยุดตรงกันทุกคนในทีมเดือนนี้</h3>
-          <span id="commonOffCount" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: #FDECE4; color: #9A3412;">0 วัน</span>
-        </div>
-        <div id="commonOffChips" class="flex flex-wrap gap-1.5"></div>
-      </div>
-
-      <div class="soft-card p-4 space-y-3">
+      <div id="teamRoomCard" class="soft-card p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-sm font-extrabold">ตารางสมาชิกในทีม</h3>
-            <p id="teamMemberCountSub" class="text-[10.5px]" style="color: var(--muted);">สมาชิก 1 คน</p>
+            <button type="button" id="teamSyncStatus" onclick="syncTeamCloudRoom(true)" class="text-[10.5px]" style="color: var(--muted); text-align:left;"></button>
           </div>
           <input id="teamCompareDate" type="date" onchange="renderTeam()" class="px-2.5 py-1 rounded-xl border border-black/10 text-xs font-num font-bold bg-white text-neutral-900" />
         </div>
         <div id="teamMembersList" class="space-y-2"></div>
+        <button type="button" id="teamInvite" onclick="copyTeamShareInvite()" class="tm-invite">+ ชวนเพื่อน <span id="teamCodeDisplay"></span></button>
       </div>
+      <button type="button" id="teamLeave" onclick="stopTeamSharing()" class="tm-leave">ออกจากห้อง</button>
     </section>
 
     <!-- ==================== TAB: PETS (ส่วนตัว) ==================== -->
@@ -2747,7 +2709,9 @@
     function renderTeam() {
       const sharing = Boolean(appState.teamSharing);
       document.getElementById('teamGateCard')?.classList.toggle('hidden', sharing);
-      document.getElementById('teamRoomCard')?.classList.toggle('hidden', !sharing);
+      // เพื่อนที่นำเข้าด้วยลิงก์แบบเก่ายังดูได้แม้ไม่ได้อยู่ในห้อง
+      document.getElementById('teamRoomCard')?.classList.toggle('hidden', !sharing && !Object.keys(appState.teamMembers || {}).length);
+      ['teamInvite', 'teamLeave'].forEach((id) => document.getElementById(id)?.classList.toggle('hidden', !sharing));
       const codeEl = document.getElementById('teamCodeDisplay');
       if (codeEl) codeEl.textContent = appState.teamCode || '—';
       const stEl = document.getElementById('teamSyncStatus');
@@ -2776,29 +2740,6 @@
           updatedAt: m.updatedAt
         }))
       ];
-
-      const subCountEl = document.getElementById('teamMemberCountSub');
-      if (subCountEl) subCountEl.textContent = `สมาชิกในทีม ${allMembers.length} คน`;
-
-      const ymPrefix = `${currentCalYear}-${pad2(currentCalMonth + 1)}`;
-      const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
-      const commonOffDays = [];
-      for (let d = 1; d <= daysInMonth; d++) {
-        const k = `${ymPrefix}-${pad2(d)}`;
-        const everyoneOff = allMembers.every((m) => m.entries[k] && !m.entries[k].isWork);
-        if (everyoneOff) {
-          commonOffDays.push(d);
-        }
-      }
-
-      const countEl = document.getElementById('commonOffCount');
-      if (countEl) countEl.textContent = `${commonOffDays.length} วัน`;
-      const chipsEl = document.getElementById('commonOffChips');
-      if (chipsEl) {
-        chipsEl.innerHTML = commonOffDays.length
-          ? commonOffDays.map((d) => `<span class="px-2.5 py-1 rounded-full text-[11px] font-num font-bold" style="background:#FDECE4; color:#9A3412;">วันที่ ${d}</span>`).join('')
-          : `<span class="text-xs" style="color:var(--muted);">${allMembers.length > 1 ? 'ยังไม่มีวันที่ทุกคนหยุดตรงกันในเดือนนี้' : 'เพิ่มเพื่อนเข้าทีมเพื่อดูวันหยุดตรงกัน'}</span>`;
-      }
 
       const membersEl = document.getElementById('teamMembersList');
       if (membersEl) {
@@ -2927,7 +2868,7 @@
 
     window.syncTeamCloudRoom = async function (notifyUser = false, force = false) {
       if (!appState.teamSharing) {
-        if (notifyUser) showToast('ยังไม่ได้เปิดใช้ระบบทีม');
+        if (notifyUser) showToast('ยังไม่ได้อยู่ในห้องทีม');
         return;
       }
       if (!SAFE_ROOM.test(String(appState.teamCode || ''))) return;
@@ -2986,7 +2927,8 @@
     };
 
     window.enableTeamSharing = function () {
-      if (!SAFE_ROOM.test(String(appState.teamCode || ''))) appState.teamCode = genRoomCode();
+      appState.teamCode = genRoomCode(); // ห้องใหม่เสมอ ไม่กลับเข้าห้องเก่าหรือห้องเพื่อนที่เพิ่งออกมา
+      appState.teamHidden = {};
       appState.teamSharing = true;
       saveState(appState);
       renderTeam();
@@ -2994,7 +2936,7 @@
     };
 
     window.stopTeamSharing = function () {
-      askConfirm('หยุดแชร์ตารางกับทีม?', 'ระบบจะลบตารางของคุณออกจากห้องนี้ เพื่อนจะไม่เห็นตารางของคุณอีก (ข้อมูลในเครื่องคุณไม่หาย)', 'หยุดแชร์', async () => {
+      askConfirm('ออกจากห้อง?', 'ระบบจะลบตารางของคุณออกจากห้องนี้ เพื่อนจะไม่เห็นตารางของคุณอีก ถ้าจะกลับเข้าห้องเดิมต้องใช้รหัสห้องนี้อีกครั้ง (ข้อมูลในเครื่องคุณไม่หาย)', 'ออกจากห้อง', async () => {
         await leaveCloudRoomQuiet();
         appState.teamSharing = false;
         const keep = {};
@@ -3003,23 +2945,7 @@
         saveState(appState);
         setTeamStatus('');
         renderTeam();
-        showToast('หยุดแชร์และออกจากห้องแล้ว');
-      });
-    };
-
-    window.generateNewTeamCode = function () {
-      askConfirm('สร้างห้องใหม่?', 'คุณจะออกจากห้องปัจจุบัน และต้องส่งรหัสห้องใหม่ให้เพื่อนอีกครั้ง', 'สร้างห้องใหม่', async () => {
-        const old = appState.teamCode;
-        if (appState.teamSharing) await leaveCloudRoomQuiet(old);
-        appState.teamCode = genRoomCode();
-        const keep = {};
-        Object.entries(appState.teamMembers || {}).forEach(([id, m]) => { if (m && m.manual) keep[id] = m; });
-        appState.teamMembers = keep;
-        appState.teamHidden = {};
-        saveState(appState);
-        renderTeam();
-        if (appState.teamSharing) syncTeamCloudRoom(true, true);
-        showToast('สร้างห้องทีมใหม่แล้ว');
+        showToast('ออกจากห้องแล้ว');
       });
     };
 
@@ -3038,7 +2964,7 @@
     };
 
     window.copyTeamShareInvite = async function () {
-      if (!appState.teamSharing) { showToast('เปิดใช้ระบบทีมก่อน'); return; }
+      if (!appState.teamSharing) { showToast('เข้าร่วมหรือสร้างห้องก่อน'); return; }
       const roomCode = appState.teamCode;
       const base = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
       const link = `${base}?room=${roomCode}`;
@@ -4463,7 +4389,7 @@
       const body = document.getElementById('petTabBody');
       if (body) {
         document.getElementById('petTabSync').innerHTML = sync;
-        document.getElementById('petTabView').innerHTML = [['pets', 'รายตัว'], ['rooms', 'ตารางห้อง'], ['today', `เข้า-ออก${petTodo(true) ? ` ${petTodo(true)}` : ''}`]].map(([k, l]) => `<button type="button" aria-pressed="${petView === k}" onclick="setPetView('${k}')">${l}</button>`).join('');
+        document.getElementById('petTabView').innerHTML = [['pets', 'รายตัว'], ['rooms', 'ตารางห้อง'], ['today', 'เข้า-ออก']].map(([k, l]) => `<button type="button" aria-pressed="${petView === k}" onclick="setPetView('${k}')">${l}</button>`).join('');
         if (petView === 'rooms' && petCache) {
           const x = document.getElementById('roomGrid')?.scrollLeft || 0;
           body.innerHTML = roomTable();
@@ -4579,14 +4505,13 @@
       return can ? `<button type="button" class="pt-tick${done ? ' done' : late ? ' late' : ''}" aria-pressed="${Boolean(done)}" data-pet="${esc(p.id)}" data-k="${esc(m.k)}" ${petDoing.has(p.id) ? 'disabled' : ''} onclick="petTick(this.dataset.pet, this.dataset.k)"><em>${done ? '✓' : ''}</em>${inner}${state}</button>`
         : `<div class="pt-tick${done ? ' done' : late ? ' late' : ''}">${inner}${state}</div>`;
     }
-    function petTodo(countOnly) {
+    function petTodo() {
       const t = todayKey();
       const here = petAll().filter((p) => p.status === 'in');
       const ins = petAll().filter((p) => (p.status === 'pending' || p.status === 'confirmed') && p.in <= t && p.out >= t);
       const outs = here.filter((p) => p.out <= t);
       const meds = here.flatMap((p) => p.meds.map((m) => [p, m])).sort((a, b) => (a[1].time || '99').localeCompare(b[1].time || '99'));
       const left = meds.filter(([, m]) => !petMedDone(m)).length;
-      if (countOnly) return ins.length + outs.length;
       const care = here.filter((p) => p.diet || p.close || p.allergy);
       const who = (list, note) => list.map((p) => `<div class="pt-job"><button type="button" class="pt-jobmain" data-pet="${esc(p.id)}" onclick="openPetDetail(this.dataset.pet)">${petFace(p, 44)}<span><b>${esc(p.pet)}</b><small>${esc(p.room)}</small><small${note(p)[1] ? ' class="pt-warn"' : ''}>${note(p)[0]}</small></span></button>${petActs(p).split('</button>')[0]}${petCan() ? '</button>' : ''}</div>`).join('');
       const part = (title, n, html) => `<h4 class="pt-group">${title} <span>${n}</span></h4>${html}`;
