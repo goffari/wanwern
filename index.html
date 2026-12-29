@@ -136,9 +136,30 @@
     .pt-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .pt-chip { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
     .pt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .pt-filters { display: flex; gap: 6px; margin-top: 12px; }
-    .pt-filters button { flex: 1; padding: 9px 2px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--surface-soft); color: var(--ink); }
-    .pt-filters button[aria-pressed="true"] { background: var(--primary); color: #fff; }
+    .pt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pt-group { margin: 18px 0 8px; font-size: 14px; font-weight: 800; }
+    .pt-group span { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .pt-card2 { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 8px 12px; border-radius: 20px; background: var(--surface-soft); text-align: center; min-width: 0; }
+    .pt-card2 b { margin-top: 5px; font-size: 14px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .pt-card2 small { font-size: 11.5px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
+    .pt-card2 .pt-warn { color: #BE123C; font-weight: 700; }
+    body.dark-mode .pt-card2 .pt-warn { color: #FDA4AF; }
+    .pt-state { margin-top: 3px; padding: 2px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; background: var(--surface); color: var(--muted); }
+    .pt-state.on { background: var(--primary-light); color: var(--primary); }
+    .pt-state.late { background: #FFE4E6; color: #9F1239; }
+    .pt-face { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; object-fit: cover; flex: none; line-height: 1; }
+    .pt-fold { margin-top: 14px; }
+    .pt-fold summary { cursor: pointer; font-size: 13px; font-weight: 700; padding: 8px 0; }
+    .pt-top { display: flex; gap: 14px; align-items: flex-start; }
+    .pt-top > div { flex: 1; min-width: 0; }
+    .pt-top h3 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+    .pt-top small { font-size: 12.5px; color: var(--muted); }
+    .pt-top .pt-x { width: 36px; height: 36px; border-radius: 99px; background: var(--surface-soft); flex: none; }
+    .pt-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 12px 14px; border-radius: 18px; background: var(--surface-soft); }
+    .pt-facts small { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .pt-facts p { margin: 0; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+    .pt-none { font-weight: 400; color: var(--muted); }
+    .pt-care { margin: 0; padding: 9px 12px; border-radius: 14px; background: #F9ECCB; color: #5C4506; font-size: 13px; font-weight: 700; }
     .pt-empty { text-align: center; font-size: 12px; color: var(--muted); padding: 24px 0; }
     .pt-alert { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: #FFE4E6; color: #9F1239; font-size: 13px; overflow-wrap: anywhere; }
     .pt-line { margin-top: 12px; }
@@ -541,7 +562,6 @@
           </span>
         </div>
         <p id="petTabSync" class="pt-sync" style="margin-top:2px;"></p>
-        <div id="petTabFilters" class="pt-filters"></div>
         <div id="petTabBody"></div>
       </div>
     </section>
@@ -4136,6 +4156,7 @@
     // เก็บแยกจาก appState โดยตั้งใจ จึงไม่ติดไปกับระบบทีมและไฟล์สำรอง JSON
     const PET_CFG_KEY = 'wanwern_pets_cfg_v1';
     const PET_CACHE_KEY = 'wanwern_pets_cache_v1';
+    const PET_PICS_KEY = 'wanwern_pets_pics_v1';
     const PET_URL_RE = /^https:\/\/script\.google\.com\/(a\/(macros\/)?[\w.-]+\/)?(macros\/)?s\/[\w-]+\/exec$/;
     const PET_STALE_MS = 30 * 60000;
     const PET_KIND = { board: ['ฝากเลี้ยง', '#DDEBFA', '#1E4E79'], ipd: ['แอดมิท', '#FDECE4', '#9A3412'] };
@@ -4147,7 +4168,9 @@
     let petBusy = false;
     let petLastTry = 0;
     let petError = '';
-    let petFilter = 'now';
+    let petPics = petRead(PET_PICS_KEY) || {};
+    const PET_FACE = { dog: ['🐶', '#DDEBFA'], cat: ['🐱', '#E9E2F7'], exo: ['🐰', '#DDEFE2'] };
+    const petOkPic = (d) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d || '');
 
     const petOn = () => Boolean(petCfg && petCfg.url && petCfg.key);
     const petAll = () => (petOn() && petCache && Array.isArray(petCache.pets) ? petCache.pets : []);
@@ -4158,6 +4181,7 @@
       return (Array.isArray(raw) ? raw : []).slice(0, 1000).filter((p) => p && p.id && p.pet && SAFE_DATE.test(p.in || '') && SAFE_DATE.test(p.out || '') && PET_STATUS[p.status]).map((p) => ({
         id: s(p.id, 60), pet: s(p.pet, 80), species: PET_SPECIES[p.species] ? p.species : 'exo', breed: s(p.breed, 80), weight: s(p.weight, 12),
         owner: s(p.owner, 80), room: s(p.room, 120), in: p.in, out: p.out, purpose: p.purpose === 'ipd' ? 'ipd' : 'board', status: p.status,
+        hn: s(p.hn, 40), sex: ['m', 'f'].includes(p.sex) ? p.sex : '', neuter: ['yes', 'no'].includes(p.neuter) ? p.neuter : '', symptom: s(p.symptom, 1000), vet: s(p.vet, 80), pic: s(p.pic, 40), items: s(p.items, 300),
         allergy: s(p.allergy, 500), diet: s(p.diet, 500), note: s(p.note, 2000), close: Boolean(p.close), urgent: Boolean(p.urgent),
         meds: (Array.isArray(p.meds) ? p.meds : []).slice(0, 60).map((m) => ({ time: /^\d{2}:\d{2}$/.test(m.time || '') ? m.time : '', text: s(m.text, 300), done: s(m.done, 10) }))
       }));
@@ -4192,18 +4216,32 @@
     }
     const petIsOld = () => Boolean(petError) || !petCache || Date.now() - petCache.at > PET_STALE_MS;
 
-    async function petFetch(cfg) {
+    async function petFetch(cfg, pics) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 30000);
       try {
         // ไม่ใส่ Content-Type เอง: ข้อความล้วนไม่ต้องขอสิทธิ์ข้ามเว็บก่อน ซึ่ง Apps Script ไม่รองรับ
-        const res = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ key: cfg.key }), signal: ctrl.signal, credentials: 'omit' });
+        const res = await fetch(cfg.url, { method: 'POST', body: JSON.stringify(pics ? { key: cfg.key, pics } : { key: cfg.key }), signal: ctrl.signal, credentials: 'omit' });
         const data = await res.json();
         if (!data || data.error || !data.ok) throw new Error(data && data.error === 'auth' ? 'auth' : 'sheet');
+        if (pics) return data.pics && typeof data.pics === 'object' ? data.pics : {};
         return { at: Date.now(), today: String(data.today || ''), pets: petCleanList(data.pets) };
       } finally {
         clearTimeout(timer);
       }
+    }
+    // ดึงเฉพาะรูปที่ยังไม่มีหรือเปลี่ยนรุ่น แล้วเก็บไว้ในเครื่อง
+    async function petLoadPics(cfg) {
+      const live = new Set(petAll().map((p) => p.id));
+      Object.keys(petPics).forEach((id) => { if (!live.has(id)) delete petPics[id]; });
+      const need = petAll().filter((p) => p.pic && petPics[p.id]?.v !== p.pic).map((p) => p.id);
+      for (let i = 0; i < need.length; i += 20) {
+        const got = await petFetch(cfg, need.slice(i, i + 20));
+        if (petCfg !== cfg) return;
+        Object.entries(got).forEach(([id, x]) => { if (live.has(id) && x && petOkPic(x.d) && x.d.length <= 60000) petPics[id] = { v: String(x.v), d: x.d }; });
+        renderPets();
+      }
+      try { localStorage.setItem(PET_PICS_KEY, JSON.stringify(petPics)); } catch (_) {} // เต็มก็แค่โหลดใหม่ครั้งหน้า
     }
     function petErrText(e) {
       const c = String((e && e.message) || '');
@@ -4226,6 +4264,7 @@
         petError = '';
         try { localStorage.setItem(PET_CACHE_KEY, JSON.stringify(fresh)); } catch (_) {}
         if (notify) showToast('อัปเดตข้อมูลสัตว์แล้ว');
+        petLoadPics(cfg).catch(() => {});
       } catch (e) {
         if (petCfg !== cfg) return;
         petError = petErrText(e);
@@ -4238,6 +4277,25 @@
     };
 
     const petChip = (t, bg, fg) => `<span class="pt-chip" style="background:${bg};color:${fg};">${t}</span>`;
+    function petFace(p, size) {
+      const d = p.pic && petPics[p.id]?.d;
+      const [face, bg] = PET_FACE[p.species];
+      const box = `width:${size}px;height:${size}px;`;
+      return petOkPic(d) ? `<img class="pt-face" style="${box}" src="${d}" alt="" />` : `<span class="pt-face" style="${box}background:${bg};font-size:${Math.round(size * 0.54)}px;" aria-hidden="true">${face}</span>`;
+    }
+    function petCard(p) {
+      const t = todayKey();
+      const late = p.status === 'in' && p.out < t;
+      const state = late ? 'เลยกำหนดกลับ' : p.status === 'in' ? (p.out === t ? 'กลับวันนี้' : 'พักอยู่') : p.status === 'out' ? 'กลับแล้ว' : p.in > t ? `เข้า ${petShort(p.in)}` : 'รอเช็คอิน';
+      return `
+        <button type="button" class="pt-card2" data-pet="${esc(p.id)}" onclick="openPetDetail(this.dataset.pet)">
+          ${petFace(p, 72)}
+          <b>${esc(p.pet)}</b>
+          <small>${esc(p.room || 'ไม่ระบุห้อง')}</small>
+          <span class="pt-state${late ? ' late' : p.status === 'in' ? ' on' : ''}">${state}</span>
+          ${p.allergy || p.urgent ? `<small class="pt-warn">${[p.urgent && 'เคสด่วน', p.allergy && 'มีข้อห้าม/แพ้'].filter(Boolean).join(' · ')}</small>` : ''}
+        </button>`;
+    }
     function petRow(p) {
       const [kind, bg, fg] = PET_KIND[p.purpose];
       const late = p.status === 'in' && p.out < todayKey();
@@ -4301,22 +4359,20 @@
 
       const body = document.getElementById('petTabBody');
       if (body) {
-        const sets = {
-          now: ['พักอยู่', here], soon: ['รอเข้า', all.filter((p) => (p.status === 'pending' || p.status === 'confirmed') && p.out >= t)],
-          med: ['ยา', null], past: ['กลับแล้ว', all.filter((p) => p.status === 'out').sort((a, b) => b.out.localeCompare(a.out))]
-        };
-        const list = petFilter === 'med' ? null : sets[petFilter][1].slice();
-        if (list && petFilter === 'now') list.sort((a, b) => (b.purpose === 'ipd') - (a.purpose === 'ipd') || a.room.localeCompare(b.room, 'th'));
-        if (list && petFilter === 'soon') list.sort((a, b) => a.in.localeCompare(b.in));
         document.getElementById('petTabSync').innerHTML = sync;
-        document.getElementById('petTabFilters').innerHTML = Object.entries(sets).map(([k, [label, l]]) =>
-          `<button type="button" aria-pressed="${k === petFilter}" onclick="setPetFilter('${k}')">${label} ${l ? l.length : meds.length}</button>`).join('');
-        body.innerHTML = petFilter === 'med'
-          ? (meds.length ? meds.map(medRow).join('') : '<p class="pt-empty">ไม่มียา/หัตถการที่ค้างติ๊กวันนี้</p>')
-          : (list.length ? list.map(petRow).join('') : `<p class="pt-empty">${petCache ? 'ไม่มีรายการ' : 'ยังไม่มีข้อมูล'}</p>`);
+        const open = new Set([...body.querySelectorAll('details[open]')].map((d) => d.dataset.k));
+        const order = (a, b) => (b.status === 'in') - (a.status === 'in') || a.in.localeCompare(b.in) || a.room.localeCompare(b.room, 'th');
+        const current = all.filter((p) => p.status === 'in' || ((p.status === 'pending' || p.status === 'confirmed') && p.out >= t)).sort(order);
+        const gone = all.filter((p) => p.status === 'out').sort((a, b) => b.out.localeCompare(a.out));
+        const group = (title, list) => `<h4 class="pt-group">${title} <span>${list.length} ตัว</span></h4>${list.length ? `<div class="pt-grid">${list.map(petCard).join('')}</div>` : '<p class="pt-empty">ไม่มีรายการ</p>'}`;
+        const fold = (k, title, inner) => `<details class="pt-fold" data-k="${k}"${open.has(k) ? ' open' : ''}><summary>${title}</summary>${inner}</details>`;
+        body.innerHTML = !petCache ? '<p class="pt-empty">ยังไม่มีข้อมูล</p>'
+          : (meds.length ? fold('med', `ยา/หัตถการที่ยังไม่ติ๊กวันนี้ ${meds.length} รายการ`, meds.map(medRow).join('')) : '')
+          + group('แอดมิท (Admit)', current.filter((p) => p.purpose === 'ipd'))
+          + group('ฝากเลี้ยง', current.filter((p) => p.purpose === 'board'))
+          + (gone.length ? fold('gone', `กลับแล้ว ${gone.length} ตัว`, `<div class="pt-grid">${gone.map(petCard).join('')}</div>`) : '');
       }
     }
-    window.setPetFilter = function (k) { petFilter = k; renderPets(); };
 
     window.openPetDetail = function (id) {
       const p = petAll().find((x) => x.id === id);
@@ -4324,18 +4380,28 @@
       const [kind, bg, fg] = PET_KIND[p.purpose];
       const line = (k, v) => (v ? `<div class="pt-line"><small>${k}</small><p>${esc(v)}</p></div>` : '');
       const meds = p.meds.slice().sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
-      document.getElementById('petDetailBody').innerHTML = `
-        <div class="pt-head"><h3 style="font-size:18px;">${esc(p.pet)}</h3><button type="button" class="pt-x" aria-label="ปิด" onclick="closeModal('modal-pet')">✕</button></div>
-        <div class="pt-chips">${petChip(kind, bg, fg)}${petChip(PET_STATUS[p.status], 'var(--surface-soft)', 'var(--ink)')}${p.urgent ? petChip('เคสด่วน', '#FFE4E6', '#9F1239') : ''}${p.close ? petChip('ดูแลใกล้ชิด', '#F9ECCB', '#6E530B') : ''}</div>
+      const fact = (k, v) => `<div><small>${k}</small><p>${v ? esc(v) : '<span class="pt-none">ยังไม่ระบุ</span>'}</p></div>`;
+      const days = Math.max(1, Math.round((Date.parse(p.out) - Date.parse(p.in)) / 864e5));
+      const box = document.getElementById('petDetailBody');
+      box.innerHTML = `
+        <div class="pt-top">${petFace(p, 84)}
+          <div><h3>${esc(p.pet)}</h3><small>HN ${p.hn ? esc(p.hn) : 'ยังไม่ระบุ'}</small>
+            <div class="pt-chips">${petChip(kind, bg, fg)}${petChip(PET_STATUS[p.status], 'var(--surface-soft)', 'var(--ink)')}${p.urgent ? petChip('เคสด่วน', '#FFE4E6', '#9F1239') : ''}</div></div>
+          <button type="button" class="pt-x" aria-label="ปิด" onclick="closeModal('modal-pet')">✕</button></div>
         ${p.allergy ? `<p class="pt-alert"><b>แพ้/ห้ามให้:</b> ${esc(p.allergy)}</p>` : ''}
-        ${line('ห้อง/กรง', p.room)}
-        ${line('วันเข้า – วันรับกลับ', `${petShort(p.in)} – ${petShort(p.out)}`)}
-        ${line('สัตว์', [PET_SPECIES[p.species], p.breed, p.weight && `${p.weight} กก.`].filter(Boolean).join(' · '))}
-        ${line('เจ้าของ', p.owner)}
-        ${line('อาการ/หมายเหตุ', p.note)}
-        ${line('อาหาร', p.diet)}
-        ${meds.length ? `<div class="pt-line"><small>ยา/หัตถการ (ทุกวันที่พัก)</small>${meds.map((m) => `<p class="pt-dose"><b>${m.time || '–'}</b><span>${esc(m.text)}</span>${p.status === 'in' ? `<i class="${petMedDone(m) ? 'ok' : ''}">${petMedDone(m) ? 'ให้แล้ว ' + esc(petMedDone(m)) : 'ยังไม่ติ๊ก'}</i>` : ''}</p>`).join('')}</div>` : ''}
-        <p class="pt-sync">${esc(petSyncText())} · แก้ข้อมูลหรือติ๊กให้ยาได้ที่ตารางห้องพัก</p>`;
+        <h4 class="pt-group">ข้อมูลสัตว์</h4>
+        <div class="pt-facts">${fact('ชนิดสัตว์', PET_SPECIES[p.species])}${fact('สายพันธุ์', p.breed)}${fact('เพศ', { m: 'ผู้', f: 'เมีย' }[p.sex])}${fact('ทำหมัน', { yes: 'ทำหมันแล้ว', no: 'ยังไม่ทำหมัน' }[p.neuter])}${fact('น้ำหนัก', p.weight && `${p.weight} กก.`)}${fact('เจ้าของ', p.owner)}</div>
+        <h4 class="pt-group">การเข้าพัก</h4>
+        <div class="pt-facts">${fact(p.purpose === 'ipd' ? 'วันที่แอดมิท' : 'วันที่ฝาก', petShort(p.in))}${fact('วันที่รับกลับ', petShort(p.out))}${fact('ห้อง/กรง', p.room)}${fact('ระยะเวลา', `${days} คืน`)}${fact('สัตวแพทย์เจ้าของเคส', p.vet)}</div>
+        ${line('อาการ', p.symptom)}
+        ${line('หมายเหตุ', p.note)}
+        <h4 class="pt-group">การดูแล</h4>
+        ${p.close ? '<p class="pt-care">ต้องดูแลใกล้ชิด</p>' : ''}
+        ${line('การให้อาหาร', p.diet || 'ยังไม่ระบุ')}
+        ${meds.length ? `<div class="pt-line"><small>ยา/หัตถการ (ทุกวันที่พัก)</small>${meds.map((m) => `<p class="pt-dose"><b>${m.time || '–'}</b><span>${esc(m.text)}</span>${p.status === 'in' ? `<i class="${petMedDone(m) ? 'ok' : ''}">${petMedDone(m) ? 'ให้แล้ว ' + esc(petMedDone(m)) : 'ยังไม่ติ๊ก'}</i>` : ''}</p>`).join('')}</div>` : line('ยา/หัตถการ', 'ไม่มีรายการ')}
+        ${line('ของที่นำมาด้วย', p.items)}
+        <p class="pt-sync">${esc(petSyncText())} · แก้ข้อมูล ใส่รูป หรือติ๊กให้ยาได้ที่ตารางห้องพัก</p>`;
+      box.scrollTop = 0;
       openModal('modal-pet');
     };
 
@@ -4363,6 +4429,7 @@
         renderAll();
         switchTab('pets');
         showToast(`เชื่อมต่อแล้ว พบ ${fresh.pets.length} คิว`);
+        petLoadPics(cfg).catch(() => {});
       } catch (e) {
         const t = petErrText(e);
         msg.textContent = t === 'เชื่อมต่อไม่ได้' ? 'เชื่อมต่อไม่ได้ ตรวจว่าตอน Deploy เลือก Who has access เป็น Anyone' : t;
@@ -4371,7 +4438,8 @@
       }
     };
     function forgetPets() {
-      petCfg = null; petCache = null; petError = '';
+      petCfg = null; petCache = null; petError = ''; petPics = {};
+      localStorage.removeItem(PET_PICS_KEY);
       localStorage.removeItem(PET_CFG_KEY);
       localStorage.removeItem(PET_CACHE_KEY);
     }
