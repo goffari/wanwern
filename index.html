@@ -1347,7 +1347,7 @@
       <div class="pt-two"><label class="pt-line" style="display:block;"><small>HN</small><input id="pe-hn" class="pt-field" type="text" autocomplete="off" maxlength="40" autocapitalize="off" oninput="petIdInput('hn')" /></label><label class="pt-line" style="display:block;"><small>ชื่อสัตว์</small><input id="pe-pet" class="pt-field" type="text" autocomplete="off" maxlength="80" oninput="petIdInput('pet')" /></label></div>
       <p id="peDup" role="status" class="pt-dup hidden"></p>
       <div id="peFound" role="status"></div>
-      <div class="pt-two"><label class="pt-line" style="display:block;"><small>ชนิดสัตว์</small><select id="pe-species" class="pt-field"><option value="cat">แมว</option><option value="dog">สุนัข</option><option value="exo">สัตว์พิเศษ</option></select></label><label class="pt-line" style="display:block;"><small>ประเภทการเข้าพัก</small><select id="pe-purpose" class="pt-field"><option value="board">ฝากเลี้ยง</option><option value="ipd">แอดมิท</option></select></label></div>
+      <div class="pt-two"><label class="pt-line" style="display:block;"><small>ชนิดสัตว์</small><select id="pe-species" class="pt-field" onchange="petEditFace()"><option value="cat">แมว</option><option value="dog">สุนัข</option><option value="exo">สัตว์พิเศษ</option></select></label><label class="pt-line" style="display:block;"><small>ประเภทการเข้าพัก</small><select id="pe-purpose" class="pt-field"><option value="board">ฝากเลี้ยง</option><option value="ipd">แอดมิท</option></select></label></div>
       <div id="peStay"><div class="pt-two"><label class="pt-line" style="display:block;"><small>วันที่เช็คอิน</small><input id="pe-in" class="pt-field" type="date" onchange="petDates('in')" /></label><label class="pt-line" style="display:block;"><small>วันที่เช็คเอาท์</small><input id="pe-out" class="pt-field" type="date" onchange="petDates('out')" /></label></div>
         <label class="pt-line" style="display:block;"><small>ห้อง/กรง (ว่างตามช่วงวันที่เลือก)</small><select id="pe-room" class="pt-field" onchange="petEdit.force = false"></select></label>
         <div class="pe-new"><label class="pt-line" style="display:block;"><small>สถานะ</small><select id="pe-status" onchange="petEdit.statusSet = true" class="pt-field"><option value="in">เข้าพักแล้ว</option><option value="confirmed">จองไว้ ยังไม่เข้า</option><option value="pending">รอเจ้าของยืนยัน</option></select></label></div></div>
@@ -4769,10 +4769,11 @@
         im.src = url;
       });
     }
+    window.petEditFace = petEditFace;
     function petEditFace() {
       const { base, pic } = petEdit;
       const has = pic === undefined ? Boolean(base.pic) : Boolean(pic);
-      document.getElementById('peFace').innerHTML = pic ? `<img class="pt-face" style="width:84px;height:84px;" src="${pic}" alt="" />` : petFace(pic === '' ? { ...base, pic: '' } : base, 84);
+      document.getElementById('peFace').innerHTML = pic ? `<img class="pt-face" style="width:84px;height:84px;" src="${pic}" alt="" />` : petFace({ ...base, species: petEl('species').value, ...(pic === '' ? { pic: '' } : {}) }, 84);
       document.getElementById('pePicText').textContent = has ? 'เปลี่ยนรูป' : 'ใส่รูป';
       document.getElementById('peNoPic').classList.toggle('hidden', !has);
     }
@@ -4862,6 +4863,7 @@
       if (which === 'hn' && petEdit.picked && hnKey(petEdit.picked.hn) !== hnKey(petEl('hn').value)) { // เปลี่ยน HN: ถอนค่าที่เติมให้ กันข้อมูลตัวเก่าค้าง
         Object.entries(petEdit.picked.filled).forEach(([k, v]) => { if (petEl(k).value === v) petEl(k).value = k === 'species' ? petEdit.base.species : ''; });
         petEdit.picked = null;
+        petEditFace();
       }
       petDupCheck();
       clearTimeout(petLookTimer);
@@ -4900,6 +4902,7 @@
       });
       petEl('hn').value = x.hn;
       petEdit.picked = { hn: x.hn, filled };
+      petEditFace();
       petEdit.hnok = petEdit.dupok = false;
       petDupCheck();
       const bits = [PET_SPECIES[x.species], x.breed, { m: 'ผู้', f: 'เมีย' }[x.sex], { yes: 'ทำหมันแล้ว', no: 'ยังไม่ทำหมัน' }[x.neuter], x.owner && 'เจ้าของ ' + x.owner, x.vet].filter(Boolean).join(' · ');
