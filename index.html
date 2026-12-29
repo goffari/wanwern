@@ -149,6 +149,10 @@
     .pt-dose i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .pt-dose i.ok { color: var(--primary); }
     .pt-cal { position: absolute; top: 2px; left: 3px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 99px; background: #1E4E79; color: #fff; font-size: 9px; font-weight: 800; line-height: 14px; text-align: center; }
+    .pt-pick { flex-direction: column; gap: 2px; padding: 14px; }
+    .pt-pick b { font-size: 14px; }
+    .pt-pick small { font-size: 12px; color: var(--muted); }
+    .pt-line.hidden { display: none; }
     .pt-field { width: 100%; margin-top: 4px; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(128, 128, 128, 0.35); background: transparent; color: var(--ink); font-size: 14px; user-select: text; -webkit-user-select: text; }
   </style>
 </head>
@@ -178,6 +182,7 @@
           <h1 class="text-2xl font-extrabold tracking-tight" style="color: var(--primary);">วันเวร · WanWern</h1>
           <p class="text-sm font-bold mt-0.5">ตั้งค่าเริ่มต้นใช้งาน</p>
           <p class="text-[11px]" style="color: var(--muted);">เลือกภาษา โทนสีพาสเทล และรูปแบบสายงานของคุณ</p>
+          <button type="button" onclick="openAccount('login')" class="text-xs font-bold" style="color: var(--primary); padding: 10px 12px; text-decoration: underline;">เคยใช้แล้ว? เข้าสู่ระบบเพื่อดึงข้อมูลเดิม</button>
         </div>
       </div>
 
@@ -556,6 +561,9 @@
         <button type="button" onclick="openProfileModal()" class="px-3 py-1.5 rounded-full text-xs font-bold" style="background: var(--primary-light); color: var(--primary);">แก้ไขโปรไฟล์</button>
       </div>
 
+      <!-- บัญชีและการซิงค์ -->
+      <div id="accountCard" class="soft-card pt-card"></div>
+
       <!-- Quick Tools Grid -->
       <div class="grid grid-cols-2 gap-3">
         <button type="button" onclick="openOtModal()" class="soft-card p-4 text-left space-y-1.5 active:scale-[0.98] transition">
@@ -672,7 +680,7 @@
       <div class="soft-card p-4 space-y-2.5">
         <h3 class="text-sm font-extrabold">สำรอง & กู้คืนข้อมูล (JSON)</h3>
         <p class="text-[11.5px] leading-relaxed" style="color: var(--muted);">
-          ข้อมูลทั้งหมดเก็บในเครื่องนี้เท่านั้น ควรส่งออกไฟล์สำรองเก็บไว้เป็นระยะ (ไม่รวมตารางเพื่อนในทีม) เมื่อนำเข้า ข้อมูลปัจจุบันจะถูกแทนที่
+          ไฟล์สำรองเก็บข้อมูลของเครื่องนี้ ณ ตอนที่ส่งออก ถ้าไม่ได้เข้าสู่ระบบ ข้อมูลจะอยู่ในเครื่องนี้เท่านั้น ควรส่งออกเก็บไว้เป็นระยะ (ไม่รวมตารางเพื่อนในทีม) เมื่อนำเข้า ข้อมูลปัจจุบันจะถูกแทนที่
         </p>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="exportBackupJson()" class="py-2.5 rounded-full text-xs font-bold text-white shadow-sm" style="background: var(--primary);">ส่งออก JSON</button>
@@ -1260,8 +1268,40 @@
     </div>
   </div>
 
+  <!-- บัญชี -->
+  <div id="modal-account" onclick="closeModal('modal-account')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center" style="z-index:80;">
+    <form onclick="event.stopPropagation()" onsubmit="submitAccount(event)" novalidate class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 max-h-[90vh] overflow-y-auto" style="background: var(--surface);">
+      <div class="pt-head"><h3 id="accTitle" style="font-size:18px;"></h3><button type="button" class="pt-x" aria-label="ปิด" onclick="closeModal('modal-account')">✕</button></div>
+      <label class="pt-line" style="display:block;"><small>อีเมล</small><input id="accEmail" class="pt-field" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" /></label>
+      <label id="accPassWrap" class="pt-line"><small id="accPassHint">รหัสผ่าน</small><input id="accPass" class="pt-field" type="password" /></label>
+      <p id="accPrivacy" class="pt-sync">สิ่งที่เก็บในบัญชี: ตารางเวร วันลา โน้ต งานที่ต้องทำ รูปโปรไฟล์ และเงินเดือนถ้ากรอกไว้ ผู้ใช้คนอื่นเปิดดูไม่ได้ แต่ผู้ดูแลฐานข้อมูลเข้าถึงได้ ข้อมูลสัตว์ไม่ถูกเก็บในบัญชี</p>
+      <p id="accMsg" role="status" class="pt-sub"></p>
+      <button id="accSubmit" type="submit" class="w-full py-3 rounded-full text-xs font-bold text-white shadow-sm" style="background: var(--primary);"></button>
+      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:6px;">
+        <button id="accSwap" type="button" class="text-xs font-bold" style="color: var(--primary); padding:10px 4px;"></button>
+        <button id="accForgot" type="button" onclick="openAccount('forgot')" class="text-xs font-bold" style="color: var(--muted); padding:10px 4px;">ลืมรหัสผ่าน</button>
+      </div>
+    </form>
+  </div>
+  <div id="modal-accpick" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center" style="z-index:85;">
+    <div role="dialog" aria-label="เลือกข้อมูล" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8 max-h-[90vh] overflow-y-auto" style="background: var(--surface);">
+      <h3 style="font-size:18px; font-weight:800; margin:0;">ข้อมูลสองที่ไม่ตรงกัน</h3>
+      <p class="pt-sync" style="margin-top:4px;">เลือกชุดที่จะใช้ต่อ อีกชุดจะถูกแทนที่</p>
+      <button type="button" id="accPickCloud" class="pt-row pt-pick"></button>
+      <button type="button" id="accPickLocal" class="pt-row pt-pick"></button>
+      <button type="button" id="accPickLater" class="w-full text-xs font-bold" style="color: var(--muted); padding:14px;">ยังไม่เลือกตอนนี้</button>
+    </div>
+  </div>
+  <div id="modal-accout" onclick="closeModal('modal-accout')" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center">
+    <div onclick="event.stopPropagation()" class="sheet-animate w-full max-w-md rounded-t-[30px] p-5 pb-8" style="background: var(--surface);">
+      <div class="pt-head"><h3 style="font-size:18px;">ออกจากระบบ</h3><button type="button" class="pt-x" aria-label="ปิด" onclick="closeModal('modal-accout')">✕</button></div>
+      <button type="button" onclick="signOutAccount(false)" class="pt-row pt-pick"><b>ออก แต่เก็บข้อมูลไว้ในเครื่องนี้</b><small>สำหรับเครื่องของตัวเอง</small></button>
+      <button type="button" onclick="signOutAccount(true)" class="pt-row pt-pick"><b>ออก และล้างข้อมูลในเครื่องนี้</b><small>สำหรับเครื่องที่ใช้ร่วมกับคนอื่น ข้อมูลในบัญชีไม่หาย</small></button>
+    </div>
+  </div>
+
   <!-- Toast Notification Banner -->
-  <div id="wanwernToast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full text-xs font-bold text-white shadow-lg transition" style="background: var(--primary);"></div>
+  <div id="wanwernToast" style="z-index:90; background: var(--primary);" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full text-xs font-bold text-white shadow-lg transition"></div>
 
   <script>
     const STORAGE_KEY = 'wanwern_state_v1';
@@ -1449,6 +1489,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
       } catch (err) {}
       try { scheduleTeamPush(); } catch (_) {}
+      try { scheduleAccountSync(); } catch (_) {}
     }
 
     function randomChars(n, alphabet) {
@@ -3501,6 +3542,7 @@
 
     window.executeResetAllData = function () {
       if (appState.teamSharing) leaveCloudRoomQuiet();
+      accForget(); // ออกจากบัญชีก่อน เพื่อไม่ให้การล้างเครื่องไปลบข้อมูลในบัญชี
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(LEAVE_HOURS_KEY);
       localStorage.removeItem('wanwern_client_secret_v1');
@@ -3971,6 +4013,7 @@
       try {
         localStorage.setItem(LEAVE_HOURS_KEY, JSON.stringify(cfg));
       } catch (err) {}
+      try { scheduleAccountSync(); } catch (_) {}
     }
 
     function getTypeDefaults(typeKey) {
@@ -4347,12 +4390,369 @@
       openPetSetup();
     }
 
+    // ===================== ACCOUNT & SYNC (Supabase Auth) =====================
+    // ข้อมูลในเครื่องเป็นตัวหลักเสมอ บัญชีเป็นตัวซิงค์: ไม่ล็อกอินก็ใช้แอปได้เหมือนเดิม
+    const ACC_SESSION_KEY = 'wanwern_session_v1';
+    const ACC_META_KEY = 'wanwern_sync_v1';
+    const ACC_KEEP_KEY = 'wanwern_pre_sync_v1';
+    const accRead = (k) => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (_) { return null; } };
+    const accWrite = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    let accTimer = null;
+    let accBusy = false;
+    let accAgain = false;
+    let accPaused = false; // ผู้ใช้กด "ยังไม่เลือก": ไม่ถามซ้ำเองจนกว่าจะกดซิงค์
+    let accStatus = '';
+    let accMode = 'login';
+    let accRecoveryToken = '';
+    const accSession = () => { const s = accRead(ACC_SESSION_KEY); return s && s.refresh && s.uid ? s : null; };
+
+    // เรียงคีย์ให้คงที่ก่อนเทียบ เพราะฐานข้อมูลคืนลำดับคีย์ไม่เหมือนที่ส่งไป
+    function accStable(v) {
+      if (Array.isArray(v)) return '[' + v.map((x) => (x === undefined ? 'null' : accStable(x))).join(',') + ']';
+      if (v && typeof v === 'object') return '{' + Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => JSON.stringify(k) + ':' + accStable(v[k])).join(',') + '}';
+      return JSON.stringify(v === undefined ? null : v);
+    }
+    function accHash(str) {
+      let a = 0xdeadbeef, b = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+      return (a >>> 0).toString(36) + '-' + (b >>> 0).toString(36) + '-' + str.length;
+    }
+    function accSnapshot() {
+      const { teamMembers, ...mine } = appState;
+      return JSON.parse(JSON.stringify({ v: 1, state: mine, leave: readLeaveHoursConfig(), member: { id: getMemberClientId(), secret: getMemberSecret() } }));
+    }
+    const accHasLocal = () => Boolean(appState.onboarded) && (Object.keys(appState.entries || {}).length > 0 || appState.todos.length > 0 || appState.deadlines.length > 0);
+
+    function accError(code, status) { const e = new Error(code || 'http_' + status); e.code = code || 'http_' + status; e.status = status; return e; }
+    async function accCall(path, { method = 'GET', body, token, prefer } = {}) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
+      try {
+        const headers = { apikey: WW_CLOUD.key };
+        if (body !== undefined) headers['Content-Type'] = 'application/json';
+        if (token) headers.Authorization = 'Bearer ' + token;
+        if (prefer) headers.Prefer = prefer;
+        const res = await fetch(WW_CLOUD.url + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctrl.signal });
+        const txt = await res.text();
+        let data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (_) {}
+        if (!res.ok) throw accError(data && (data.error_code || data.code || data.error), res.status);
+        return data;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    function accSaveSession(d) {
+      const s = { access: d.access_token, refresh: d.refresh_token, exp: Date.now() + (Number(d.expires_in) || 3600) * 1000, uid: d.user.id, email: d.user.email || '' };
+      accWrite(ACC_SESSION_KEY, s);
+      return s;
+    }
+    async function accToken() {
+      const s = accSession();
+      if (!s) throw accError('signed_out', 401);
+      if (s.exp - Date.now() > 60000) return s;
+      try {
+        return accSaveSession(await accCall('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh } }));
+      } catch (e) {
+        if (e.status === 400 || e.status === 401 || e.status === 403) {
+          localStorage.removeItem(ACC_SESSION_KEY); // เก็บ meta ไว้ เพื่อให้ล็อกอินใหม่แล้วซิงค์ต่อได้
+          throw accError('session_ended', 401);
+        }
+        throw e;
+      }
+    }
+
+    function accApply(remote, rev, uid) {
+      const state = sanitizeImportedState(remote && remote.state);
+      if (!state) throw accError('bad_data', 0);
+      const leave = sanitizeImportedLeaveCfg(remote.leave);
+      const m = remote.member || {};
+      const validMember = SAFE_ID.test(String(m.id || '')) && /^[a-z0-9]{16,64}$/.test(String(m.secret || ''));
+      const room = String(remote.state.teamCode || '');
+      if (accHasLocal()) {
+        try { accWrite(ACC_KEEP_KEY, { at: Date.now(), state: localStorage.getItem(STORAGE_KEY), leave: localStorage.getItem(LEAVE_HOURS_KEY) }); } catch (_) {}
+      }
+      // เครื่องนี้เคยแชร์ห้องในชื่ออื่น: ออกก่อน จะได้ไม่มีชื่อซ้ำค้างในห้อง
+      if (appState.teamSharing && (!validMember || m.id !== getMemberClientId())) leaveCloudRoomQuiet();
+      if (validMember) {
+        localStorage.setItem('wanwern_client_id_v1', m.id);
+        localStorage.setItem('wanwern_client_secret_v1', m.secret);
+      }
+      state.teamSharing = Boolean(remote.state.teamSharing) && validMember && SAFE_ROOM.test(room);
+      Object.keys(remote.state.teamHidden || {}).slice(0, 100).forEach((k) => { if (SAFE_ID.test(k)) state.teamHidden[k] = true; });
+      if (state.teamSharing && room === appState.teamCode) state.teamMembers = appState.teamMembers || {};
+      appState = state;
+      localStorage.setItem(LEAVE_HOURS_KEY, JSON.stringify(leave));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      accWrite(ACC_META_KEY, { uid, rev, hash: accHash(accStable(accSnapshot())), at: Date.now() });
+      document.getElementById('onboardingScreen')?.classList.add('hidden');
+      applyIndustryPresets(appState.industryKey);
+      applyAppearanceSettings();
+      renderAll();
+    }
+
+    function accAskSide(row) {
+      return new Promise((done) => {
+        const count = (e) => Object.keys(e || {}).length;
+        const when = new Date(row.updated_at);
+        document.getElementById('accPickCloud').innerHTML = `<b>ใช้ข้อมูลในบัญชี</b><small>ลงเวรไว้ ${count(row.data?.state?.entries)} วัน · แก้ล่าสุด ${when.getDate()} ${THAI_MONTHS[when.getMonth()]} ${pad2(when.getHours())}:${pad2(when.getMinutes())}</small>`;
+        document.getElementById('accPickLocal').innerHTML = `<b>ใช้ข้อมูลในเครื่องนี้</b><small>ลงเวรไว้ ${count(appState.entries)} วัน · จะแทนที่ข้อมูลในบัญชี</small>`;
+        const pick = (v) => () => { closeModal('modal-accpick'); done(v); };
+        document.getElementById('accPickCloud').onclick = pick('cloud');
+        document.getElementById('accPickLocal').onclick = pick('local');
+        document.getElementById('accPickLater').onclick = pick('later');
+        openModal('modal-accpick');
+      });
+    }
+
+    async function accSyncOnce() {
+      const s = await accToken();
+      const base = `/rest/v1/ww_accounts?user_id=eq.${s.uid}`;
+      const head = (await accCall(`${base}&select=rev`, { token: s.access }))[0];
+      const saved = accRead(ACC_META_KEY);
+      const meta = saved && saved.uid === s.uid ? saved : null;
+      const snap = accSnapshot();
+      const hash = accHash(accStable(snap));
+      const dirty = !meta || meta.hash !== hash;
+      const done = (rev) => accWrite(ACC_META_KEY, { uid: s.uid, rev, hash, at: Date.now() });
+
+      if (!head) {
+        if (!appState.onboarded) return 'empty';
+        const row = (await accCall('/rest/v1/ww_accounts?select=rev', { method: 'POST', token: s.access, prefer: 'return=representation', body: { data: snap } }))[0];
+        done(row.rev);
+        return 'ok';
+      }
+      let baseRev = head.rev;
+      if (!meta || meta.rev !== head.rev) {
+        const row = (await accCall(`${base}&select=rev,updated_at,data`, { token: s.access }))[0];
+        if (!row) throw accError('changed', 409);
+        baseRev = row.rev;
+        if (accHash(accStable(row.data)) === hash) { done(row.rev); return 'ok'; }
+        const mustAsk = meta ? dirty : accHasLocal();
+        const side = mustAsk ? await accAskSide(row) : 'cloud';
+        if (side === 'later') return 'later';
+        if (accSession()?.uid !== s.uid) return 'later';
+        if (side === 'cloud') { accApply(row.data, row.rev, s.uid); return 'pulled'; }
+      } else if (!dirty) {
+        accWrite(ACC_META_KEY, { ...meta, at: Date.now() });
+        return 'ok';
+      }
+      if (!appState.onboarded) return 'empty'; // กันเครื่องว่างไปทับข้อมูลในบัญชี
+      const up = await accCall(`${base}&rev=eq.${baseRev}&select=rev`, { method: 'PATCH', token: s.access, prefer: 'return=representation', body: { data: snap } });
+      if (!up || !up.length) throw accError('changed', 409);
+      done(up[0].rev);
+      return 'ok';
+    }
+
+    function accErrText(e) {
+      const t = {
+        invalid_credentials: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง', email_not_confirmed: 'ยังไม่ได้ยืนยันอีเมล เปิดอีเมลแล้วกดลิงก์ยืนยันก่อน',
+        email_address_not_authorized: 'ตอนนี้ยังเปิดสมัครเฉพาะอีเมลที่ผู้ดูแลอนุญาต', signup_disabled: 'ปิดรับสมัครชั่วคราว',
+        over_email_send_rate_limit: 'ส่งอีเมลบ่อยเกินไป รอประมาณ 1 ชั่วโมงแล้วลองใหม่', over_request_rate_limit: 'ลองบ่อยเกินไป รอสักครู่แล้วลองใหม่',
+        weak_password: 'รหัสผ่านเดาง่ายเกินไป ใช้ตัวอักษรผสมตัวเลขอย่างน้อย 8 ตัว', user_already_exists: 'อีเมลนี้สมัครแล้ว ลองเข้าสู่ระบบ', email_exists: 'อีเมลนี้สมัครแล้ว ลองเข้าสู่ระบบ',
+        same_password: 'รหัสใหม่ต้องไม่ซ้ำกับรหัสเดิม', email_address_invalid: 'อีเมลไม่ถูกต้อง', validation_failed: 'อีเมลไม่ถูกต้อง',
+        session_ended: 'หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่', bad_data: 'ข้อมูลในบัญชีอ่านไม่ได้', changed: 'มีอีกเครื่องเพิ่งบันทึก กำลังลองใหม่'
+      };
+      const c = e && e.code;
+      if (t[c]) return t[c];
+      if (e && e.status) return `ระบบบัญชีมีปัญหา (${c}) ลองใหม่อีกครั้ง`;
+      return navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต' : 'เชื่อมต่อบัญชีไม่ได้';
+    }
+
+    window.syncAccount = async function (notify = false) {
+      if (!accSession()) return 'out';
+      if (accPaused && !notify) return 'later';
+      accPaused = false;
+      if (accBusy) { accAgain = true; return 'busy'; }
+      clearTimeout(accTimer);
+      accBusy = true;
+      accStatus = 'กำลังซิงค์…';
+      renderAccount();
+      let result = '';
+      try {
+        const run = async () => { try { return await accSyncOnce(); } catch (e) { if (e.status === 409) return accSyncOnce(); throw e; } };
+        // กันหลายแท็บซิงค์พร้อมกัน
+        result = navigator.locks ? await navigator.locks.request('wanwern-sync', run) : await run();
+        accPaused = result === 'later';
+        const t = new Date();
+        accStatus = result === 'later' ? 'ยังไม่ได้เลือกข้อมูล การซิงค์หยุดรออยู่' : result === 'empty' ? 'บัญชีนี้ยังไม่มีข้อมูล' : `ซิงค์ล่าสุด ${pad2(t.getHours())}:${pad2(t.getMinutes())}`;
+        if (notify) showToast(result === 'later' ? 'ยังไม่ได้ซิงค์' : 'ซิงค์เรียบร้อยแล้ว');
+      } catch (e) {
+        result = 'error';
+        accStatus = accErrText(e) + (e.code === 'session_ended' ? '' : ' · ข้อมูลยังอยู่ในเครื่อง');
+        if (notify) showToast(accErrText(e));
+      } finally {
+        accBusy = false;
+        renderAccount();
+        if (accAgain) { accAgain = false; if (result !== 'later') scheduleAccountSync(); }
+      }
+      return result;
+    };
+    function scheduleAccountSync() {
+      if (!accSession()) return;
+      if (accBusy) { accAgain = true; return; }
+      clearTimeout(accTimer);
+      accTimer = setTimeout(() => syncAccount(), 2500);
+    }
+
+    // แท็บอื่นแก้ข้อมูล: โหลดตาม ไม่งั้นแท็บนี้จะเอาข้อมูลเก่าไปทับ
+    function accAdoptStored() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw || raw === JSON.stringify(appState)) return;
+      appState = loadState();
+      applyIndustryPresets(appState.industryKey || 'medical');
+      applyAppearanceSettings();
+      renderAll();
+    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) accAdoptStored();
+      if (e.key === ACC_SESSION_KEY) renderAccount();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { if (accTimer) syncAccount(); return; }
+      accAdoptStored();
+      syncAccount();
+    });
+
+    function renderAccount() {
+      const box = document.getElementById('accountCard');
+      if (!box) return;
+      const s = accSession();
+      box.innerHTML = s ? `
+        <div class="pt-head"><h3>บัญชีของฉัน</h3><button type="button" onclick="syncAccount(true)">ซิงค์ตอนนี้</button></div>
+        <p style="margin:6px 0 0; font-size:13px; font-weight:700; overflow-wrap:anywhere;">${esc(s.email)}</p>
+        <p class="pt-sync" style="margin-top:2px;" role="status">${esc(accStatus || 'พร้อมซิงค์')}</p>
+        <button type="button" onclick="openModal('modal-accout')" class="text-[11px] font-bold text-rose-600 py-1" style="margin-top:8px;">ออกจากระบบ</button>`
+        : `
+        <div class="pt-head"><h3>บัญชีของฉัน</h3></div>
+        <p class="pt-sync" style="margin-top:4px;">เข้าสู่ระบบเพื่อเห็นตารางเดียวกันทุกเครื่อง และกู้คืนได้เมื่อเปลี่ยนมือถือ</p>
+        ${accStatus ? `<p class="pt-sync pt-old" role="status">${esc(accStatus)}</p>` : ''}
+        <button type="button" onclick="openAccount('login')" class="w-full py-3 rounded-full text-xs font-bold text-white shadow-sm" style="background: var(--primary); margin-top:10px;">เข้าสู่ระบบ / สมัครบัญชี</button>`;
+    }
+
+    window.openAccount = function (mode, email) {
+      accMode = mode;
+      const T = {
+        login: ['เข้าสู่ระบบ', 'เข้าสู่ระบบ'], signup: ['สมัครบัญชี', 'สมัครบัญชี'],
+        forgot: ['ลืมรหัสผ่าน', 'ส่งลิงก์ตั้งรหัสใหม่'], newpass: ['ตั้งรหัสผ่านใหม่', 'บันทึกรหัสผ่านใหม่']
+      }[mode];
+      const $ = (id) => document.getElementById(id);
+      $('accTitle').textContent = T[0];
+      $('accSubmit').textContent = T[1];
+      $('accMsg').textContent = '';
+      if (email !== undefined) $('accEmail').value = email;
+      $('accEmail').readOnly = mode === 'newpass';
+      $('accPass').value = '';
+      $('accPass').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+      $('accPassWrap').classList.toggle('hidden', mode === 'forgot');
+      $('accPassHint').textContent = mode === 'login' ? 'รหัสผ่าน' : 'รหัสผ่าน (อย่างน้อย 8 ตัว)';
+      $('accPrivacy').classList.toggle('hidden', mode !== 'signup');
+      $('accSwap').classList.toggle('hidden', mode === 'newpass');
+      $('accSwap').textContent = mode === 'login' ? 'ยังไม่มีบัญชี? สมัครที่นี่' : 'มีบัญชีแล้ว เข้าสู่ระบบ';
+      $('accSwap').onclick = () => openAccount(mode === 'login' ? 'signup' : 'login');
+      $('accForgot').classList.toggle('hidden', mode !== 'login');
+      openModal('modal-account');
+    };
+
+    window.submitAccount = async function (ev) {
+      ev.preventDefault();
+      const msg = document.getElementById('accMsg');
+      const btn = document.getElementById('accSubmit');
+      const email = document.getElementById('accEmail').value.trim().toLowerCase();
+      const password = document.getElementById('accPass').value;
+      const mode = accMode;
+      if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = 'ใส่อีเมลให้ครบ'; return; }
+      if (mode !== 'forgot' && !password) { msg.textContent = 'ใส่รหัสผ่าน'; return; }
+      if ((mode === 'signup' || mode === 'newpass') && password.length < 8) { msg.textContent = 'รหัสผ่านต้องมีอย่างน้อย 8 ตัว'; return; }
+      const back = '?redirect_to=' + encodeURIComponent(window.location.origin + '/');
+      btn.disabled = true;
+      msg.textContent = 'กำลังดำเนินการ…';
+      try {
+        if (mode === 'forgot') {
+          await accCall('/auth/v1/recover' + back, { method: 'POST', body: { email } });
+          msg.textContent = 'ถ้าอีเมลนี้มีบัญชี จะได้รับลิงก์ตั้งรหัสใหม่ ดูในกล่องจดหมายขยะด้วย';
+          return;
+        }
+        if (mode === 'newpass') {
+          await accCall('/auth/v1/user', { method: 'PUT', token: accRecoveryToken, body: { password } });
+          accRecoveryToken = '';
+          openAccount('login', email);
+          msg.textContent = 'ตั้งรหัสใหม่แล้ว เข้าสู่ระบบได้เลย';
+          return;
+        }
+        const d = await accCall(mode === 'signup' ? '/auth/v1/signup' + back : '/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
+        if (!d.access_token) {
+          const u = d.user || d;
+          openAccount('login', email);
+          msg.textContent = Array.isArray(u.identities) && !u.identities.length ? 'อีเมลนี้สมัครแล้ว ลองเข้าสู่ระบบ' : 'ส่งลิงก์ยืนยันไปที่อีเมลแล้ว กดลิงก์ในอีเมล แล้วกลับมาเข้าสู่ระบบ';
+          return;
+        }
+        accSaveSession(d);
+        document.getElementById('accPass').value = '';
+        closeModal('modal-account');
+        renderAccount();
+        const r = await syncAccount();
+        if (r === 'empty') showToast('เข้าสู่ระบบแล้ว ตั้งค่าเริ่มต้นได้เลย');
+        else showToast(r === 'error' ? accStatus : r === 'later' ? 'เข้าสู่ระบบแล้ว แต่ยังไม่ได้ซิงค์' : 'เข้าสู่ระบบและซิงค์แล้ว');
+      } catch (e) {
+        msg.textContent = accErrText(e);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function accForget() {
+      const s = accSession();
+      if (s) accCall('/auth/v1/logout?scope=local', { method: 'POST', token: s.access }).catch(() => {});
+      clearTimeout(accTimer);
+      localStorage.removeItem(ACC_SESSION_KEY);
+      localStorage.removeItem(ACC_META_KEY);
+      accStatus = '';
+      accPaused = false;
+    }
+    window.signOutAccount = async function (wipe) {
+      closeModal('modal-accout');
+      if (wipe) {
+        const r = await syncAccount();
+        if (r !== 'ok' && r !== 'pulled') { showToast('ยังซิงค์ไม่สำเร็จ จึงยังไม่ล้างเครื่องนี้'); return; }
+        // ไม่ออกจากห้องทีม เพราะเครื่องอื่นในบัญชีเดียวกันยังใช้อยู่
+        appState.teamSharing = false;
+        localStorage.removeItem(ACC_KEEP_KEY);
+        localStorage.removeItem('wanwern_pre_import_v1');
+        executeResetAllData();
+        showToast('ออกจากระบบและล้างเครื่องนี้แล้ว ข้อมูลยังอยู่ในบัญชี');
+        return;
+      }
+      accForget();
+      renderAccount();
+      showToast('ออกจากระบบแล้ว ข้อมูลยังอยู่ในเครื่องนี้');
+    };
+
+    // กลับมาจากลิงก์ในอีเมล: ไม่ล็อกอินให้อัตโนมัติ กันคนส่งลิงก์บัญชีตัวเองมาหลอกให้ข้อมูลเราไปเข้าบัญชีเขา
+    async function checkAccountLink() {
+      const h = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const token = h.get('access_token');
+      if (!token && !h.get('error_code')) return;
+      window.history.replaceState({}, document.title, window.location.pathname);
+      if (!token) { openAccount('login'); document.getElementById('accMsg').textContent = 'ลิงก์หมดอายุหรือถูกใช้ไปแล้ว ถ้ายืนยันแล้วให้เข้าสู่ระบบได้เลย'; return; }
+      let email = '';
+      try { email = (await accCall('/auth/v1/user', { token })).email || ''; } catch (_) {}
+      if (h.get('type') === 'recovery') {
+        accRecoveryToken = token;
+        openAccount('newpass', email);
+      } else {
+        openAccount('login', email);
+        document.getElementById('accMsg').textContent = 'ยืนยันอีเมลแล้ว เข้าสู่ระบบได้เลย';
+      }
+    }
+
     window.renderAll = function () {
       renderHome();
       renderCalendar();
       renderTeam();
       renderMore();
       renderPets();
+      renderAccount();
       calcFinanceSummary();
       refreshDashboardLeaveHours();
     };
@@ -4363,6 +4763,7 @@
       refreshDashboardLeaveHours();
       renderPets();
       syncPets();
+      syncAccount();
       if (appState.teamSharing && !document.getElementById('view-team')?.classList.contains('hidden')) syncTeamCloudRoom(false);
     }
     setInterval(refreshHomeLive, 60000);
@@ -4381,7 +4782,9 @@
       renderAll();
       window.syncLeaveHoursInputFromType();
       checkPetSetupUrl();
+      checkAccountLink();
       syncPets();
+      syncAccount();
       if (!appState.onboarded) {
         openOnboardingScreen();
       }
